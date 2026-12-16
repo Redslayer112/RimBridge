@@ -50,7 +50,7 @@ Live numbers for your own game: `/perf`.
 - Tested on RimWorld 1.6 / Linux only. Windows, macOS, Proton and 1.7 are analysed in [COMPATIBILITY.md](COMPATIBILITY.md) but not tested.
 
 ## Security
-Loopback only, bearer token required, GET only. The token file and export folder are owner-only on Linux/macOS, a foreign `Host` header is rejected, and web pages cannot call it. Anything holding your token can read your colony state, so do not share it. See [SECURITY.md](SECURITY.md).
+Loopback only, bearer token required, GET only. The token file and export folder are owner-only on Linux/macOS, a foreign `Host` header is rejected, and web pages cannot call it. Anything holding your token can read your colony state, so do not share it. See [SECURITY.md](../SECURITY.md).
 
 ## Development
 - Build from source (needs the .NET SDK and your RimWorld install): `RIMWORLD_DIR=<game folder> scripts/build.sh`; the player zip comes from `scripts/release.sh`.
@@ -58,7 +58,7 @@ Loopback only, bearer token required, GET only. The token file and export folder
 - Throwaway-colony live test on an isolated profile: [TESTING.md](TESTING.md)
 - Contributing rules (read-only, fair mode, no game files): [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Layout: `mcp/` (MCP server, TypeScript), `src/RimBridge.Core` (JSON, server, snapshots, exporter; no game references; net472 + net10.0), `src/RimBridge` (the mod; reads the game on the main thread), `tests/`, `scripts/`, ``, `mod/RimBridge` (About.xml; built DLLs are staged here but not committed).
-- Version history: [CHANGELOG.md](CHANGELOG.md). Status and ideas: [STATUS.md](STATUS.md).
+- Version history: [CHANGELOG.md](../CHANGELOG.md). Status and ideas: [STATUS.md](STATUS.md).
 
 ## Links
 [CHANGELOG](../CHANGELOG.md) | [Status and ideas](STATUS.md) | [Compatibility](COMPATIBILITY.md) | [Testing](TESTING.md) | [Legal notes](LEGAL.md) | [Contributing](../CONTRIBUTING.md) | [Security policy](../SECURITY.md)

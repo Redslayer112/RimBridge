@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>RimBridge</name>
+  <url>https://github.com/Redslayer112/RimBridge</url>
   <author>Redslayer112</author>
   <modVersion>0.1.0</modVersion>
   <packageId>redslayer112.rimbridge</packageId>

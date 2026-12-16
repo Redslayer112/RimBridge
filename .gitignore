@@ -1,16 +1,37 @@
+# --- build output ---
 bin/
 obj/
-*.user
-.vs/
-.idea/
-# built mod assemblies are produced by scripts/build.sh, not committed
+TestResults/
+*.nupkg
+# staged mod assemblies are produced by scripts/build.sh and attached to releases, not committed
 mod/RimBridge/*/Assemblies/*.dll
-# decompiled game code is copyrighted: never commit it
+
+# --- game files we must never publish ---
+# decompiled game code is copyrighted
 reference/
-# local secrets / scratch
+# saves and test profiles
+*.rws
+*.rwm
+rimbridge-live*/
+scratch/
+
+# --- secrets and runtime output ---
 token.txt
+port.txt
+export_dir.txt
 *.log
 
-# private session notes
+# --- editors / OS ---
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- private notes / local tooling ---
 handoff.md
 .claude/

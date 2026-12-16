@@ -14,7 +14,7 @@ test('environment token and port win', () => {
 });
 
 test('finds token.txt and port.txt in the Linux game config folder', () => {
-  const home = tmp(); const dir = path.join(home, '.config', 'unity3d', 'Ludeon Studios', 'RimWorld by Ludeon Studios', 'Config', 'RimBridge');
+  const home = tmp(); const dir = path.posix.join(home.split(path.sep).join('/'), '.config', 'unity3d', 'Ludeon Studios', 'RimWorld by Ludeon Studios', 'Config', 'RimBridge');
   mkdirSync(dir, { recursive: true }); writeFileSync(path.join(dir, 'token.txt'), 'tok-from-file\n'); writeFileSync(path.join(dir, 'port.txt'), '18765');
   const c = loadConfig({}, 'linux', home);
   assert.equal(c.token, 'tok-from-file'); assert.equal(c.baseUrl, 'http://127.0.0.1:18765');

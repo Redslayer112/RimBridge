@@ -14,18 +14,22 @@ export interface BridgeConfig {
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 
+/** Path rules of the *target* platform (not the machine running the code), so candidate paths are the same everywhere. */
+const pathFor = (plat: NodeJS.Platform) => (plat === 'win32' ? path.win32 : path.posix);
+
 /** Folders where the RimBridge mod keeps token.txt / port.txt, per operating system. */
 export function candidateDirs(env: Env, plat: NodeJS.Platform, home: string): string[] {
   const dirs: string[] = [];
+  const p = pathFor(plat);
   if (env.RIMBRIDGE_CONFIG_DIR) dirs.push(env.RIMBRIDGE_CONFIG_DIR);
   const unity = ['Ludeon Studios', 'RimWorld by Ludeon Studios', 'Config', 'RimBridge'];
   if (plat === 'win32') {
-    dirs.push(path.win32.join(env.USERPROFILE ?? home, 'AppData', 'LocalLow', ...unity));
+    dirs.push(p.join(env.USERPROFILE ?? home, 'AppData', 'LocalLow', ...unity));
   } else if (plat === 'darwin') {
-    dirs.push(path.join(home, 'Library', 'Application Support', 'RimWorld', 'Config', 'RimBridge'));
+    dirs.push(p.join(home, 'Library', 'Application Support', 'RimWorld', 'Config', 'RimBridge'));
   } else {
-    if (env.XDG_CONFIG_HOME) dirs.push(path.join(env.XDG_CONFIG_HOME, 'unity3d', ...unity));
-    dirs.push(path.join(home, '.config', 'unity3d', ...unity));
+    if (env.XDG_CONFIG_HOME) dirs.push(p.join(env.XDG_CONFIG_HOME, 'unity3d', ...unity));
+    dirs.push(p.join(home, '.config', 'unity3d', ...unity));
   }
   return dirs;
 }

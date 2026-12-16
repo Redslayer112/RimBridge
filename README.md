@@ -8,7 +8,7 @@ A **read-only** RimWorld mod that lets a local AI tool or script see your live c
 
 It never changes the game. It listens on `127.0.0.1` only, behind a bearer token, and its **fair mode** (on by default) reports only what you could see in the game yourself, never future events or hidden information.
 
-> Unofficial fan project. Not affiliated with or endorsed by Ludeon Studios. RimWorld is a trademark of Ludeon Studios.
+> Unofficial fan project. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. See [docs/LEGAL.md](docs/LEGAL.md).
 
 ## Quick start
 1. Build (needs the .NET SDK and your RimWorld install): `RIMWORLD_DIR=<game folder> scripts/build.sh`
@@ -68,4 +68,4 @@ Loopback only, bearer token required, GET only. The token file and export folder
 - Version history: [CHANGELOG.md](CHANGELOG.md). Status and ideas: [docs/STATUS.md](docs/STATUS.md).
 
 ## License
-[MIT](LICENSE)
+[MIT](LICENSE). Legal notes (trademark, game assets, privacy, third-party components): [docs/LEGAL.md](docs/LEGAL.md).

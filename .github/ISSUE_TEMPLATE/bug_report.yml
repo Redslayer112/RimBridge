@@ -1,0 +1,50 @@
+name: Bug report
+description: Something is wrong, missing or inaccurate in the bridge output
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do **not** paste your token. Redact anything you consider private from pasted output.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a wrong value, say what the game UI shows versus what the bridge reported.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RimWorld version and RimBridge version
+      placeholder: "RimWorld 1.6.4633 rev1254, RimBridge 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Linux (native), Windows, macOS, Linux via Proton/Wine, Other]
+    validations:
+      required: true
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods and DLCs active
+      placeholder: "Vanilla + all 5 DLCs / list of mods"
+  - type: dropdown
+    id: fair
+    attributes:
+      label: Fair mode
+      options: ["On (default)", "Off"]
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: The affected section (`?format=md`), `health.md`, and for performance problems the `/perf` output.
+      render: markdown
+  - type: textarea
+    id: log
+    attributes:
+      label: Game log lines containing "[RimBridge]"
+      render: text

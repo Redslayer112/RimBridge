@@ -27,7 +27,7 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 - Anomaly invisibility (`IsHiddenFromPlayer`) and a real queued incident.
 - Mods beyond the five DLCs, caravans in motion, multiple home maps.
 - Export folder cleanup on game exit is best effort.
-- Claude Code and Codex connections: verified with the official MCP test client; not yet run in the agents themselves.
+- Claude Code, Codex and other harness connections: verified with the official MCP test client; not yet run in the agents themselves.
 - The agent install guide (`docs/AGENT_INSTALL.md`) is untested end to end until a release with the version-free asset names exists.
 
 ## Known limits

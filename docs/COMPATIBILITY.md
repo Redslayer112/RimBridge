@@ -28,7 +28,7 @@ Entries marked ✅ are tested. All other entries are expectations derived from t
 - **Saves from other versions or mod lists:** only live state is read; any save the game can load works.
 
 ## AI clients
-- **Agents with MCP support** (Claude Code, Codex): the `rimbridge-mcp` server ([mcp/README.md](../mcp/README.md)).
+- **Agent harnesses with MCP support** (Claude Code, Codex and others): the `rimbridge-mcp` server ([mcp/README.md](../mcp/README.md)).
 - **Anything that reads files:** the markdown files in the export folder; `health.md` is the entry point.
 - **Anything that calls HTTP:** `Authorization: Bearer <token>`; `?format=md` for compact text.
 - **Web pages:** cannot call the API. The token header forces a CORS preflight that the server never answers.

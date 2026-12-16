@@ -1,7 +1,7 @@
 {
   "name": "rimbridge-mcp",
   "version": "0.5.1",
-  "description": "MCP server that lets Claude Code, Claude Desktop and other MCP clients read a live RimWorld colony through the RimBridge mod (read-only).",
+  "description": "MCP server that lets Claude Code, Codex and other agent harnesses read a live RimWorld colony through the RimBridge mod (read-only).",
   "private": true,
   "type": "module",
   "license": "MIT",

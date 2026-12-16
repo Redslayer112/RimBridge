@@ -3,8 +3,8 @@
 ### Raid inbound. Colonists breaking. Medicine gone. An AI agent that can see the colony answers what to do next.
 
 <p align="center">
-  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="RimBridge 30-second video"></a><br>
-  <sub>▶ Watch the 30-second video</sub>
+  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="RimBridge video (44 seconds)"></a><br>
+  <sub>▶ Watch the video (44 seconds)</sub>
 </p>
 
 [![Download](https://img.shields.io/github/v/release/Redslayer112/RimBridge?label=download&color=f0a93b)](https://github.com/Redslayer112/RimBridge/releases/latest)
@@ -12,7 +12,7 @@
 [![Free](https://img.shields.io/badge/price-free-brightgreen)](LICENSE)
 
 ## What it does
-RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code or Codex, look at the live colony. Questions the agent can answer from the real game state:
+RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Codex or another harness, look at the live colony. Questions the agent can answer from the real game state:
 
 - What should be done next?
 - Which colonist is close to a mental break?
@@ -27,7 +27,7 @@ Answers come from the actual alerts, moods, wounded colonists, quests and trade 
 
 ## Getting started
 ### Hands-off method
-Give an AI agent (for example Claude Code or Codex) this link and ask it to install RimBridge:
+Give an AI agent (for example Claude Code, Codex or another harness) this link and ask it to install RimBridge:
 
 ```
 https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md
@@ -72,7 +72,7 @@ codex mcp add rimbridge -- rimbridge-mcp
 </details>
 
 <details>
-<summary><b>Other MCP-capable agents</b></summary>
+<summary><b>Other harnesses (any MCP-capable agent)</b></summary>
 
 Run `rimbridge-mcp` as a stdio MCP server. Generic configuration:
 

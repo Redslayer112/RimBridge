@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.1
+- Intro video extended to 44 seconds: work and schedule scene, hands-off install scene, "Claude Code, Codex and other harnesses" outro.
 - Hands-off installation: `docs/AGENT_INSTALL.md` lets an agent (Claude Code, Codex) install RimBridge from one link. Release assets have version-free names (`RimBridge.zip`, `rimbridge-mcp.tgz`).
 - Built-in HTTP server on a loopback `TcpListener` as automatic fallback when `HttpListener` cannot start; `RIMBRIDGE_SERVER` forces a transport. Both transports run the same server test suite.
 - Port auto-pick: the next free port is used when the configured one is busy; the port in use is published in `active_port.txt` and `/health`, and the MCP server follows it.

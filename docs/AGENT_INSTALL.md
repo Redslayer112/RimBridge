@@ -1,6 +1,6 @@
 # RimBridge: agent installation guide
 
-Audience: an AI agent with shell access (for example Claude Code or Codex) installing RimBridge for a user. All steps use the latest release; asset names are stable.
+Audience: an AI agent with shell access (for example Claude Code, Codex or another harness) installing RimBridge for a user. All steps use the latest release; asset names are stable.
 
 ## Constraints
 - RimWorld save files and `ModsConfig.xml` are never read, modified or deleted. The mod is enabled by the user in the game's Mods menu, not by editing files.
@@ -45,7 +45,7 @@ npm 12 refuses to install from a URL by default, which is why the file is downlo
 ## 5. Register the connector with the agent
 - Claude Code: `claude mcp add rimbridge -- rimbridge-mcp`
 - Codex: `codex mcp add rimbridge -- rimbridge-mcp`
-- Other MCP clients: a stdio server with the command `rimbridge-mcp`.
+- Other harnesses and MCP clients: a stdio server with the command `rimbridge-mcp`.
 
 The agent may need a restart or a new session before the tools appear.
 

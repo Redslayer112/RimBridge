@@ -1,6 +1,6 @@
 # rimbridge-mcp
 
-MCP server that lets AI agents such as Claude Code and Codex read a live RimWorld colony through the [RimBridge](../README.md) mod. Read-only: no tool changes the game.
+MCP server that lets AI agents running in a harness such as Claude Code or Codex read a live RimWorld colony through the [RimBridge](../README.md) mod. Read-only: no tool changes the game.
 
 An agent asked "what should be done next?" calls real tools (colonists, alerts, quests with reward comparison, trade prices, world map, power, farms) and answers from the actual game state.
 

@@ -10,14 +10,18 @@ It never changes the game. It listens on `127.0.0.1` only, behind a bearer token
 
 > Unofficial fan project. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. See [docs/LEGAL.md](docs/LEGAL.md).
 
-## Quick start
-1. Build (needs the .NET SDK and your RimWorld install): `RIMWORLD_DIR=<game folder> scripts/build.sh`
-2. Copy `mod/RimBridge` into the game's `Mods/` folder and enable **RimBridge** (no Harmony needed).
-3. Start a game. Then either:
-   - **read files** (easiest for tools like Claude Code): `$XDG_RUNTIME_DIR/rimbridge/health.md` links to one markdown file per topic (`colonists.md`, `quests.md`, `trade.md`, ...), or
-   - **call HTTP**: `curl -H "Authorization: Bearer $(cat <token.txt>)" http://127.0.0.1:8765/colonists?format=md`
+## Install (players, about 2 minutes)
+No programming tools needed.
+1. Download `RimBridge-<version>.zip` from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest). (Optional: check it against the `.sha256` file next to it.)
+2. Unzip it into your RimWorld `Mods` folder so that `Mods/RimBridge/About/About.xml` exists. Easiest way to find the folder: in Steam, right-click RimWorld > Manage > **Browse local files**, then open `Mods`.
+3. Start RimWorld, open **Mods**, tick **RimBridge**, restart if asked, then load or start a colony. The game log shows `[RimBridge] ... ready` when it works.
+4. Check it: **Options > Mod settings > RimBridge** shows the folder where the snapshot files are written. Open `health.md` there; it should say `game_loaded: yes`.
+5. Point your AI tool at it (any one of these):
+   - **Files:** let the tool read that folder: `health.md` links to one markdown file per topic (`colonists.md`, `quests.md`, `trade.md`, `alerts.md`, ...).
+   - **HTTP:** `curl -H "Authorization: Bearer <token>" "http://127.0.0.1:8765/colonists?format=md"`. The token is in `<save data>/Config/RimBridge/token.txt`; port 8765 (change with `port.txt` beside it or env `RIMBRIDGE_PORT`).
+   - **MCP:** an MCP server for Claude Code, Claude Desktop and other MCP clients is in progress (`mcp/`).
 
-The token is in `<save data>/Config/RimBridge/token.txt` (created on first run, owner-only). Port 8765 by default (`port.txt` beside the token, or env `RIMBRIDGE_PORT`).
+To uninstall, delete `Mods/RimBridge`. Works with RimWorld **1.6** (built against 1.6.4633). Tested on Linux; Windows and macOS are expected to work but untested ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
 
 ## Turn on "Run in background" (recommended)
 Unity pauses the whole game loop when the window loses focus. The bridge then serves the last snapshot flagged `stale: true` (the game is frozen, so it is still accurate). To keep it live while you work in another window, enable **Options > Run in background**, or tick **Keep the game running while unfocused** in Mod settings > RimBridge.
@@ -61,6 +65,7 @@ Live numbers for your own game: `/perf`.
 Loopback only, bearer token required, GET only. The token file and export folder are owner-only on Linux/macOS, a foreign `Host` header is rejected, and web pages cannot call it. Anything holding your token can read your colony state, so do not share it. See [SECURITY.md](SECURITY.md).
 
 ## Development
+- Build from source (needs the .NET SDK and your RimWorld install): `RIMWORLD_DIR=<game folder> scripts/build.sh`; the player zip comes from `scripts/release.sh`.
 - Unit tests, no game needed: `scripts/test.sh`
 - Throwaway-colony live test on an isolated profile: [docs/TESTING.md](docs/TESTING.md)
 - Contributing rules (read-only, fair mode, no game files): [CONTRIBUTING.md](CONTRIBUTING.md)

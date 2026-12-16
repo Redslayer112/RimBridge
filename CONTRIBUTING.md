@@ -8,3 +8,5 @@
 - Try live changes on a throwaway profile (`docs/TESTING.md`), never your real saves.
 
 - **Licensing:** by opening a pull request you agree your contribution is released under the project's MIT licence, and (as for any RimWorld mod) that Ludeon's EULA gives Ludeon a licence to mods built on its game; see `docs/LEGAL.md`. Do not include game files, art, text or decompiled code.
+
+- **Releases:** bump `modVersion` in `mod/RimBridge/About/About.xml` and `BridgeServer.ModVersion` (the release script checks they match), update `CHANGELOG.md`, run `RIMWORLD_DIR=... scripts/release.sh`, then attach `dist/RimBridge-<version>.zip` and its `.sha256` to a GitHub Release. The zip holds only our two DLLs and `About.xml`; the mod is compiled against your game's assemblies, so CI cannot build it.

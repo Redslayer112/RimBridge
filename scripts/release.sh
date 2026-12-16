@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Build the player-facing release zip: dist/RimBridge-<version>.zip (+ .sha256).
+# The zip holds only the mod folder: About.xml and our two DLLs. Never game files.
+# Needs RIMWORLD_DIR (the mod is compiled against the game's assemblies, which are NOT copied into the zip).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="$(sed -n 's:.*<modVersion>\(.*\)</modVersion>.*:\1:p' mod/RimBridge/About/About.xml)"
+CODEVER="$(sed -n 's:.*ModVersion = "\(.*\)";.*:\1:p' src/RimBridge.Core/BridgeServer.cs)"
+[ -n "$VERSION" ] && [ "$VERSION" = "$CODEVER" ] || { echo "version mismatch: About.xml='$VERSION' BridgeServer.ModVersion='$CODEVER'"; exit 1; }
+scripts/build.sh            # release build; fails if the DLL contains test hooks
+mkdir -p dist; rm -f "dist/RimBridge-$VERSION.zip" "dist/RimBridge-$VERSION.zip.sha256"
+python3 - "$VERSION" <<'PY'
+import sys, zipfile, os, hashlib
+v = sys.argv[1]; src = "mod/RimBridge"; out = f"dist/RimBridge-{v}.zip"
+allowed = {"RimBridge/About/About.xml", "RimBridge/1.6/Assemblies/RimBridge.dll", "RimBridge/1.6/Assemblies/RimBridge.Core.dll"}
+found = set()
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for dp, _, fs in os.walk(src):
+        for f in sorted(fs):
+            p = os.path.join(dp, f); arc = os.path.join("RimBridge", os.path.relpath(p, src)).replace(os.sep, "/")
+            if arc not in allowed: sys.exit(f"refusing to package unexpected file: {arc}")
+            zi = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED; zi.external_attr = 0o644 << 16
+            z.writestr(zi, open(p, "rb").read()); found.add(arc)
+missing = allowed - found
+if missing: sys.exit(f"missing from package: {missing}")
+h = hashlib.sha256(open(out, "rb").read()).hexdigest()
+open(out + ".sha256", "w").write(f"{h}  RimBridge-{v}.zip\n")
+print(f"built {out} ({os.path.getsize(out)} bytes)\nsha256 {h}")
+PY
+echo "next: gh release create v$VERSION dist/RimBridge-$VERSION.zip dist/RimBridge-$VERSION.zip.sha256 --title 'RimBridge $VERSION' --notes-file <notes>"

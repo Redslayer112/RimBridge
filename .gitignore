@@ -35,3 +35,9 @@ desktop.ini
 # --- private notes / local tooling ---
 handoff.md
 .claude/
+
+# promo video output
+brag-output*/
+
+# release artifacts (attached to GitHub Releases, not committed)
+dist/

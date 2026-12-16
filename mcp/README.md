@@ -9,9 +9,9 @@ An agent asked "what should be done next?" calls real tools (colonists, alerts, 
 - Node.js 20 or newer on the same machine.
 
 ## Install
-From the release tarball (no clone, no build). Download `rimbridge-mcp-0.5.1.tgz` from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), then:
+From the release tarball (no clone, no build). Download `rimbridge-mcp.tgz` from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), then:
 ```bash
-npm install -g ./rimbridge-mcp-0.5.1.tgz     # installs the `rimbridge-mcp` command
+npm install -g ./rimbridge-mcp.tgz           # installs the `rimbridge-mcp` command
 rimbridge-mcp --check                        # tests the connection to the running game
 ```
 `--check` prints `connected ... game loaded: true` when the connection works. npm 12 refuses to install directly from a URL by default; the tarball is downloaded first.
@@ -35,7 +35,7 @@ Generic MCP client configuration:
 ```json
 { "mcpServers": { "rimbridge": { "command": "rimbridge-mcp" } } }
 ```
-If the client cannot find `rimbridge-mcp` on its PATH, `"command": "npx", "args": ["-y", "file:/absolute/path/to/rimbridge-mcp-0.5.1.tgz"]` runs the tarball directly.
+If the client cannot find `rimbridge-mcp` on its PATH, `"command": "npx", "args": ["-y", "file:/absolute/path/to/rimbridge-mcp.tgz"]` runs the tarball directly.
 
 ## Tools
 All tools are read-only. Every result starts with a banner showing the game tick, whether fair mode is on and whether the data is stale.
@@ -45,6 +45,7 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `rimbridge_status` | reachability, game loaded, stale, fair mode, cost (`include_perf`) |
 | `get_colony_overview` | one-call snapshot: time, wealth, weather, alerts, threats, resources, power, colonist table |
 | `get_colonists` | compact table (mood against break point, health, state, best skills, worst thoughts) or `detail: full`; filter by `names` |
+| `get_work_schedules` | the Work tab (priorities, work a colonist cannot do) and the Schedule tab (24-hour assignments) per colonist |
 | `get_alerts` | the game's alert list with explanations plus recent messages |
 | `get_quests` | offered and active quests, expiry, unmet requirements |
 | `compare_quest_rewards` | items and market value of each reward option, best marked |
@@ -56,10 +57,10 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `get_events` | letters and mental breaks since a tick |
 
 **Resources:** every section as `rimbridge://section/<name>` (markdown) and `rimbridge://health`.
-**Prompts:** `what-should-i-do-next` (optional `focus`), `colony-health-check`, `review-quests`, `evaluate-trade`, `plan-farms`.
+**Prompts:** `what-should-i-do-next` (optional `focus`), `colony-health-check`, `review-quests`, `evaluate-trade`, `plan-farms`, `optimize-work-and-schedules`.
 
 ## Configuration
-No configuration is required: the token and port are found in the game's config folder (Linux `~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/RimBridge`, macOS `~/Library/Application Support/RimWorld/Config/RimBridge`, Windows `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\RimBridge`).
+No configuration is required: the token and port are found in the game's config folder. The port the running game reports (`active_port.txt`) is tried first, then `port.txt`, then 8765; if the game moved to another port because the configured one was busy, the connector follows it. Folders (Linux `~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/RimBridge`, macOS `~/Library/Application Support/RimWorld/Config/RimBridge`, Windows `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\RimBridge`).
 
 | variable | meaning |
 |---|---|
@@ -87,6 +88,6 @@ No configuration is required: the token and port are found in the game's config 
 ## Development
 ```bash
 npm ci
-npm test        # build, compile the tests, run 30 tests: configuration discovery, error mapping, every tool through an in-memory MCP client, resources, prompts, the stdio binary
+npm test        # build, compile the tests, run 38 tests: configuration discovery, error mapping, real-data regression, every tool through an in-memory MCP client, resources, prompts, the stdio binary
 ```
 The tests use a fake RimBridge server with invented colony data and need no game. Built with the official TypeScript SDK (`@modelcontextprotocol/server` 2.x).

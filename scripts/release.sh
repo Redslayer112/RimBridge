@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the player-facing release zip: dist/RimBridge-<version>.zip (+ .sha256).
+# Build the player-facing release assets in dist/: RimBridge.zip (the mod) and rimbridge-mcp.tgz (the MCP server), each with a .sha256 file.
 # The zip holds only the mod folder: About.xml and the two RimBridge DLLs. No game files.
 # Needs RIMWORLD_DIR (the mod is compiled against the game's assemblies, which are NOT copied into the zip).
 set -euo pipefail
@@ -31,6 +31,11 @@ PY
 # MCP server tarball (installable without cloning): needs Node/npm
 MCPVER="$(node -p "require('./mcp/package.json').version")"
 [ "$MCPVER" = "$VERSION" ] || { echo "version mismatch: mcp/package.json='$MCPVER' About.xml='$VERSION'"; exit 1; }
-( cd mcp && npm ci --no-audit --no-fund >/dev/null && npm test >/dev/null && rm -f "../dist/rimbridge-mcp-$VERSION.tgz" && npm pack --pack-destination ../dist >/dev/null )
-( cd dist && sha256sum "rimbridge-mcp-$VERSION.tgz" > "rimbridge-mcp-$VERSION.tgz.sha256" && echo "built dist/rimbridge-mcp-$VERSION.tgz" && cat "rimbridge-mcp-$VERSION.tgz.sha256" )
-echo "next: gh release create v$VERSION dist/RimBridge-$VERSION.zip dist/RimBridge-$VERSION.zip.sha256 dist/rimbridge-mcp-$VERSION.tgz dist/rimbridge-mcp-$VERSION.tgz.sha256 --title 'RimBridge $VERSION' --notes-file <notes>"
+( cd mcp && npm ci --no-audit --no-fund >/dev/null && npm test >/dev/null && npm pack --pack-destination ../dist >/dev/null )
+
+# Version-free asset names: the documented links (releases/latest/download/<name>) never go stale. The version lives in the tag and inside the files.
+mv "dist/RimBridge-$VERSION.zip" dist/RimBridge.zip
+mv "dist/rimbridge-mcp-$VERSION.tgz" dist/rimbridge-mcp.tgz
+rm -f "dist/RimBridge-$VERSION.zip.sha256"
+( cd dist && sha256sum RimBridge.zip > RimBridge.zip.sha256 && sha256sum rimbridge-mcp.tgz > rimbridge-mcp.tgz.sha256 && echo "built dist/RimBridge.zip and dist/rimbridge-mcp.tgz (version $VERSION)" && cat RimBridge.zip.sha256 rimbridge-mcp.tgz.sha256 )
+echo "next: gh release create v$VERSION dist/RimBridge.zip dist/RimBridge.zip.sha256 dist/rimbridge-mcp.tgz dist/rimbridge-mcp.tgz.sha256 --title 'RimBridge $VERSION' --notes-file <notes>"

@@ -10,6 +10,8 @@ Tested on a throwaway profile with a copy of a late-game colony (17 colonists, a
 - Fair mode hides future events (queued incidents, storyteller points), quest internals and fogged ore, rooms, water and animals. Verified in both directions: animals spawned in fog appear only with fair mode off. The toggle and its persistence work.
 - A window without focus keeps the last snapshot served with `stale: true`. With the keep-running setting enabled, the game keeps ticking.
 - The markdown export folder is owner-only. Per-section capture ticks and `/perf` are reported.
+- The built-in TCP server, port auto-pick (`active_port.txt`) and demand-driven capture were verified in the game under Mono: configured port occupied, port 18766 taken, `rimbridge-mcp --check` found it without configuration, and the first request after 75 seconds of idle waited 0.5 s and received a fresh snapshot.
+- The Work tab export matches the game's Work tab for the colonists compared (priorities and blank cells). The Schedule export follows the game's per-hour timetable.
 - **Delete all RimBridge files** (settings button with confirmation dialog) removes the snapshot files, token, port and folder files, stops the HTTP server and persists the export setting as off. Verified in the game, including the dialog and the status message.
 
 ## Performance (17 colonists, software-rendered game)
@@ -17,7 +19,7 @@ Capture is time-sliced to 3 ms per frame. Whole bridge cost per frame: 0.2 ms av
 Not measured: 30+ colonists, multi-year saves, Windows.
 
 ## MCP server (`mcp/`)
-12 read-only tools, 22 resources, 5 prompts. 30 tests run against a fake bridge. A live end-to-end run against the game covered discovery of token and port, all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
+13 read-only tools, 22 resources, 6 prompts. 38 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
 
 ## Not verified
 - RimWorld 1.7 (Waylith engine, net10.0): loading of the 1.6 DLL is unknown. Approach: shared source, two builds.
@@ -26,6 +28,7 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 - Mods beyond the five DLCs, caravans in motion, multiple home maps.
 - Export folder cleanup on game exit is best effort.
 - Claude Code and Codex connections: verified with the official MCP test client; not yet run in the agents themselves.
+- The agent install guide (`docs/AGENT_INSTALL.md`) is untested end to end until a release with the version-free asset names exists.
 
 ## Known limits
 - `/world_map` lists the 60 nearest settlements; totals and a per-faction summary cover all of them.
@@ -35,7 +38,7 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 - Only offered and active quests exist; the game generates quests when it offers them.
 
 ## Not implemented
-Timeline logger (state to JSONL), `/changes?since`, push events, Harmony event hooks (raid start, death), colonist schedules and bills, DLC depth (genes, mechs, precepts, anomaly, permits), faction goodwill history, `?map=` selector, a 1.7 build, a `TcpListener` fallback.
+Timeline logger (state to JSONL), `/changes?since`, push events, Harmony event hooks (raid start, death), bills, the Assign tab (areas, outfits, food and drug policies), DLC depth (genes, mechs, precepts, anomaly, permits), faction goodwill history, `?map=` selector, a 1.7 build.
 
 ## Maintenance
 - Tests: `scripts/test.sh` (no game). Live test: `RIMWORLD_DIR=... scripts/build.sh --test-hooks && scripts/live-test.sh` (isolated profile). A release build contains no test hooks; `scripts/build.sh` fails if it does.

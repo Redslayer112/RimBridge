@@ -13,6 +13,9 @@ namespace RimBridge
     public class BridgeComponent : GameComponent
     {
         private const long FastIntervalMs = 1000;
+        private const long PausedIntervalMs = 3000;      // game paused: state changes only through the player's UI
+        private const long IdleAfterMs = 60000;          // no client for this long (and no snapshot files): stop capturing
+        private bool wasIdle;
         private const long TileIntervalMs = 30000;
 
         private long lastFast = -1000000, lastTile = -1000000;
@@ -57,9 +60,20 @@ namespace RimBridge
                 UnityEngine.Application.runInBackground = true;
             long now = SnapshotStore.NowMs;
             double g0 = PerfStats.NowMs;
+            // Resource use scales with demand: capture slows while the game is paused and stops while nobody asks for data
+            // (snapshot files count as demand, because file readers cannot be detected).
+            var demand = BridgeMod.Server != null ? BridgeMod.Server.Demand : null;
+            bool filesOn = BridgeMod.Settings != null && BridgeMod.Settings.exportFiles;
+            bool idle = demand != null && !filesOn && demand.MsSinceRequest > IdleAfterMs;
+            bool paused = Find.TickManager.Paused && !TradeSession.Active;      // an open trade window changes without ticks
+            long interval = paused ? PausedIntervalMs : FastIntervalMs;
+            if (demand != null) { demand.Idle = idle; demand.Mode = idle ? "idle" : (paused ? "paused" : "live"); }
+            if (wasIdle && !idle) lastFast = -1000000;                          // a client just asked: capture immediately
+            wasIdle = idle;
+            if (!idle)
             try { StepGrowth(now); } catch (Exception ex) { growthJob = null; Log.ErrorOnce("[RimBridge] growth failed: " + ex, 0x52494D43); }
             BridgeMod.Perf.Record("growth_step", PerfStats.NowMs - g0);
-            if (job == null && now - lastFast >= FastIntervalMs)
+            if (job == null && !idle && now - lastFast >= interval)
             {
                 lastFast = now;
                 job = CaptureSteps(now).GetEnumerator(); jobStartMs = PerfStats.NowMs; jobCpuMs = 0;

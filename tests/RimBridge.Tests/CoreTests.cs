@@ -155,7 +155,8 @@ public class SnapshotStoreTests
     }
 }
 
-public class ServerTests : IDisposable
+/// <summary>The full server behaviour, run once per transport (HttpListener and the built-in TCP server).</summary>
+public abstract class ServerTestsBase : IDisposable
 {
     private readonly SnapshotStore store = new SnapshotStore();
     private readonly EventBuffer events = new EventBuffer(50);
@@ -165,12 +166,13 @@ public class ServerTests : IDisposable
     private readonly int port;
     private volatile bool playing = true;
 
-    public ServerTests()
+    protected ServerTestsBase(ServerBackend backend)
     {
         var l = new TcpListener(IPAddress.Loopback, 0); l.Start();
         port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-        server = new BridgeServer(store, events, token, port, null, () => playing);
+        server = new BridgeServer(store, events, token, port, null, () => playing) { Backend = backend };
         Assert.True(server.Start());
+        Assert.Equal(backend == ServerBackend.Tcp ? "tcp" : "httplistener", server.BackendName);
     }
 
     public void Dispose() { server.Stop(); http.Dispose(); }
@@ -325,3 +327,6 @@ public class ServerTests : IDisposable
         Assert.Equal("1", q["a"]); Assert.Equal("x y", q["b"]); Assert.Equal("", q["c"]);
     }
 }
+
+public class HttpListenerServerTests : ServerTestsBase { public HttpListenerServerTests() : base(ServerBackend.HttpListener) { } }
+public class TcpServerTests : ServerTestsBase { public TcpServerTests() : base(ServerBackend.Tcp) { } }

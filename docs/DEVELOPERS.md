@@ -7,9 +7,15 @@ Player guide: [README](../README.md).
 ## Interfaces
 RimBridge exposes the live game state through three interfaces.
 
-- **MCP server (`mcp/`).** 12 read-only tools, one resource per data section and 5 prompts. Reference: [mcp/README.md](../mcp/README.md).
+- **MCP server (`mcp/`).** 13 read-only tools, one resource per data section and 6 prompts. Reference: [mcp/README.md](../mcp/README.md).
 - **Snapshot files.** While a game runs, the latest state is mirrored into a private folder, one markdown file per topic: `health.md` (status, stale flag, file list), `colonists.md`, `quests.md`, `trade.md`, `alerts.md` and others. Files are rewritten only when their content changes. They are removed when the setting is switched off, when the game exits (best effort) or through **Delete all RimBridge files** in the mod settings. A crash can leave files behind; the next start removes them. Default folder: `$XDG_RUNTIME_DIR/rimbridge` on Linux, otherwise `<temp>/rimbridge-<user>`. Override: environment variable `RIMBRIDGE_EXPORT_DIR` or `export_dir.txt` next to the token. The folder is owner-only (mode 700) and a symlinked folder is refused. `$XDG_RUNTIME_DIR` is cleared at logout. The exact folder is shown in **Options > Mod settings > RimBridge**.
 - **HTTP API.** `curl -H "Authorization: Bearer <token>" "http://127.0.0.1:8765/colonists?format=md"`. The token is in `<save data>/Config/RimBridge/token.txt`. The default port is 8765 (`port.txt` next to the token or environment variable `RIMBRIDGE_PORT`). `?format=md` returns compact markdown for any section; `/perf` returns timing statistics. Reference: [API.md](API.md).
+
+## Server, ports and resource use
+- **Transports.** The server runs on `HttpListener` and falls back to a built-in HTTP/1.1 server on a loopback `TcpListener` when `HttpListener` cannot start (for example a missing URL reservation on Windows). `RIMBRIDGE_SERVER=tcp|httplistener|auto` forces a choice; `/health` reports the active `backend`. Both transports share one request handler. The TCP transport accepts GET only, rejects request bodies and absolute-form targets, caps the request head at 8 KB, enforces a read deadline, closes each connection after one response and validates the `Host` header (DNS-rebinding guard).
+- **Port selection.** The configured port (`port.txt` or `RIMBRIDGE_PORT`, default 8765) is tried first; when it is in use, the next 9 ports are tried. The port in use is written to `active_port.txt` (runtime state, removed at exit) and reported by `/health`. The MCP server reads it before `port.txt`.
+- **Threads.** Game objects are read on the game thread only, because Unity and RimWorld are not thread-safe; that part is time-sliced to at most 3 ms per frame. HTTP serving, markdown rendering and file export run on background threads.
+- **Demand-driven capture.** Capture runs every second, every 3 seconds while the game is paused (unless a trade window is open), and stops after 60 seconds without any request when snapshot files are off (snapshot files count as demand). A request after an idle period wakes capture and waits up to 2 seconds for a fresh snapshot, so stale data is never served for that reason. `/health` reports `capture_mode` (`live`, `paused`, `idle`).
 
 ## Data sections
 22 sections: `colony`, `world`, `colonists`, `threats`, `resources`, `power`, `farms`, `infrastructure`, `animals`, `map`, `environment`, `tile`, `growth`, `access`, `maps`, `world_map`, `alerts`, `message_log`, `trade`, `quests`, `incidents`, `events`. Additional endpoints: `/health`, `/perf`, `/all-info`.
@@ -36,7 +42,7 @@ Readers see only complete, immutable snapshots. Each item is serialized in isola
 | | |
 |---|---|
 | Code | ~3,000 lines of C# (Core library 1,226, mod 1,807) and ~1,100 lines of TypeScript (MCP), ~1,500 lines of tests |
-| Tests | 63 unit tests for the core library (Linux, Windows, macOS in CI) and 30 for the MCP server (Linux, Windows; Node 20, 22, 24). None requires the game. |
+| Tests | 102 unit and regression tests for the core library (Linux, Windows, macOS in CI) and 38 for the MCP server (Linux, Windows; Node 20, 22, 24), including regression tests over real captured data. None requires the game. |
 | Data | 22 sections, about 78 KB as markdown for a 17-colonist colony |
 | Bridge cost | Per frame: 0.2 ms average, 3 ms 95th percentile, 5 ms maximum (17 colonists, 250x250 map). A full capture cycle takes about 270 ms wall time and ~20 ms CPU. |
 | Verified live | RimWorld 1.6.4633 on Linux ([STATUS.md](STATUS.md)) |

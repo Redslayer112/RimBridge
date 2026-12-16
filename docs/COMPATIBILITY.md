@@ -7,14 +7,14 @@ Entries marked ✅ are tested. All other entries are expectations derived from t
 |---|---|---|
 | RimWorld 1.6 (Unity, Mono, net472) | ✅ tested live (1.6.4633) | Mod folder: `1.6/Assemblies`. |
 | 1.5 and older | not supported | The code uses 1.6 APIs (`PlanetTile`, Odyssey and Anomaly flags). |
-| 1.7 (Waylith engine, .NET 10, Harmony 3) | unknown | `RimBridge.Core` builds for net10.0. Open points: loading of the 1.6 DLL through the compatibility shim, availability of the Unity-specific parts (settings window, `Application.runInBackground`) and `HttpListener` behaviour (see Windows). Approach: shared source, a second build into `1.7/Assemblies`. |
+| 1.7 (Waylith engine, .NET 10, Harmony 3) | unknown | `RimBridge.Core` builds for net10.0. Open points: loading of the 1.6 DLL through the compatibility shim, availability of the Unity-specific parts (settings window, `Application.runInBackground`) and `HttpListener` behaviour (see Windows). Approach: shared source, a second build into `1.7/Assemblies`. The built-in TCP server removes the `HttpListener` dependency for the networking part. |
 
 ## Operating systems
 | Environment | Status | Basis |
 |---|---|---|
 | Linux native (GOG, Steam), Unity Mono | ✅ tested | Full exercise, including file permissions (mode 600/700) and the export folder in `$XDG_RUNTIME_DIR`. |
 | Steam Deck / SteamOS (native Linux build) | expected to work | Same runtime. `$XDG_RUNTIME_DIR` exists, so the export folder works unchanged. |
-| Windows 10/11 | expected to work | RimWorld 1.6 runs on Mono. Mono's `HttpListener` is managed code and does not need the administrator-only URL reservation that Windows' HTTP.sys requires. Binding to 127.0.0.1 normally raises no firewall prompt. File permission hardening is skipped on Windows (profile and `%TEMP%` are per-user). Not verified; a `TcpListener` fallback is the intended remedy if `HttpListener` fails. |
+| Windows 10/11 | expected to work | RimWorld 1.6 runs on Mono. Mono's `HttpListener` is managed code and does not need the administrator-only URL reservation that Windows' HTTP.sys requires. Binding to 127.0.0.1 normally raises no firewall prompt. File permission hardening is skipped on Windows (profile and `%TEMP%` are per-user). Not verified in-game. A built-in `TcpListener` HTTP server takes over automatically when `HttpListener` cannot start (verified on Linux/Mono; the CI suite exercises both transports on Windows). |
 | macOS | expected to work | Mono runtime, `chmod` through libc as on Linux, per-user `$TMPDIR`. Not verified, including Apple Silicon builds. |
 | Linux via Proton/Wine (Windows build) | expected to work with one setting | Wine shares the host loopback, so the HTTP API is reachable from the host. The default export folder is inside the Wine prefix; `RIMBRIDGE_EXPORT_DIR` set to a host path (for example `Z:\tmp\rimbridge`) moves it. |
 | WSL, containers, remote machines | no direct access by design | The server binds loopback only and has no LAN option. An SSH tunnel or an AI tool on the same machine is required. |

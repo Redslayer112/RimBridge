@@ -45,6 +45,25 @@ export function splitColonistsMd(md: string): { head: string; blocks: { name: st
   return { head, blocks: parts.map(p => ({ name: p.split('\n', 1)[0]!.replace(/^###\s*/, '').trim(), text: p.trimEnd() })) };
 }
 
+
+/** Work-tab priorities and schedules, one row per colonist. */
+export function workSchedulesMd(colonists: Json[], names?: string[]): string {
+  const want = (names ?? []).map(n => n.toLowerCase());
+  const list = want.length ? colonists.filter(c => want.some(w => lower(c.name).includes(w))) : colonists;
+  if (list.length === 0) return 'No colonist matches.';
+  const manual = list.some(c => asObj(c.work).manual_priorities === true);
+  const rows = list.map(c => {
+    const work = asObj(c.work);
+    const byPriority = new Map<number, string[]>();
+    for (const [k, v] of Object.entries(asObj(work.priorities))) { const n = Number(v); if (Number.isFinite(n)) byPriority.set(n, [...(byPriority.get(n) ?? []), k]); }
+    const pr = [...byPriority.entries()].sort((a, b) => a[0] - b[0]).map(([n, ks]) => manual ? `${n}: ${ks.join(', ')}` : ks.join(', ')).join('; ');
+    return [c.name, c.schedule_now, c.schedule, pr || '(none)', Array.isArray(work.cannot_do) ? (work.cannot_do as unknown[]).join(', ') : ''];
+  });
+  const mode = manual ? 'Manual priorities (1 = highest, 4 = lowest).' : 'Simple mode: work types are enabled or disabled; there are no numeric priorities.';
+  const same = new Set(rows.map(r => String(r[2]))).size === 1 && list.length > 1 ? `\nAll listed colonists share the same schedule: ${rows[0]![2]}.` : '';
+  return `${mode}${same}\n\n${mdTable(['colonist', 'now', 'schedule (hours 0-23)', 'work priorities', 'cannot do'], rows)}`;
+}
+
 export function questsMd(data: Json, which: 'offered' | 'active' | 'all'): string {
   const out: string[] = [];
   const one = (q: Json): string => {
@@ -192,6 +211,16 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     }
     const env = await client.getJson<Json[]>('/colonists');
     return `${banner(env)}\n\n${colonistSummary(asArray(env.data), names)}`;
+  }));
+
+  server.registerTool('get_work_schedules', {
+    title: 'Work priorities and schedules',
+    description: "The Work tab and the Schedule tab for every colonist: work priorities (what each colonist does first), work they cannot do, the current hourly assignment and the 24-hour schedule (Sleep, Anything, Work, Joy, Meditate). Filter with names.",
+    inputSchema: z.object({ names: z.array(z.string()).optional().describe('only colonists whose name contains one of these') }),
+    annotations: READ_ONLY,
+  }, ({ names }) => guard(async () => {
+    const e = await client.getJson<Json[]>('/colonists');
+    return `${banner(e)}\n\n${workSchedulesMd(asArray(e.data), names)}`;
   }));
 
   server.registerTool('get_alerts', {

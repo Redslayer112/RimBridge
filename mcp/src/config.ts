@@ -6,6 +6,8 @@ export type Env = Record<string, string | undefined>;
 
 export interface BridgeConfig {
   baseUrl: string;
+  /** Further candidates tried in order when baseUrl is unreachable (runtime port, port.txt, default). */
+  fallbackUrls?: string[];
   /** Undefined when no token could be found; the client then reports a helpful error. */
   token: string | undefined;
   /** Where the token came from (never the token itself). Safe to show in messages. */
@@ -60,19 +62,26 @@ export function loadConfig(env: Env = process.env, plat: NodeJS.Platform = platf
     }
   }
 
+  // Ports in priority order. RIMBRIDGE_URL and RIMBRIDGE_PORT are explicit and used alone. Otherwise: the port the running game
+  // reports (active_port.txt, written when the configured port was busy), then the configured port (port.txt), then the default.
+  const validPort = (v: string | undefined): number | undefined => (v && /^\d{1,5}$/.test(v) && Number(v) > 0 && Number(v) < 65536 ? Number(v) : undefined);
+  const urls: string[] = [];
   let baseUrl = env.RIMBRIDGE_URL?.trim();
-  if (!baseUrl) {
-    let port = 8765;
-    const p = env.RIMBRIDGE_PORT ?? (foundDir ? readTrim(path.join(foundDir, 'port.txt')) : undefined);
-    if (p && /^\d{1,5}$/.test(p)) port = Number(p);
-    baseUrl = `http://127.0.0.1:${port}`;
+  if (baseUrl) {
+    urls.push(baseUrl.replace(/\/+$/, ''));
+  } else if (validPort(env.RIMBRIDGE_PORT)) {
+    urls.push(`http://127.0.0.1:${validPort(env.RIMBRIDGE_PORT)}`);
+  } else {
+    const ports = [foundDir ? validPort(readTrim(path.join(foundDir, 'active_port.txt'))) : undefined,
+                   foundDir ? validPort(readTrim(path.join(foundDir, 'port.txt'))) : undefined, 8765];
+    for (const p of ports) if (p !== undefined && !urls.includes(`http://127.0.0.1:${p}`)) urls.push(`http://127.0.0.1:${p}`);
   }
-  baseUrl = baseUrl.replace(/\/+$/, '');
+  baseUrl = urls[0]!;
 
   let host: string;
   try { host = new URL(baseUrl).hostname; } catch { throw new Error(`RIMBRIDGE_URL is not a valid URL: ${baseUrl}`); }
   if (!LOOPBACK.has(host) && env.RIMBRIDGE_ALLOW_REMOTE !== '1') {
     throw new Error(`Refusing to send the RimBridge token to non-loopback host "${host}". RimBridge listens on 127.0.0.1 only; set RIMBRIDGE_ALLOW_REMOTE=1 if you really tunnel it.`);
   }
-  return { baseUrl, token, tokenSource };
+  return { baseUrl, fallbackUrls: urls.slice(1), token, tokenSource };
 }

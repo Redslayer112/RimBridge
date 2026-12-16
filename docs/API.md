@@ -10,10 +10,10 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 
 | Endpoint | Refresh | Contents |
 |---|---|---|
-| /health | live | ok, mod_version, game_loaded, fair_mode, tick, snapshot_age_ms |
+| /health | live | ok, mod_version, port, backend (`httplistener` or `tcp`), capture_mode (`live`, `paused`, `idle`), game_loaded, stale, fair_mode, tick, snapshot_age_ms |
 | /colony | 1 s | tick, days, paused, storyteller, difficulty, DLC flags, active mod ids, population, wealth (`threat_points_now` only with fair mode off) |
 | /world | 1 s | time (hour, day, season, year, sky glow, is_night), factions (relation, goodwill, tech level, leader, hostile_to, allied_with) |
-| /colonists | 1 s | per colonist: location, injuries (each with `bleeding`, `permanent` for scars/chronic conditions, `needs_treatment` for wounds a doctor can tend now), mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, work priorities, gear, relationships, ideo/title |
+| /colonists | 1 s | per colonist: location, injuries (each with `bleeding`, `permanent` for scars/chronic conditions, `needs_treatment` for wounds a doctor can tend now), mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, `work` (Work tab: `manual_priorities`, `priorities` as work type to priority, `cannot_do`), `schedule` (Schedule tab as hour runs, for example `Sleep 0-5, Anything 6-21, Sleep 22-23`) and `schedule_now`, gear, relationships, ideo/title |
 | /threats | 1 s | visible hostiles grouped by faction/kind (letters are in /message_log) |
 | /resources | 1 s | top 25 counted (stored) resources (+ how many more types), rough nutrition days |
 | /power | 1 s | generation/consumption/net W, by kind, each generator, batteries, nets, game conditions |

@@ -32,9 +32,10 @@ export class BridgeClient {
     private readonly cfg: BridgeConfig,
     private readonly fetchImpl: typeof fetch = fetch,
     private readonly timeoutMs = 8000,
-  ) {}
+  ) { this.current = cfg.baseUrl; }
 
-  get baseUrl(): string { return this.cfg.baseUrl; }
+  private current: string;
+  get baseUrl(): string { return this.current; }
   get tokenSource(): string { return this.cfg.tokenSource; }
 
   private async request(path: string): Promise<Response> {
@@ -42,20 +43,28 @@ export class BridgeClient {
       throw new BridgeError('unauthorized',
         `No RimBridge token found (searched: ${this.cfg.tokenSource}). Starting RimWorld with the RimBridge mod creates token.txt; RIMBRIDGE_TOKEN or RIMBRIDGE_TOKEN_FILE also provide it.`);
     }
-    let res: Response;
-    try {
-      res = await this.fetchImpl(this.cfg.baseUrl + path, {
-        headers: { Authorization: `Bearer ${this.cfg.token}` },
-        signal: AbortSignal.timeout(this.timeoutMs),
-        redirect: 'error',
-      });
-    } catch (e) {
-      const name = (e as { name?: string }).name;
-      if (name === 'TimeoutError' || name === 'AbortError') {
-        throw new BridgeError('timeout', `RimBridge at ${this.cfg.baseUrl} did not answer within ${this.timeoutMs / 1000}s. The game is frozen or still loading.`);
+    // Candidates: the last URL that worked first, then the configured ones. Only "nothing is listening there" moves on to the next.
+    const candidates = [this.current, ...[this.cfg.baseUrl, ...(this.cfg.fallbackUrls ?? [])].filter(u => u !== this.current)];
+    let res: Response | undefined;
+    for (const base of candidates) {
+      try {
+        res = await this.fetchImpl(base + path, {
+          headers: { Authorization: `Bearer ${this.cfg.token}` },
+          signal: AbortSignal.timeout(this.timeoutMs),
+          redirect: 'error',
+        });
+        this.current = base;
+        break;
+      } catch (e) {
+        const name = (e as { name?: string }).name;
+        if (name === 'TimeoutError' || name === 'AbortError') {
+          throw new BridgeError('timeout', `RimBridge at ${base} did not answer within ${this.timeoutMs / 1000}s. The game is frozen or still loading.`);
+        }
       }
+    }
+    if (!res) {
       throw new BridgeError('unreachable',
-        `Cannot reach RimBridge at ${this.cfg.baseUrl}. RimWorld must be running with the RimBridge mod enabled and a colony loaded. The port is set in port.txt or RIMBRIDGE_PORT.`);
+        `Cannot reach RimBridge at ${this.cfg.baseUrl}${(this.cfg.fallbackUrls?.length ?? 0) > 0 ? ` (also tried ${this.cfg.fallbackUrls!.join(', ')})` : ''}. RimWorld must be running with the RimBridge mod enabled and a colony loaded. The port comes from active_port.txt, port.txt or RIMBRIDGE_PORT.`);
     }
     if (res.status === 401) {
       throw new BridgeError('unauthorized', `RimBridge rejected the token (taken from ${this.cfg.tokenSource}). token.txt holds the current token.`);

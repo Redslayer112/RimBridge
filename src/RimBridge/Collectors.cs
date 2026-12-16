@@ -52,6 +52,7 @@ namespace RimBridge
         // ---- colonists -------------------------------------------------------------
         /// <summary>Evaluates a game query that might throw on odd (modded) data; one failure must not drop the colonist.</summary>
         private static bool SafeBool(Func<bool> f) { try { return f(); } catch { return false; } }
+        private static string SafeString(Func<string> f) { try { return f(); } catch { return null; } }
 
         /// <summary>One colonist as a JSON object (used per-frame by the time-sliced capture).</summary>
         public static void WriteColonist(JsonWriter w, Pawn p)
@@ -114,15 +115,37 @@ namespace RimBridge
                 foreach (Trait t in p.story.traits.allTraits) w.Value(Clean(t.LabelCap));
             w.EndArray();
 
-            w.Name("work_priorities").BeginObject();
+            // Work tab: the priorities the player set (or, in simple mode, which work is enabled), plus what the colonist cannot do at all.
+            w.Name("work").BeginObject();
+            w.Prop("manual_priorities", SafeBool(() => Find.PlaySettings.useWorkPriorities));
+            w.Name("priorities").BeginObject();
+            var disabled = new List<string>();
             if (p.workSettings != null && p.workSettings.EverWork)
-                foreach (WorkTypeDef wt in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+                foreach (WorkTypeDef wt in DefDatabase<WorkTypeDef>.AllDefsListForReading.OrderByDescending(x => x.naturalPriority))
                 {
-                    if (p.WorkTypeIsDisabled(wt)) continue;
+                    if (p.WorkTypeIsDisabled(wt)) { disabled.Add(wt.defName); continue; }
                     int pr = p.workSettings.GetPriority(wt);
                     if (pr > 0) w.Prop(wt.defName, pr);
                 }
             w.EndObject();
+            w.Name("cannot_do").BeginArray(); foreach (string d in disabled) w.Value(d); w.EndArray();
+            w.EndObject();
+
+            // Schedule tab: one assignment per hour of the day, as readable runs ("Sleep 0-5, Anything 6-21, Sleep 22-23").
+            if (p.timetable != null && p.timetable.times != null && p.timetable.times.Count == 24)
+            {
+                var runs = new System.Text.StringBuilder();
+                int start = 0;
+                for (int h = 1; h <= 24; h++)
+                {
+                    if (h < 24 && p.timetable.times[h] == p.timetable.times[start]) continue;
+                    if (runs.Length > 0) runs.Append(", ");
+                    runs.Append(p.timetable.times[start].defName).Append(' ').Append(start).Append(start == h - 1 ? "" : "-" + (h - 1));
+                    start = h;
+                }
+                w.Prop("schedule", runs.ToString());
+                w.Prop("schedule_now", SafeString(() => p.timetable.CurrentAssignment.defName));
+            }
 
             w.Name("gear").BeginObject();
             w.Prop("weapon", p.equipment != null && p.equipment.Primary != null ? Clean(p.equipment.Primary.LabelCap) : null);

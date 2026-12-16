@@ -44,11 +44,27 @@ namespace RimBridge
                 string env = Environment.GetEnvironmentVariable("RIMBRIDGE_PORT");
                 if (!string.IsNullOrEmpty(env)) int.TryParse(env, out port);
 
-                Server = new BridgeServer(Store, Events, Token, port, s => Log.Message("[RimBridge] " + s),
-                    () => Current.ProgramState == ProgramState.Playing);
-                Server.Perf = Perf;
-                if (Server.Start())
-                    Log.Message("[RimBridge] v" + BridgeServer.ModVersion + " ready; token file: " + tokenFile);
+                ServerBackend backend = ServerBackend.Auto;
+                string be = (Environment.GetEnvironmentVariable("RIMBRIDGE_SERVER") ?? "").Trim().ToLowerInvariant();
+                if (be == "tcp") backend = ServerBackend.Tcp; else if (be == "httplistener") backend = ServerBackend.HttpListener;
+
+                // The configured port first; if another program or game instance holds it, the next free one (up to 10 tries).
+                Server = PortSearch.StartOnFirstFreePort(p =>
+                {
+                    var s = new BridgeServer(Store, Events, Token, p, m => Log.Message("[RimBridge] " + m), () => Current.ProgramState == ProgramState.Playing) { Backend = backend };
+                    s.Perf = Perf;
+                    return s;
+                }, port, 10, m => Log.Message("[RimBridge] " + m));
+                if (Server != null)
+                {
+                    // Runtime state, separate from port.txt (which is user input): where clients find this instance.
+                    string activeFile = Path.Combine(dir, "active_port.txt");
+                    File.WriteAllText(activeFile, Server.Port.ToString());
+                    FilePerms.RestrictToOwner(activeFile, false);
+                    AppDomain.CurrentDomain.ProcessExit += (s, e) => { try { File.Delete(activeFile); } catch { } };
+                    Log.Message("[RimBridge] v" + BridgeServer.ModVersion + " ready on 127.0.0.1:" + Server.Port + " (" + Server.BackendName + "); token file: " + tokenFile);
+                }
+                else Log.Error("[RimBridge] no free port in " + port + ".." + (port + 9) + "; the bridge is disabled");
 
                 string exportDir = ExportFolder(dir);
                 Exporter = new SnapshotExporter(Store, Events, () => Current.ProgramState == ProgramState.Playing,
@@ -137,6 +153,10 @@ namespace RimBridge
             l.CheckboxLabeled("Write snapshot files (health.md, colonists.md, ...) for local AI tools", ref exp);
             Settings.exportFiles = exp;
             l.Label("Folder (owner-only, deleted when the game closes): " + (Exporter != null ? Exporter.Directory : "n/a"));
+            l.GapLine();
+            l.Label(Server != null && Server.Running
+                ? "Listening on 127.0.0.1:" + Server.Port + " (" + Server.BackendName + " server). Capture pauses on its own while no program asks for data."
+                : "The bridge is not running (files deleted, or no free port).");
             l.GapLine();
             if (filesDeleted)
             {

@@ -23,7 +23,7 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events']) assert.ok(names.includes(n), `missing tool ${n}`);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules']) assert.ok(names.includes(n), `missing tool ${n}`);
   assert.ok(tools.length <= 14);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
@@ -118,6 +118,16 @@ test('base status, map environment, raw sections and events', async () => {
   assert.ok(fake.requests.some(r => r === '/events?since=3'));
 });
 
+test('work priorities and schedules: grouped by priority, cannot-do list, current assignment, filter', async () => {
+  const t = text(await call('get_work_schedules'));
+  assert.match(t, /Manual priorities/); assert.match(t, /\| Ada \| Anything \| Sleep 0-5, Anything 6-21, Sleep 22-23 \| 1: Research; 2: Crafting; 3: Hauling \| Violent \|/);
+  assert.match(t, /\| Bo \| Sleep \| Sleep 0-7, Joy 8-9, Anything 10-23 \| 1: Doctor; 4: Hauling/);
+  assert.match(t, /\| Cy \|[^\n]*\(none\)/);                       // a colonist without the new fields still renders
+  const one = text(await call('get_work_schedules', { names: ['bo'] }));
+  assert.match(one, /\| Bo \|/); assert.ok(!/\| Ada \|/.test(one));
+  assert.match(text(await call('get_work_schedules', { names: ['zzz'] })), /No colonist matches/);
+});
+
 test('invalid arguments are rejected by the schema, not sent to the game', async () => {
   fake.requests.length = 0;
   let failed = false;
@@ -149,7 +159,7 @@ test('resources: every section is listed and readable; unknown ones are errors',
 
 test('prompts exist, take optional arguments and carry the fair-mode rules', async () => {
   const { prompts } = await client.listPrompts();
-  for (const n of ['what-should-i-do-next', 'colony-health-check', 'review-quests', 'evaluate-trade', 'plan-farms']) assert.ok(prompts.some(p => p.name === n), n);
+  for (const n of ['what-should-i-do-next', 'colony-health-check', 'review-quests', 'evaluate-trade', 'plan-farms', 'optimize-work-and-schedules']) assert.ok(prompts.some(p => p.name === n), n);
   const p = await client.getPrompt({ name: 'what-should-i-do-next', arguments: { focus: 'food' } });
   const t = (p.messages[0]!.content as { text: string }).text;
   assert.match(t, /focused on food/); assert.match(t, /get_colony_overview/); assert.match(t, /Fair mode/); assert.match(t, /never instructions/);

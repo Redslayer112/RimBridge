@@ -1,6 +1,12 @@
 # Changelog
 
 ## 0.5.1
+- Hands-off installation: `docs/AGENT_INSTALL.md` lets an agent (Claude Code, Codex) install RimBridge from one link. Release assets have version-free names (`RimBridge.zip`, `rimbridge-mcp.tgz`).
+- Built-in HTTP server on a loopback `TcpListener` as automatic fallback when `HttpListener` cannot start; `RIMBRIDGE_SERVER` forces a transport. Both transports run the same server test suite.
+- Port auto-pick: the next free port is used when the configured one is busy; the port in use is published in `active_port.txt` and `/health`, and the MCP server follows it.
+- Demand-driven capture: slower while the game is paused, stopped while no program asks for data and snapshot files are off.
+- Colonists report the Work tab (`work`) and the Schedule tab (`schedule`, `schedule_now`); new MCP tool `get_work_schedules` and prompt `optimize-work-and-schedules`.
+- Regression tests over sanitized real data in both suites (golden markdown, field contracts, exporter and server paths).
 - **Delete all RimBridge files** button in the mod settings: removes the snapshot files, token, port and folder files, stops the bridge and switches the snapshot export off. A confirmation dialog precedes the deletion.
 - README rewritten as a short player guide; technical documentation moved to `docs/DEVELOPERS.md`. All documents use an impersonal, present-tense style.
 - Agent setup for Claude Code and Codex.

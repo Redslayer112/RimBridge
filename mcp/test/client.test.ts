@@ -36,6 +36,15 @@ test('unknown endpoint, unreachable server and timeout', async () => {
   assert.equal(await kind(slow.getJson('/colonists')), 'timeout');
 });
 
+test('the client moves on to the next candidate port and remembers the one that works', async () => {
+  const c = new BridgeClient({ baseUrl: 'http://127.0.0.1:1', fallbackUrls: ['http://127.0.0.1:2', fake.url], token: TOKEN, tokenSource: 'test' });
+  assert.equal((await c.getJson<unknown[]>('/colonists')).tick, 4242);
+  assert.equal(c.baseUrl, fake.url);
+  const before = fake.requests.length; await c.getJson('/colonists'); assert.equal(fake.requests.length, before + 1);   // straight to the working URL
+  const dead = new BridgeClient({ baseUrl: 'http://127.0.0.1:1', fallbackUrls: ['http://127.0.0.1:2'], token: TOKEN, tokenSource: 'test' });
+  try { await dead.getJson('/colonists'); assert.fail('expected an error'); } catch (e) { assert.equal((e as BridgeError).kind, 'unreachable'); assert.match((e as Error).message, /also tried http:\/\/127\.0\.0\.1:2/); }
+});
+
 test('error messages never contain the token', async () => {
   for (const c of [mk({ token: 'nope-secret-xyz' }), mk({ baseUrl: 'http://127.0.0.1:1' })]) {
     try { await c.getJson('/colonists'); } catch (e) { assert.ok(!(e as Error).message.includes('nope-secret-xyz') && !(e as Error).message.includes(TOKEN)); }

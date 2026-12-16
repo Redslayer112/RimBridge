@@ -25,8 +25,20 @@ Answers come from the actual alerts, moods, wounded colonists, quests and trade 
 - **Read-only.** RimBridge never changes the game.
 - **Free and open source.**
 
-## Install
-1. Download **RimBridge-0.5.1.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
+## Getting started
+### Hands-off method
+Give an AI agent (for example Claude Code or Codex) this link and ask it to install RimBridge:
+
+```
+https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md
+```
+
+Example prompt: *"Install RimBridge by following https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md"*
+
+The agent downloads and verifies the release, installs the mod and the connector, registers it with itself and checks the connection. One step stays manual: enabling **RimBridge** in the game's Mods list.
+
+### Manual method
+1. Download **RimBridge.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
 2. Unzip it into the RimWorld **Mods** folder. In Steam: right-click RimWorld > Manage > *Browse local files* > *Mods*.
 3. Start RimWorld, open **Mods**, enable **RimBridge**, restart when prompted and load a colony.
 4. Connect an AI agent (next section).
@@ -36,10 +48,10 @@ Recommended game setting: **Options > Run in background** on. The agent then kee
 ## Connect an AI agent
 One-time requirement: [Node.js](https://nodejs.org) (LTS version).
 
-1. Download **rimbridge-mcp-0.5.1.tgz** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
+1. Download **rimbridge-mcp.tgz** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
 2. Open a terminal in the download folder and run:
    ```
-   npm install -g ./rimbridge-mcp-0.5.1.tgz
+   npm install -g ./rimbridge-mcp.tgz
    ```
 3. Register the connector with the agent:
 

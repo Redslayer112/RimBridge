@@ -51,7 +51,7 @@ namespace RimBridge
         {
             string dir = Environment.GetEnvironmentVariable("RIMBRIDGE_SHOTS");
             string scratch = Environment.GetEnvironmentVariable("RIMBRIDGE_SCRATCH");
-            if (shotsStart < 0f || string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(scratch) || shotStep >= 16) return;
+            if (shotsStart < 0f || string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(scratch) || shotStep >= 21) return;
             string folder = GenFilePaths.SaveDataFolderPath;
             if (folder == null || !folder.Replace('\\', '/').StartsWith(scratch.TrimEnd('/') + "/")) return;
             float t = UnityEngine.Time.realtimeSinceStartup - shotsStart;
@@ -85,7 +85,16 @@ namespace RimBridge
                         if (Environment.GetEnvironmentVariable("RIMBRIDGE_CLEAN_TEST") == "1") BridgeMod.DeleteAllFiles();   // same call the confirmation button makes
                         Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<BridgeMod>())); shotStep++; return;
                     case 14: if (t < 30f) return; shot("settings_deleted"); shotStep++; return;
-                    case 15: if (t < 31f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
+                    case 15:
+                        if (t < 31f) return;
+                        Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false);
+                        if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Schedule"), false);
+                        shotStep++; return;
+                    case 16: if (t < 33f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") shot("tab_schedule"); shotStep++; return;       // captured one frame before the next switch
+                    case 17: if (t < 34f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), false); shotStep++; return;
+                    case 18: if (t < 36f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") shot("tab_work"); shotStep++; return;
+                    case 19: if (t < 37f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") Find.MainTabsRoot.EscapeCurrentTab(false); shotStep++; return;
+                    case 20: if (t < 38f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
                 }
             }
             catch (Exception ex) { Log.Error("[RimBridge][test] shots: " + ex); shotStep = 99; }

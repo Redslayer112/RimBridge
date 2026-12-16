@@ -11,9 +11,11 @@ const env = (data: unknown, extra: Record<string, unknown> = {}) => ({ tick: 424
 const colonists = [
   { name: 'Ada', location: 'map 0 (home)', health_pct: 1, downed: false, drafted: false, job: 'Research', needs: { mood: 0.34, mood_break_min: 0.3, food: 0.8 },
     skills: { Shooting: '4', Intellectual: '14 Major', Crafting: '9 Minor' }, traits: ['Kind', 'Night owl'],
+    work: { manual_priorities: true, priorities: { Research: 1, Crafting: 2, Hauling: 3 }, cannot_do: ['Violent'] }, schedule: 'Sleep 0-5, Anything 6-21, Sleep 22-23', schedule_now: 'Anything',
     mood_thoughts: [{ label: 'Slept in the cold', mood_offset: -4, count: 1 }, { label: 'Ate lavish meal', mood_offset: 12, count: 1 }], injuries: [] },
   { name: 'Bo', location: 'map 0 (home)', health_pct: 0.62, downed: true, drafted: false, mental_state: 'Wander_Sad', job: 'Wait_Downed', needs: { mood: 0.2, mood_break_min: 0.35 },
-    skills: { Medicine: '2' }, traits: ['Pessimist'], mood_thoughts: [{ label: 'Pain', mood_offset: -10, count: 1 }], injuries: [{ label: 'Gunshot', part: 'left leg', bleeding: true, needs_treatment: true, permanent: false }, { label: 'Old scar', part: 'arm', permanent: true }] },
+    skills: { Medicine: '2' }, traits: ['Pessimist'],
+    work: { manual_priorities: true, priorities: { Doctor: 1, Hauling: 4 }, cannot_do: [] }, schedule: 'Sleep 0-7, Joy 8-9, Anything 10-23', schedule_now: 'Sleep', mood_thoughts: [{ label: 'Pain', mood_offset: -10, count: 1 }], injuries: [{ label: 'Gunshot', part: 'left leg', bleeding: true, needs_treatment: true, permanent: false }, { label: 'Old scar', part: 'arm', permanent: true }] },
   { name: 'Cy', location: 'caravan Trade run', health_pct: 1, needs: { mood: 0.9, mood_break_min: 0.25 }, skills: { Shooting: '12 Major' }, traits: [], mood_thoughts: [], injuries: [] },
 ];
 

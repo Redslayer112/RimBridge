@@ -32,7 +32,12 @@ ${RULES}`));
   }, () => user(`A trade window is open. Call get_trade (search and max_items keep it focused), get_base_status for shortages and get_alerts. Recommend what to buy and sell, with prices, and what to keep. If no trade window is open, state that opening one is required.\n${RULES}`));
 
   server.registerPrompt('plan-farms', {
-    title: 'Plan my farms',
+    title: 'Farm planning',
     description: 'Crop and zone advice from soil, temperature, growth map and food days.',
   }, () => user(`Plan food production. Call get_base_status (farms, resources, animals) and get_map_environment (map, environment, growth). Report which crops fit the soil and climate, whether the food days are safe and where new growing zones fit best. The growth map assumes daylight and shows a fertility factor only.\n${RULES}`));
+
+  server.registerPrompt('optimize-work-and-schedules', {
+    title: 'Work priorities and schedules',
+    description: 'Review the Work and Schedule tabs against skills, passions, needs and alerts.',
+  }, () => user(`Review the colonists' work priorities and schedules. Call get_work_schedules, get_colonists (summary; detail full for key colonists) and get_alerts. Check that the best-skilled colonist with passion holds each important work type at high priority, that critical work (doctor, cooking, hauling, firefighting) is covered, that sleep hours fit mood and rest needs, and that no colonist idles with unneeded work. Report concrete changes (colonist, work type or hours, reason).\n${RULES}`));
 }

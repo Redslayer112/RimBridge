@@ -11,7 +11,7 @@ namespace RimBridge.Core
     /// </summary>
     public static class FileCleaner
     {
-        public static readonly string[] ConfigFiles = { "token.txt", "port.txt", "export_dir.txt" };
+        public static readonly string[] ConfigFiles = { "token.txt", "port.txt", "active_port.txt", "export_dir.txt" };
 
         public sealed class Result
         {

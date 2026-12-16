@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>RimBridge</AssemblyName>
+    <RootNamespace>RimBridge</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+    <OutputPath>bin/1.6/</OutputPath>
+    <!-- Override with -p:GameManaged=/path/to/RimWorldLinux_Data/Managed -->
+    <GameManaged Condition="'$(GameManaged)'=='' And '$(RIMWORLD_DIR)'!=''">$(RIMWORLD_DIR)/RimWorldLinux_Data/Managed</GameManaged>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RimBridgeTestHooks)'=='true'">
+    <DefineConstants>$(DefineConstants);RIMBRIDGE_TESTHOOKS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManaged)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameManaged)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RimBridge.Core/RimBridge.Core.csproj" SetTargetFramework="TargetFramework=net472" />
+  </ItemGroup>
+</Project>

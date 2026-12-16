@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RimBridge.Core/RimBridge.Core.csproj" />
+    <Project Path="src/RimBridge/RimBridge.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RimBridge.Tests/RimBridge.Tests.csproj" />
+  </Folder>
+</Solution>

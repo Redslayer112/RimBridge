@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+# built mod assemblies are produced by scripts/build.sh, not committed
+mod/RimBridge/*/Assemblies/*.dll
+# decompiled game code is copyrighted: never commit it
+reference/
+# local secrets / scratch
+token.txt
+*.log
+
+# private session notes
+handoff.md
+.claude/

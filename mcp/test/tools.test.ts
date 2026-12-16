@@ -84,7 +84,7 @@ test('quests: unmet requirement, expiry, and reward comparison with the best opt
   assert.ok(!q.includes('Escort Duty'));
   const c = text(await call('compare_quest_rewards', { quest: 'shadow' }));
   assert.match(c, /#2 ★ \| 950 \| plasteel ×50, medicine ×10/); assert.match(c, /\+15 goodwill/); assert.match(c, /steel ×200/);   // two stacks of 120 + 80 are added up
-  assert.match(text(await call('get_colonists', { names: ['bo'] })), /\(1 condition\)/);
+  assert.match(text(await call('get_colonists', { names: ['bo'] })), /1 needs treatment, 1 bleeding/);
   assert.match(text(await call('compare_quest_rewards', { quest: 'logging' })), /has reward options/);
 });
 
@@ -102,6 +102,7 @@ test('trade: filters, sides and sorting; no window is explained', async () => {
 test('world: factions, hostile filter, limit', async () => {
   const w = text(await call('get_world', { hostile_only: true, limit: 1 }));
   assert.match(w, /Pirate Guild[\s\S]*Hostile[\s\S]*-100/); assert.ok(!w.includes('Town B'));
+  assert.match(w, /Settlements per faction[\s\S]*Pirate Guild \| Hostile \| 2 \| 4\.2/); assert.ok(!w.includes('Outlanders | Neutral | 1'));
   assert.match(w, /1 of 2; total on the world map: 3/); assert.match(w, /Trade run/); assert.match(w, /Wreckage/);
 });
 

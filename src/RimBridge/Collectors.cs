@@ -50,6 +50,9 @@ namespace RimBridge
         }
 
         // ---- colonists -------------------------------------------------------------
+        /// <summary>Evaluates a game query that might throw on odd (modded) data; one failure must not drop the colonist.</summary>
+        private static bool SafeBool(Func<bool> f) { try { return f(); } catch { return false; } }
+
         /// <summary>One colonist as a JSON object (used per-frame by the time-sliced capture).</summary>
         public static void WriteColonist(JsonWriter w, Pawn p)
         {
@@ -92,7 +95,10 @@ namespace RimBridge
             {
                 if (!h.Visible) continue;
                 w.BeginObject().Prop("label", Clean(h.LabelCap)).Prop("part", h.Part != null ? h.Part.Label : null)
-                 .Prop("severity", Math.Round(h.Severity, 3)).Prop("bleeding", h.Bleeding).EndObject();
+                 .Prop("severity", Math.Round(h.Severity, 3)).Prop("bleeding", h.Bleeding)
+                 .Prop("permanent", SafeBool(() => h.IsPermanent()))          // old scars and chronic conditions
+                 .Prop("needs_treatment", SafeBool(() => h.TendableNow()))   // a wound a doctor can tend right now
+                 .EndObject();
             }
             w.EndArray();
 

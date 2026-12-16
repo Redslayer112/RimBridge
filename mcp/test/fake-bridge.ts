@@ -13,7 +13,7 @@ const colonists = [
     skills: { Shooting: '4', Intellectual: '14 Major', Crafting: '9 Minor' }, traits: ['Kind', 'Night owl'],
     mood_thoughts: [{ label: 'Slept in the cold', mood_offset: -4, count: 1 }, { label: 'Ate lavish meal', mood_offset: 12, count: 1 }], injuries: [] },
   { name: 'Bo', location: 'map 0 (home)', health_pct: 0.62, downed: true, drafted: false, mental_state: 'Wander_Sad', job: 'Wait_Downed', needs: { mood: 0.2, mood_break_min: 0.35 },
-    skills: { Medicine: '2' }, traits: ['Pessimist'], mood_thoughts: [{ label: 'Pain', mood_offset: -10, count: 1 }], injuries: [{ label: 'Gunshot', part: 'left leg' }] },
+    skills: { Medicine: '2' }, traits: ['Pessimist'], mood_thoughts: [{ label: 'Pain', mood_offset: -10, count: 1 }], injuries: [{ label: 'Gunshot', part: 'left leg', bleeding: true, needs_treatment: true, permanent: false }, { label: 'Old scar', part: 'arm', permanent: true }] },
   { name: 'Cy', location: 'caravan Trade run', health_pct: 1, needs: { mood: 0.9, mood_break_min: 0.25 }, skills: { Shooting: '12 Major' }, traits: [], mood_thoughts: [], injuries: [] },
 ];
 
@@ -43,6 +43,7 @@ const world = { time: { hour: 11 }, factions: [
   { name: 'Outlanders', def: 'OutlanderCivil', relation_to_player: 'Neutral', goodwill: 5, tech_level: 'Industrial', leader: 'Mia', hostile_to: [] },
 ] };
 const worldMap = { origin_tile: 100, settlements_total: 3, note: 'x',
+  settlements_by_faction: [{ faction: 'Pirate Guild', relation: 'Hostile', hostile: true, settlements: 2, nearest_distance_tiles: 4.2 }, { faction: 'Outlanders', relation: 'Neutral', hostile: false, settlements: 1, nearest_distance_tiles: 9.9 }],
   settlements: [
     { name: 'Camp A', faction: 'Pirate Guild', relation: 'Hostile', hostile: true, tile: 101, distance_tiles: 4.2 },
     { name: 'Town B', faction: 'Outlanders', relation: 'Neutral', hostile: false, tile: 102, distance_tiles: 9.9 },

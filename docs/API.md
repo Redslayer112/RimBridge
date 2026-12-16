@@ -13,7 +13,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /health | live | ok, mod_version, game_loaded, fair_mode, tick, snapshot_age_ms |
 | /colony | 1 s | tick, days, paused, storyteller, difficulty, DLC flags, active mod ids, population, wealth (`threat_points_now` only with fair mode off) |
 | /world | 1 s | time (hour, day, season, year, sky glow, is_night), factions (relation, goodwill, tech level, leader, hostile_to, allied_with) |
-| /colonists | 1 s | per colonist: location, mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, work priorities, gear, relationships, ideo/title |
+| /colonists | 1 s | per colonist: location, injuries (each with `bleeding`, `permanent` for scars/chronic conditions, `needs_treatment` for wounds a doctor can tend now), mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, work priorities, gear, relationships, ideo/title |
 | /threats | 1 s | visible hostiles grouped by faction/kind (letters are in /message_log) |
 | /resources | 1 s | top 25 counted (stored) resources (+ how many more types), rough nutrition days |
 | /power | 1 s | generation/consumption/net W, by kind, each generator, batteries, nets, game conditions |
@@ -27,7 +27,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /growth | 60 s | per crop: fertility growth factor stats, temperature_factor_now, coarse 10x10 grid, best areas, rich-soil patches |
 | /growth/grid?crop=Plant_Rice | 60 s | full map grid, one line per row (legend in /growth) |
 | /maps | 1 s | every loaded map: label, home/temporary/pocket, world tile, biome, colonists, visible hostiles |
-| /world_map | 1 s | what the in-game world map shows: nearest 60 other-faction settlements (relation, tile, distance), player bases, caravans, sites |
+| /world_map | 1 s | what the in-game world map shows: `settlements_by_faction` (count and nearest distance for ALL settlements), the nearest 60 settlements (relation, tile, distance), player bases, caravans, sites |
 | /alerts | 1 s | the game's own alert list (label, priority, explanation), as the player sees it on the right of the screen |
 | /message_log | 1 s | last 40 letters/messages with their full text ("Hen died of malnutrition") |
 | /trade | 1 s | `window_open`; while a trade window is open: trader, what the player can buy and sell with unit prices; plus orbital traders contactable now |

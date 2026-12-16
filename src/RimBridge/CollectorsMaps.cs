@@ -59,6 +59,16 @@ namespace RimBridge
                 if (s.Faction != null && s.Faction != Faction.OfPlayer && !s.Faction.Hidden) settlements.Add(s);
             settlements = settlements.OrderBy(s => { float d = DistanceTiles(origin, s.Tile); return d < 0 ? float.MaxValue : d; }).ToList();
             w.Prop("settlements_total", settlements.Count);
+            // Per-faction summary of ALL settlements (the list below only shows the nearest ones).
+            Func<Settlement, float> dist = s => { float d = DistanceTiles(origin, s.Tile); return d < 0 ? float.MaxValue : d; };
+            w.Name("settlements_by_faction").BeginArray();
+            foreach (var g in settlements.GroupBy(s => s.Faction).OrderBy(g => g.Min(dist)))
+            {
+                float nearest = g.Min(dist);
+                w.BeginObject().Prop("faction", g.Key.Name).Prop("relation", g.Key.PlayerRelationKind.ToString()).Prop("hostile", g.Key.HostileTo(Faction.OfPlayer))
+                 .Prop("settlements", g.Count()).Prop("nearest_distance_tiles", nearest == float.MaxValue ? -1.0 : Math.Round(nearest, 1)).EndObject();
+            }
+            w.EndArray();
             w.Name("settlements").BeginArray();
             foreach (Settlement s in settlements.Take(MaxWorldObjects))
             {

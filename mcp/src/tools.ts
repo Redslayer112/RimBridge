@@ -27,8 +27,13 @@ export function colonistSummary(colonists: Json[], names?: string[]): string {
       .sort((a, b) => b.lvl - a.lvl).slice(0, 3).map(s => `${s.k} ${s.v}`).join(', ');
     const bad = asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0)
       .sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2).map(t => `${str(t.label)} (${t.mood_offset})`).join('; ');
-    const conds = asArray(c.injuries).length;   // visible health conditions: wounds, but also old scars and chronic issues
-    return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (conds ? ` (${conds} condition${conds === 1 ? '' : 's'})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', bad, c.location];
+    const conds = asArray(c.injuries);   // visible health conditions: fresh wounds, but also old scars and chronic issues
+    const treat = conds.filter(i => i.needs_treatment === true).length, bleeding = conds.filter(i => i.bleeding === true).length;
+    const perm = conds.filter(i => i.permanent === true).length;
+    const healthNote = [treat ? `${treat} ${treat === 1 ? 'needs' : 'need'} treatment` : '', bleeding ? `${bleeding} bleeding` : '',
+      // older mod versions do not report "permanent": fall back to the plain count
+      conds.length && !treat && !bleeding ? `${conds.length} condition${conds.length === 1 ? '' : 's'}${perm ? `, ${perm} permanent` : ''}` : ''].filter(Boolean).join(', ');
+    return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (healthNote ? ` (${healthNote})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', bad, c.location];
   });
   return mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], rows);
 }
@@ -109,8 +114,10 @@ export function tradeMd(data: Json, side: 'buy' | 'sell' | 'both', search: strin
 export function worldMd(world: Json, map: Json, opts: { faction?: string; hostileOnly?: boolean; limit: number }): string {
   const f = lower(opts.faction);
   const factions = asArray(world.factions).filter(x => (!f || lower(x.name).includes(f) || lower(x.def).includes(f)) && (!opts.hostileOnly || x.relation_to_player === 'Hostile'));
+  const byFaction = asArray(map.settlements_by_faction).filter(x => (!f || lower(x.faction).includes(f)) && (!opts.hostileOnly || x.hostile === true));
   const parts = ['## Factions', mdTable(['faction', 'relation', 'goodwill', 'tech', 'leader', 'hostile to'],
     factions.map(x => [x.name, x.relation_to_player, x.goodwill, x.tech_level, x.leader, asArray(x.hostile_to).join(', ')]))];
+  if (byFaction.length) parts.push('## Settlements per faction (all of them, nearest first)', mdTable(['faction', 'relation', 'settlements', 'nearest (tiles)'], byFaction.map(x => [x.faction, x.relation, x.settlements, x.nearest_distance_tiles])));
   const settlements = asArray(map.settlements).filter(s => (!f || lower(s.faction).includes(f)) && (!opts.hostileOnly || s.hostile === true));
   parts.push(`## Nearest settlements (${Math.min(opts.limit, settlements.length)} of ${settlements.length}; total on the world map: ${str(map.settlements_total)})`,
     mdTable(['name', 'faction', 'relation', 'distance (tiles)', 'tile'], settlements.slice(0, opts.limit).map(s => [s.name, s.faction, s.relation, s.distance_tiles, s.tile])));

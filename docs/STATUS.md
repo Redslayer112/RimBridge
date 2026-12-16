@@ -15,6 +15,9 @@ Tested on a throwaway profile with a copy of a real late-game colony (17 colonis
 Capture is time-sliced to 3 ms per frame: whole bridge cost per frame avg 0.2 ms, p95 3 ms, max 5 ms. A full cycle takes about 270 ms wall time (~20 ms CPU). The export runs on its own thread (~2 ms), HTTP requests take 1-9 ms.
 Not measured: 30+ colonists, multi-year saves, Windows.
 
+## MCP server (`mcp/`)
+12 read-only tools, 22 resources, 5 prompts. 30 tests against a fake bridge plus a live end-to-end run against the real game (discovery of token and port, all tools, resources, prompts, no token in any output). CI runs the tests on Linux and Windows with Node 20/22/24 (the Windows and Node 20/22 combinations have not been run yet).
+
 ## Not verified / not done
 - RimWorld 1.7 (Waylith engine, net10.0): whether the 1.6 DLL loads is unknown; plan is shared source, two builds.
 - Windows and macOS (only Linux/Mono tested). `HttpListener` can behave differently on Windows; a small `TcpListener` fallback is an option.

@@ -112,13 +112,13 @@ public class PortSelectionTests
 
     [Fact] public void PicksTheNextFreePortWhenTheFirstIsTaken()
     {
-        int first = FreePort();
+        int first = FreePort();      // other tests allocate nearby ports at the same time, so only "a later port within the attempts" is asserted
         var blocker = new TcpListener(IPAddress.Loopback, first); blocker.Start();
         try
         {
             var logs = new System.Collections.Generic.List<string>();
-            var s = PortSearch.StartOnFirstFreePort(Make, first, 5, logs.Add);
-            try { Assert.NotNull(s); Assert.Equal(first + 1, s.Port); Assert.Contains(logs, l => l.Contains("in use")); }
+            var s = PortSearch.StartOnFirstFreePort(Make, first, 10, logs.Add);
+            try { Assert.NotNull(s); Assert.InRange(s.Port, first + 1, first + 9); Assert.Contains(logs, l => l.Contains("in use")); }
             finally { if (s != null) s.Stop(); }
         }
         finally { blocker.Stop(); }

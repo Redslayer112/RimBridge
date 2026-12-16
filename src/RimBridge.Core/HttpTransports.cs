@@ -172,12 +172,33 @@ namespace RimBridge.Core
                 HttpRequestInfo req; int errStatus; string errText;
                 if (!ReadRequest(stream, readTimeoutMs, out req, out errStatus, out errText))
                 {
-                    if (errStatus != 0) Respond(stream, new HttpResult { Status = errStatus, ContentType = "application/json; charset=utf-8", Body = Encoding.UTF8.GetBytes("{\"error\":\"" + errText + "\"}") });
+                    if (errStatus != 0)
+                    {
+                        Respond(stream, new HttpResult { Status = errStatus, ContentType = "application/json; charset=utf-8", Body = Encoding.UTF8.GetBytes("{\"error\":\"" + errText + "\"}") });
+                        LingeringClose(client, stream);
+                    }
                     return;
                 }
                 Respond(stream, server.Handle(req));
+                LingeringClose(client, stream);
             }
             catch { /* timeouts, resets, garbage: drop the connection */ }
+        }
+
+        /// <summary>
+        /// Closing a socket that still has unread incoming data makes Windows (and others) send a reset, which can destroy the response the
+        /// client has not read yet. Send FIN first, then drain what the client is still sending for a moment.
+        /// </summary>
+        private static void LingeringClose(TcpClient client, Stream stream)
+        {
+            try
+            {
+                client.Client.Shutdown(SocketShutdown.Send);
+                client.ReceiveTimeout = 250;
+                var sink = new byte[4096]; int total = 0, n;
+                while (total < 65536 && (n = stream.Read(sink, 0, sink.Length)) > 0) total += n;
+            }
+            catch { }
         }
 
         private static void Respond(Stream stream, HttpResult res)

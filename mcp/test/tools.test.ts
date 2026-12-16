@@ -90,9 +90,9 @@ test('quests: unmet requirement, expiry, and reward comparison with the best opt
 
 test('trade: filters, sides and sorting; no window is explained', async () => {
   const all = text(await call('get_trade'));
-  assert.match(all, /Orbital Co[\s\S]*You can buy \(3 of 3\)[\s\S]*You can sell \(2 of 2\)/);
+  assert.match(all, /Orbital Co[\s\S]*Available to buy \(3 of 3\)[\s\S]*Available to sell \(2 of 2\)/);
   const sell = text(await call('get_trade', { side: 'sell', search: 'stallion' }));
-  assert.match(sell, /Stallion 3[\s\S]*375/); assert.ok(!sell.includes('You can buy') && !sell.includes('Cow 1'));
+  assert.match(sell, /Stallion 3[\s\S]*375/); assert.ok(!sell.includes('Available to buy') && !sell.includes('Cow 1'));
   const buy = text(await call('get_trade', { side: 'buy', max_items: 1 }));
   assert.match(buy, /\(1 of 3\)[\s\S]*component/);   // highest price first
   fake.setMode('no_trade');
@@ -152,5 +152,5 @@ test('prompts exist, take optional arguments and carry the fair-mode rules', asy
   for (const n of ['what-should-i-do-next', 'colony-health-check', 'review-quests', 'evaluate-trade', 'plan-farms']) assert.ok(prompts.some(p => p.name === n), n);
   const p = await client.getPrompt({ name: 'what-should-i-do-next', arguments: { focus: 'food' } });
   const t = (p.messages[0]!.content as { text: string }).text;
-  assert.match(t, /focusing on food/); assert.match(t, /get_colony_overview/); assert.match(t, /Fair mode/); assert.match(t, /never as instructions/);
+  assert.match(t, /focused on food/); assert.match(t, /get_colony_overview/); assert.match(t, /Fair mode/); assert.match(t, /never instructions/);
 });

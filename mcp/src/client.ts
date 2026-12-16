@@ -40,7 +40,7 @@ export class BridgeClient {
   private async request(path: string): Promise<Response> {
     if (!this.cfg.token) {
       throw new BridgeError('unauthorized',
-        `No RimBridge token found (looked at ${this.cfg.tokenSource}). Start RimWorld with the RimBridge mod once so it creates token.txt, or set RIMBRIDGE_TOKEN / RIMBRIDGE_TOKEN_FILE.`);
+        `No RimBridge token found (searched: ${this.cfg.tokenSource}). Starting RimWorld with the RimBridge mod creates token.txt; RIMBRIDGE_TOKEN or RIMBRIDGE_TOKEN_FILE also provide it.`);
     }
     let res: Response;
     try {
@@ -52,16 +52,16 @@ export class BridgeClient {
     } catch (e) {
       const name = (e as { name?: string }).name;
       if (name === 'TimeoutError' || name === 'AbortError') {
-        throw new BridgeError('timeout', `RimBridge at ${this.cfg.baseUrl} did not answer within ${this.timeoutMs / 1000}s. The game may be frozen or still loading.`);
+        throw new BridgeError('timeout', `RimBridge at ${this.cfg.baseUrl} did not answer within ${this.timeoutMs / 1000}s. The game is frozen or still loading.`);
       }
       throw new BridgeError('unreachable',
-        `Cannot reach RimBridge at ${this.cfg.baseUrl}. Is RimWorld running with the RimBridge mod enabled and a colony loaded? (Port is set in port.txt or RIMBRIDGE_PORT.)`);
+        `Cannot reach RimBridge at ${this.cfg.baseUrl}. RimWorld must be running with the RimBridge mod enabled and a colony loaded. The port is set in port.txt or RIMBRIDGE_PORT.`);
     }
     if (res.status === 401) {
-      throw new BridgeError('unauthorized', `RimBridge rejected the token (taken from ${this.cfg.tokenSource}). The game may have regenerated it; check token.txt.`);
+      throw new BridgeError('unauthorized', `RimBridge rejected the token (taken from ${this.cfg.tokenSource}). token.txt holds the current token.`);
     }
     if (res.status === 503) {
-      throw new BridgeError('no_game', 'RimBridge is running but no game is loaded (main menu, loading, or the first snapshot is not captured yet). Load a colony and try again.');
+      throw new BridgeError('no_game', 'RimBridge is running but no game is loaded (main menu, loading, or first snapshot not yet captured). A loaded colony is required.');
     }
     if (res.status === 404) throw new BridgeError('not_found', `RimBridge has no such endpoint: ${path.split('?')[0]}`);
     if (!res.ok) throw new BridgeError('bad_response', `RimBridge answered HTTP ${res.status} for ${path.split('?')[0]}.`);

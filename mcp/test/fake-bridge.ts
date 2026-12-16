@@ -73,7 +73,7 @@ export async function startFake(): Promise<Fake> {
     requests.push(u.pathname + u.search);
     const send = (code: number, body: string, type = 'application/json') => { res.writeHead(code, { 'content-type': type }); res.end(body); };
     if (req.headers.authorization !== `Bearer ${TOKEN}`) return send(401, '{"error":"missing or invalid bearer token"}');
-    if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.5.0', game_loaded: mode !== 'no_game', stale: mode === 'stale', fair_mode: true, game_version: '1.6.test', tick: 4242, snapshot_age_ms: 120, capture_ms_last: 5, capture_ms_avg: 18.6, capture_ms_max: 40 }));
+    if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.5.1', game_loaded: mode !== 'no_game', stale: mode === 'stale', fair_mode: true, game_version: '1.6.test', tick: 4242, snapshot_age_ms: 120, capture_ms_last: 5, capture_ms_avg: 18.6, capture_ms_max: 40 }));
     if (mode === 'no_game') return send(503, '{"error":"no game loaded"}');
     const name = u.pathname.slice(1);
     if (u.searchParams.get('format') === 'md') return send(200, md(u.pathname, name === 'all-info' ? (u.searchParams.get('sections') ?? 'all') : name, mode), 'text/markdown');

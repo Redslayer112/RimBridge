@@ -1,21 +1,24 @@
 # Changelog
 
-## 0.5.0 (beta): first public release
-This is the first published version (earlier internal builds were numbered 0.1.0). Verified on RimWorld 1.6.4633 on Linux; Windows and macOS are covered by CI for the game-independent parts only.
+## 0.5.1
+- **Delete all RimBridge files** button in the mod settings: removes the snapshot files, token, port and folder files, stops the bridge and switches the snapshot export off. A confirmation dialog precedes the deletion.
+- README rewritten as a short player guide; technical documentation moved to `docs/DEVELOPERS.md`. All documents use an impersonal, present-tense style.
+- Agent setup for Claude Code and Codex.
+- Error and status messages reworded as statements.
 
-**The mod**
-- Read-only localhost bridge for RimWorld 1.6: colonists (mood thoughts, skills, health with permanent/needs-treatment flags), quests with reward options, power, farms, growth map, rooms, factions, world map (nearest settlements plus a per-faction summary of all of them), alerts, message log, trade offers while a trade window is open, multi-map overview.
-- Fair mode on by default (only what the player can see; no future events); only the player can turn it off in Mod settings.
-- Markdown snapshot files for local AI tools, `?format=md`, `/perf` timing stats, time-sliced capture (no frame hitches), owner-only token and export folder, stale snapshots served flagged instead of an error.
+## 0.5.0 (beta)
+First public release.
 
-**The MCP server (`mcp/`)**
-- 12 read-only tools, every section as a resource, 5 guided prompts; finds the token and port automatically; sends the token only to loopback; verified end to end against the live game.
+**Mod**
+- Read-only localhost bridge for RimWorld 1.6: colonists (mood thoughts, skills, health with permanent and needs-treatment flags), quests with reward options, power, farms, growth map, rooms, factions, world map (nearest settlements plus a per-faction summary of all of them), alerts, message log, trade offers while a trade window is open, multi-map overview.
+- Fair mode on by default: only what the player can see; no future events. Only the player can switch it off in the mod settings.
+- Markdown snapshot files, `?format=md`, `/perf` timing statistics, time-sliced capture (no frame hitches), owner-only token and export folder, stale snapshots served flagged instead of an error.
 
-**Docs:** the README is now a short player guide; technical details moved to `docs/DEVELOPERS.md`.
+**MCP server (`mcp/`)**
+- 12 read-only tools, one resource per section, 5 prompts. Token and port discovery. The token is sent to loopback addresses only. Verified end to end against the live game.
 
-**Video:** a 30-second plain-language intro video built on real in-game footage (`docs/media`), linked from the README.
+**Distribution**
+- `RimBridge-0.5.0.zip` (mod) and `rimbridge-mcp-0.5.0.tgz` (MCP server), each with a SHA-256 file, plus an intro video (`docs/media`).
 
-**Install**
-- Player zip `RimBridge-0.5.0.zip` (no build needed) and `rimbridge-mcp-0.5.0.tgz`, both with SHA-256 checksums, attached to the GitHub Release.
-
-**Known limits:** see the README. Not yet tested: RimWorld 1.7, Windows and macOS in-game, 30+ colonists, Anomaly invisible entities.
+**Limits**
+- Verified on RimWorld 1.6.4633 on Linux. The core library is tested by CI on Linux, Windows and macOS and the MCP server on Linux and Windows; the mod has not run in-game on Windows or macOS. RimWorld 1.7, 30+ colonist colonies and Anomaly invisible entities are untested.

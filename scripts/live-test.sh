@@ -4,7 +4,7 @@
 # Usage: scripts/live-test.sh [game dir]   (stops only the process it started when you press Ctrl-C)
 set -euo pipefail
 GAME="${1:-${RIMWORLD_DIR:-}}"
-[ -n "$GAME" ] && [ -x "$GAME/RimWorldLinux" ] || { echo "Set RIMWORLD_DIR (or pass the game folder) to your RimWorld install, e.g. ~/.steam/steam/steamapps/common/RimWorld"; exit 2; }
+[ -n "$GAME" ] && [ -x "$GAME/RimWorldLinux" ] || { echo "RIMWORLD_DIR (or the game folder as argument) must point to the RimWorld installation, for example ~/.steam/steam/steamapps/common/RimWorld"; exit 2; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRATCH="${RIMBRIDGE_SCRATCH:-$(mktemp -d /tmp/rimbridge-live.XXXXXX)}"
 REAL="$HOME/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios"
@@ -20,7 +20,7 @@ DISPLAY="${DISPLAY:-:0}" XDG_CONFIG_HOME="$SCRATCH/xdg" RIMBRIDGE_SHOTS="${RIMBR
   -savedatafolder="$SCRATCH/data" -logfile "$SCRATCH/game.log" &
 PID=$!; trap 'kill $PID 2>/dev/null || true' EXIT INT TERM
 echo "game pid $PID | scratch $SCRATCH | token: $SCRATCH/data/Config/RimBridge/token.txt | port ${RIMBRIDGE_PORT:-18765}"
-echo "Tip: turn on Options > Run in background or the bridge goes stale when the window is unfocused."
+echo "Note: Options > Run in background must be on; otherwise the bridge goes stale while the window is unfocused."
 wait $PID || true
 AFTER="$(stat -c %Y "$REAL/prefs" 2>/dev/null || echo none)"
 [ "$BEFORE" = "$AFTER" ] && echo "real prefs untouched" || echo "WARNING: real prefs changed"

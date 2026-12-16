@@ -83,14 +83,14 @@ export function compareRewardsMd(data: Json, query?: string): string {
       const v = num(o.total_market_value) ?? 0;
       return [`#${str(o.option)}${v === best && opts.length > 1 ? ' ★' : ''}`, v, rewards];
     });
-    return `### ${str(x.name)}\n${mdTable(['option', 'market value', 'rewards'], rows)}\n_(★ = highest market value; value is the game's estimate, not necessarily what your colony needs.)_`;
+    return `### ${str(x.name)}\n${mdTable(['option', 'market value', 'rewards'], rows)}\n_(★ = highest market value; the value is the game's estimate and does not reflect the colony's needs.)_`;
   }).join('\n\n');
 }
 
 export function tradeMd(data: Json, side: 'buy' | 'sell' | 'both', search: string | undefined, max: number, sort: 'price' | 'name'): string {
   if (!data.window_open) {
     const ships = asArray(data.orbital_traders).map(s => `${str(s.name)}${s.faction ? ` (${str(s.faction)})` : ''}`);
-    return `No trade window is open, so no offers or prices are known (the player sees them only while trading).${ships.length ? `\nTraders contactable now: ${ships.join('; ')}.` : ''}`;
+    return `No trade window is open: offers and prices are known only while trading.${ships.length ? `\nTraders contactable now: ${ships.join('; ')}.` : ''}`;
   }
   const t = asObj(data.trader);
   const q = lower(search);
@@ -106,8 +106,8 @@ export function tradeMd(data: Json, side: 'buy' | 'sell' | 'both', search: strin
   };
   const head = `Trading with **${str(t.name)}** (${str(t.kind)}, ${str(t.faction)}); negotiator ${str(t.negotiator)}; their ${str(data.currency)}: ${str(data.trader_currency_amount)}.${t.gift_mode ? ' GIFT MODE.' : ''}`;
   const parts = [head];
-  if (side !== 'sell') parts.push(section('You can buy', asArray(data.player_can_buy)));
-  if (side !== 'buy') parts.push(section('You can sell', asArray(data.player_can_sell)));
+  if (side !== 'sell') parts.push(section('Available to buy', asArray(data.player_can_buy)));
+  if (side !== 'buy') parts.push(section('Available to sell', asArray(data.player_can_sell)));
   return parts.join('\n\n');
 }
 
@@ -126,7 +126,7 @@ export function worldMd(world: Json, map: Json, opts: { faction?: string; hostil
   const sites = asArray(map.sites);
   if (sites.length) parts.push('## Sites', mdTable(['site', 'faction', 'distance', 'tile'], sites.map(s => [s.label, s.faction, s.distance_tiles, s.tile])));
   const mine = asArray(map.player_settlements);
-  if (mine.length) parts.push('## Your other bases', mdTable(['name', 'distance', 'tile'], mine.map(s => [s.name, s.distance_tiles, s.tile])));
+  if (mine.length) parts.push('## Other player bases', mdTable(['name', 'distance', 'tile'], mine.map(s => [s.name, s.distance_tiles, s.tile])));
   return parts.join('\n\n');
 }
 
@@ -138,7 +138,7 @@ const MAP_TOPICS = ['map', 'environment', 'tile', 'access', 'growth'] as const;
 export function registerTools(server: McpServer, client: BridgeClient): void {
   server.registerTool('rimbridge_status', {
     title: 'RimBridge connection status',
-    description: 'Check that RimBridge is reachable and what state it is in: game loaded, stale (game not updating), fair mode, tick, and per-frame cost. Call this first if anything else fails.',
+    description: 'Check that RimBridge is reachable and what state it is in: game loaded, stale (game not updating), fair mode, tick, and per-frame cost. Diagnostic entry point when another tool fails.',
     inputSchema: z.object({ include_perf: z.boolean().optional().describe('also show bridge timing stats (ms)') }),
     annotations: READ_ONLY,
   }, async ({ include_perf }) => {
@@ -164,7 +164,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_colony_overview', {
     title: 'Colony overview',
-    description: 'One-call snapshot of the colony: time, wealth, weather, alerts, visible threats, key resources, power, and a one-row-per-colonist table. Start here for "what should I do now?".',
+    description: 'One-call snapshot of the colony: time, wealth, weather, alerts, visible threats, key resources, power, and a one-row-per-colonist table. Entry point for next-step advice.',
     inputSchema: z.object({}),
     annotations: READ_ONLY,
   }, () => guard(async () => {
@@ -238,7 +238,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_world', {
     title: 'World map and factions',
-    description: 'Factions with relation/goodwill, and what the world map shows: nearest settlements of other factions (raid or trade targets), caravans, sites, your other bases.',
+    description: 'Factions with relation/goodwill, and what the world map shows: nearest settlements of other factions (raid or trade targets), caravans, sites and other bases of the player.',
     inputSchema: z.object({
       faction: z.string().optional().describe('only this faction (name part)'),
       hostile_only: z.boolean().optional(),

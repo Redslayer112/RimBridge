@@ -3,9 +3,9 @@
   <name>RimBridge</name>
   <url>https://github.com/Redslayer112/RimBridge</url>
   <author>Redslayer112</author>
-  <modVersion>0.5.0</modVersion>
+  <modVersion>0.5.1</modVersion>
   <packageId>redslayer112.rimbridge</packageId>
-  <description>Read-only localhost JSON bridge: exposes live colony state, offered/active quests with reward options, the world map and tile resources to local tools. Fair mode (on by default) reports only what you can see in the game: no future events, no fogged or hidden information. Binds 127.0.0.1 only, bearer-token protected.
+  <description>Read-only bridge that lets AI agents (for example Claude Code or Codex) read the live colony: colonists, alerts, quests with reward options, trade offers, the world map and more. Fair mode (on by default) reports only what the player can see in the game: no future events and no fogged or hidden information. The bridge listens on 127.0.0.1 only and requires a token.
 
 Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon.</description>
   <supportedVersions>

@@ -20,7 +20,7 @@ namespace RimBridge.Core
             {"colony", "game version, time, storyteller, DLCs, wealth, population"},
             {"world", "time of day, factions and their relations"},
             {"colonists", "every colonist: health, needs, mood thoughts, skills, traits, work, gear"},
-            {"threats", "hostiles you can see"},
+            {"threats", "hostiles visible to the player"},
             {"resources", "stored resources, nutrition days"},
             {"power", "generation, consumption, batteries"},
             {"farms", "growing zones and hydroponics"},
@@ -141,7 +141,7 @@ namespace RimBridge.Core
         private string HealthText(Snapshot snap, bool stale, bool playing)
         {
             var sb = new StringBuilder();
-            sb.Append("# health\n\nRimBridge ").Append(modVersion).Append(" status. Read the other .md files in this folder for game data.\n\n");
+            sb.Append("# health\n\nRimBridge ").Append(modVersion).Append(" status. The other .md files in this folder contain the game data.\n\n");
             if (snap == null)
             {
                 sb.Append("- game_loaded: no\n- note: ").Append(playing ? "no snapshot captured yet" : "main menu or loading").Append("\n");
@@ -153,7 +153,7 @@ namespace RimBridge.Core
             sb.Append("- fair_mode: ").Append(snap.FairMode ? "ON (only what the player can see; no future events)" : "OFF (everything, including hidden info)").Append('\n');
             sb.Append("- stale: ").Append(stale ? "YES" : "no").Append('\n');
             sb.Append("- snapshot_age_s: ").Append((age / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
-            if (stale) sb.Append("- note: the game is not updating (window unfocused with Run in background off, or hung). It is effectively frozen, so this is its last known state.\n");
+            if (stale) sb.Append("- note: the game is not updating (window unfocused with Run in background off, or game hung). The data is the last known state.\n");
             if (badSections.Count > 0) sb.Append("- invalid_sections: ").Append(string.Join(", ", badSections)).Append(" (bridge bug: JSON could not be rendered)\n");
             if (snap.Errors.Count > 0) sb.Append("- errors: ").Append(string.Join("; ", snap.Errors)).Append('\n');
             if (perf != null)
@@ -192,13 +192,13 @@ namespace RimBridge.Core
             try { string p = Path.Combine(dir, name + ".md"); if (File.Exists(p)) File.Delete(p); } catch { }
         }
 
-        /// <summary>Remove every file we wrote (game exit, export turned off).</summary>
+        /// <summary>Removes every file the exporter wrote (game exit, export turned off).</summary>
         public void DeleteAll()
         {
             lock (gate) DeleteAllLocked();
         }
 
-        /// <summary>Delete files a previous (crashed) run left behind. Only files with our own names: the folder may be user-chosen.</summary>
+        /// <summary>Deletes files a previous (crashed) run left behind. Only files with RimBridge's own names are touched: the folder may be user-chosen.</summary>
         private void RemoveOurLeftovers()
         {
             var names = new List<string>(BridgeServer.SectionOrder) { "health", "events" };

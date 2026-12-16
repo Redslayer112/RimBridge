@@ -12,7 +12,7 @@ namespace RimBridge.Core
     /// </summary>
     public sealed class BridgeServer
     {
-        public const string ModVersion = "0.5.0";
+        public const string ModVersion = "0.5.1";
         public const long FreshMs = 10000;
 
         public static readonly string[] SectionOrder = { "colony", "world", "colonists", "threats", "resources", "power", "farms", "infrastructure", "animals", "map", "environment", "tile", "growth", "access", "maps", "world_map", "alerts", "message_log", "trade", "quests", "incidents" };
@@ -270,8 +270,8 @@ namespace RimBridge.Core
              .Prop("snapshot_age_ms", SnapshotStore.NowMs - snap.CapturedAtMs).Prop("fair_mode", snap.FairMode);
             w.Prop("stale", stale);
             if (stale)
-                w.Prop("stale_reason", "The game is not updating: the window is probably unfocused with Options > Run in background off, "
-                     + "or the game is hung. The game is effectively frozen, so this is its last known state. Refocus the window or turn on Run in background.");
+                w.Prop("stale_reason", "The game is not updating (window unfocused with Options > Run in background off, "
+                     + "or game hung). The data is the last known state. Focusing the window or enabling Run in background resumes updates.");
             if (snap.Errors.Count > 0)
             {
                 w.Name("errors").BeginArray();

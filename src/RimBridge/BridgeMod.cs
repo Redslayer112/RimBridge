@@ -16,6 +16,8 @@ namespace RimBridge
         public static PerfStats Perf = new PerfStats();
         public static string Token;
         public static BridgeSettings Settings;
+        public static string ConfigDir;
+        private static bool filesDeleted;
 
         public BridgeMod(ModContentPack content) : base(content)
         {
@@ -23,6 +25,7 @@ namespace RimBridge
             {
                 Settings = GetSettings<BridgeSettings>();
                 string dir = Path.Combine(GenFilePaths.ConfigFolderPath, "RimBridge");
+                ConfigDir = dir;
                 Directory.CreateDirectory(dir);
                 FilePerms.RestrictToOwner(dir, true);        // token folder: owner only
 
@@ -71,30 +74,57 @@ namespace RimBridge
             return Path.Combine(Path.GetTempPath(), "rimbridge-" + Environment.UserName);
         }
 
+        /// <summary>
+        /// Deletes every file RimBridge wrote (snapshot files, token, port and export-folder files) and stops the bridge.
+        /// The snapshot export is switched off so nothing is written again; a new token is created at the next game start.
+        /// </summary>
+        public static void DeleteAllFiles()
+        {
+            try
+            {
+                string exportDir = Exporter != null ? Exporter.Directory : null;
+                if (Exporter != null) { Exporter.Stop(); Exporter.DeleteAll(); }
+                if (Server != null) Server.Stop();
+                var result = FileCleaner.Clean(ConfigDir, exportDir);
+                Settings.exportFiles = false;
+                LoadedModManager.GetMod<BridgeMod>().WriteSettings();
+                filesDeleted = true;
+                Log.Message("[RimBridge] deleted " + result.Deleted.Count + " items" + (result.Failed.Count > 0 ? ", could not delete " + result.Failed.Count : "") + "; bridge stopped");
+            }
+            catch (Exception ex) { Log.Error("[RimBridge] delete failed: " + ex); }
+        }
+
+        public static void ConfirmDeleteAll()
+        {
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                "This deletes all files created by RimBridge (snapshot files, token, port and folder settings) and stops the bridge until the next game start.",
+                DeleteAllFiles, true));
+        }
+
         public override string SettingsCategory() { return "RimBridge"; }
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
             var l = new Listing_Standard();
             l.Begin(inRect);
-            l.Label("RimBridge shares live game state with local programs that have your token (127.0.0.1 only, read-only).");
+            l.Label("RimBridge shares live game state with local programs that hold the token (127.0.0.1 only, read-only).");
             l.GapLine();
-            l.Label("FAIR MODE is ON by default: only what you can see in the game is reported: unfogged map cells, the world map, offered quests. Never future events (queued incidents, storyteller points), fogged or hidden things.");
+            l.Label("FAIR MODE is ON by default: only what the player can see in the game is reported (unfogged map cells, the world map, offered quests). Future events (queued incidents, storyteller points) and fogged or hidden things are never reported.");
             l.Gap();
             bool off = Settings.revealAll;
-            l.CheckboxLabeled("Turn OFF fair mode (reveal the whole map)", ref off);
+            l.CheckboxLabeled("Turn off fair mode (reveals the whole map)", ref off);
             Settings.revealAll = off;
             if (off)
             {
                 GUI.color = new Color(1f, 0.55f, 0.2f);
-                l.Label("WARNING: fair mode is OFF. Unexplored/fogged information is now exposed to anything holding your token. "
-                      + "This can spoil the game for you and lets an AI helper see things your colonists do not know. Turn it back on to play fair.");
+                l.Label("WARNING: fair mode is OFF. Unexplored and fogged information is exposed to any program holding the token. "
+                      + "This can spoil the game and lets an AI agent see things the colonists do not know. Enable fair mode to restore fair play.");
                 GUI.color = Color.white;
             }
             l.GapLine();
             l.Label("When the game window loses focus, Unity pauses the whole game loop, so the bridge can only serve the last state (flagged stale).");
             bool keep = Settings.keepRunningInBackground;
-            l.CheckboxLabeled("Keep the game running while unfocused (so AI helpers stay live)", ref keep);
+            l.CheckboxLabeled("Keep the game running while unfocused (keeps AI agents live)", ref keep);
             if (keep != Settings.keepRunningInBackground)
             {
                 Settings.keepRunningInBackground = keep;
@@ -107,6 +137,14 @@ namespace RimBridge
             l.CheckboxLabeled("Write snapshot files (health.md, colonists.md, ...) for local AI tools", ref exp);
             Settings.exportFiles = exp;
             l.Label("Folder (owner-only, deleted when the game closes): " + (Exporter != null ? Exporter.Directory : "n/a"));
+            l.GapLine();
+            if (filesDeleted)
+            {
+                GUI.color = new Color(0.55f, 0.85f, 0.55f);
+                l.Label("All RimBridge files are deleted and the bridge is stopped. A new token is created at the next game start.");
+                GUI.color = Color.white;
+            }
+            else if (l.ButtonText("Delete all RimBridge files")) ConfirmDeleteAll();
             l.End();
         }
     }

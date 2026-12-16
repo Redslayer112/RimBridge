@@ -147,7 +147,7 @@ public class ExporterTests : IDisposable
         Publish(100); store.Current.CapturedAtMs = SnapshotStore.NowMs - 60000;
         var e = Make(); FilePerms.PrepareFolder(dir); e.ExportOnce();
         string h = File.ReadAllText(Path.Combine(dir, "health.md"));
-        Assert.Contains("stale: YES", h); Assert.Contains("frozen", h);
+        Assert.Contains("stale: YES", h); Assert.Contains("last known state", h);
     }
 
     [Fact]
@@ -294,7 +294,7 @@ public class RobustnessTests
             var e = new SnapshotExporter(new SnapshotStore(), new EventBuffer(5), () => true, () => true, dir, "t", null, null);
             Assert.True(e.Start()); e.Stop();
             Assert.False(File.Exists(Path.Combine(dir, "colonists.md")));
-            Assert.True(File.Exists(Path.Combine(dir, "notes.md")));      // a file we never wrote is left alone
+            Assert.True(File.Exists(Path.Combine(dir, "notes.md")));      // a file RimBridge did not create is left alone
         }
         finally { try { Directory.Delete(dir, true); } catch { } }
     }
@@ -324,5 +324,43 @@ public class RobustnessTests
             }
         }
         finally { server.Stop(); }
+    }
+}
+
+public class FileCleanerTests : IDisposable
+{
+    private readonly string root = Path.Combine(Path.GetTempPath(), "rb-clean-" + Guid.NewGuid().ToString("N"));
+    public void Dispose() { try { Directory.Delete(root, true); } catch { } }
+
+    [Fact]
+    public void DeletesOnlyRimBridgeFilesAndEmptyFolders()
+    {
+        string cfg = Path.Combine(root, "Config", "RimBridge"), exp = Path.Combine(root, "export");
+        Directory.CreateDirectory(cfg); Directory.CreateDirectory(exp);
+        foreach (string f in new[] { "token.txt", "port.txt", "export_dir.txt" }) File.WriteAllText(Path.Combine(cfg, f), "x");
+        foreach (string f in new[] { "health.md", "colonists.md", "events.md", "alerts.md.tmp" }) File.WriteAllText(Path.Combine(exp, f), "x");
+        var r = FileCleaner.Clean(cfg, exp);
+        Assert.Empty(r.Failed);
+        Assert.False(Directory.Exists(cfg)); Assert.False(Directory.Exists(exp));    // both empty afterwards, so removed
+        Assert.True(r.Deleted.Count >= 9);
+    }
+
+    [Fact]
+    public void KeepsFilesItDidNotCreateAndTheirFolder()
+    {
+        string cfg = Path.Combine(root, "cfg"), exp = Path.Combine(root, "exp");
+        Directory.CreateDirectory(cfg); Directory.CreateDirectory(exp);
+        File.WriteAllText(Path.Combine(cfg, "token.txt"), "x"); File.WriteAllText(Path.Combine(cfg, "notes.txt"), "keep");
+        File.WriteAllText(Path.Combine(exp, "health.md"), "x"); File.WriteAllText(Path.Combine(exp, "my-notes.md"), "keep");
+        FileCleaner.Clean(cfg, exp);
+        Assert.False(File.Exists(Path.Combine(cfg, "token.txt"))); Assert.True(File.Exists(Path.Combine(cfg, "notes.txt")));
+        Assert.False(File.Exists(Path.Combine(exp, "health.md"))); Assert.True(File.Exists(Path.Combine(exp, "my-notes.md")));
+    }
+
+    [Fact]
+    public void MissingOrNullFoldersAreFine()
+    {
+        Assert.Empty(FileCleaner.Clean(null, null).Failed);
+        Assert.Empty(FileCleaner.Clean(Path.Combine(root, "nope"), Path.Combine(root, "nope2")).Deleted);
     }
 }

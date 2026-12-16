@@ -51,7 +51,7 @@ namespace RimBridge
         {
             string dir = Environment.GetEnvironmentVariable("RIMBRIDGE_SHOTS");
             string scratch = Environment.GetEnvironmentVariable("RIMBRIDGE_SCRATCH");
-            if (shotsStart < 0f || string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(scratch) || shotStep >= 14) return;
+            if (shotsStart < 0f || string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(scratch) || shotStep >= 16) return;
             string folder = GenFilePaths.SaveDataFolderPath;
             if (folder == null || !folder.Replace('\\', '/').StartsWith(scratch.TrimEnd('/') + "/")) return;
             float t = UnityEngine.Time.realtimeSinceStartup - shotsStart;
@@ -77,7 +77,15 @@ namespace RimBridge
                     case 8: if (t < 19f) return; Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<BridgeMod>())); shotStep++; return;
                     case 9: if (t < 21.5f) return; shot("settings"); shotStep++; return;
                     case 10: if (t < 22.5f) return; Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false); shotStep++; return;
-                    case 11: if (t < 24f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
+                    case 11: if (t < 24f) return; BridgeMod.ConfirmDeleteAll(); shotStep++; return;
+                    case 12: if (t < 26.5f) return; shot("confirm"); shotStep++; return;          // captured one frame before the deletion
+                    case 13:
+                        if (t < 27.5f) return;
+                        Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), false);
+                        if (Environment.GetEnvironmentVariable("RIMBRIDGE_CLEAN_TEST") == "1") BridgeMod.DeleteAllFiles();   // same call the confirmation button makes
+                        Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<BridgeMod>())); shotStep++; return;
+                    case 14: if (t < 30f) return; shot("settings_deleted"); shotStep++; return;
+                    case 15: if (t < 31f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
                 }
             }
             catch (Exception ex) { Log.Error("[RimBridge][test] shots: " + ex); shotStep = 99; }

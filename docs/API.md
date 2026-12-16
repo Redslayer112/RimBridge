@@ -1,4 +1,4 @@
-# RimBridge HTTP API (v0.5.0)
+# RimBridge HTTP API (v0.5.1)
 
 GET only. `Authorization: Bearer <token>` required on every request (token file: `<save data>/Config/RimBridge/token.txt`).
 Default `127.0.0.1:8765` (`port.txt` next to the token, or env `RIMBRIDGE_PORT`).

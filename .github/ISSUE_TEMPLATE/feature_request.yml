@@ -1,24 +1,24 @@
 name: Feature request
-description: Suggest new data, a new endpoint or an improvement
+description: New data, a new tool or an improvement
 labels: [enhancement]
 body:
   - type: textarea
     id: want
     attributes:
-      label: What do you want the bridge to report or do?
-      description: What question should an AI helper be able to answer with it?
+      label: Requested capability
+      description: The question an AI agent should be able to answer with it.
     validations:
       required: true
   - type: dropdown
     id: visible
     attributes:
-      label: Can the player see this in the normal game UI?
-      description: Fair mode (the default) only exposes what the player can see. Hidden information would be fair-mode-off only.
-      options: ["Yes, it is visible in the UI", "No, it is hidden information", "Not sure"]
+      label: Visible to the player in the normal game UI?
+      description: Fair mode (the default) exposes only what the player can see. Hidden information is available with fair mode off only.
+      options: ["Yes, visible in the UI", "No, hidden information", "Unknown"]
     validations:
       required: true
   - type: textarea
     id: where
     attributes:
-      label: Where in the UI do you see it?
-      description: Tab, window or overlay, so the right game API can be found.
+      label: Location in the game UI
+      description: Tab, window or overlay, so the matching game API can be identified.

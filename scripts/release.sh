@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the player-facing release zip: dist/RimBridge-<version>.zip (+ .sha256).
-# The zip holds only the mod folder: About.xml and our two DLLs. Never game files.
+# The zip holds only the mod folder: About.xml and the two RimBridge DLLs. No game files.
 # Needs RIMWORLD_DIR (the mod is compiled against the game's assemblies, which are NOT copied into the zip).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

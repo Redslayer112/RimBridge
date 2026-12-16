@@ -1,82 +1,94 @@
 # RimBridge
 
-### Raid coming, colonists cracking, medicine gone? Ask your AI what to do, and it can finally see your colony.
+### Raid inbound. Colonists breaking. Medicine gone. An AI agent that can see the colony answers what to do next.
 
 <p align="center">
-  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="Watch the 30-second RimBridge video"></a><br>
-  <sub>▶ Click to watch the 30-second video</sub>
+  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="RimBridge 30-second video"></a><br>
+  <sub>▶ Watch the 30-second video</sub>
 </p>
 
 [![Download](https://img.shields.io/github/v/release/Redslayer112/RimBridge?label=download&color=f0a93b)](https://github.com/Redslayer112/RimBridge/releases/latest)
 [![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-orange)](#good-to-know)
 [![Free](https://img.shields.io/badge/price-free-brightgreen)](LICENSE)
 
-## What is it?
-RimBridge is a free RimWorld mod that lets an AI helper (like Claude) **look at your colony**. Instead of you typing out everything that's going wrong, you just ask:
+## What it does
+RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code or Codex, look at the live colony. Questions the agent can answer from the real game state:
 
-- *"What should I do next?"*
-- *"Who is about to have a mental break?"*
-- *"Which quest reward should I pick?"*
-- *"Is this trade worth it?"*
+- What should be done next?
+- Which colonist is close to a mental break?
+- Which quest reward is the best pick?
+- Is the open trade worth it?
 
-and it answers from your real alerts, moods, wounded colonists, quests and trade window.
+Answers come from the actual alerts, moods, wounded colonists, quests and trade window.
 
-- **It plays fair.** It only knows what you can see in the game: no spoilers, no peeking at raids that haven't happened. (You can switch this off in the mod settings if you want a more powerful helper.)
-- **It can't change your game.** It only reads.
-- **It's free and open source.**
+- **Fair play.** The agent only knows what the player can see in the game: no spoilers, no events that have not happened yet. Fair play is on by default and can be switched off in the mod settings.
+- **Read-only.** RimBridge never changes the game.
+- **Free and open source.**
 
 ## Install
-**1. Get the mod.** Download **RimBridge-0.5.0.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest). Unzip it into your RimWorld **Mods** folder. (Steam: right-click RimWorld > Manage > *Browse local files* > open *Mods*.)
+1. Download **RimBridge-0.5.1.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
+2. Unzip it into the RimWorld **Mods** folder. In Steam: right-click RimWorld > Manage > *Browse local files* > *Mods*.
+3. Start RimWorld, open **Mods**, enable **RimBridge**, restart when prompted and load a colony.
+4. Connect an AI agent (next section).
 
-**2. Turn it on.** Start RimWorld, open **Mods**, tick **RimBridge**, restart if the game asks, and load your colony. Tip: switch on **Options > Run in background** so your AI keeps seeing your colony while you switch windows.
+Recommended game setting: **Options > Run in background** on. The agent then keeps receiving live data while the game window is not in focus.
 
-**3. Connect your AI.** Pick the one you use:
+## Connect an AI agent
+One-time requirement: [Node.js](https://nodejs.org) (LTS version).
 
-<details>
-<summary><b>Claude Desktop</b> (about 5 minutes, one-time setup)</summary>
-
-1. Install [Node.js](https://nodejs.org) (the "LTS" download). You only do this once.
-2. From the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), also download **rimbridge-mcp-0.5.0.tgz**.
-3. Open a terminal in the folder where you saved it (Windows: type `cmd` in the folder's address bar; Mac/Linux: open Terminal there) and run:
+1. Download **rimbridge-mcp-0.5.1.tgz** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
+2. Open a terminal in the download folder and run:
    ```
-   npm install -g ./rimbridge-mcp-0.5.0.tgz
+   npm install -g ./rimbridge-mcp-0.5.1.tgz
    ```
-4. In Claude Desktop open **Settings > Developer > Edit Config** and add:
-   ```
-   { "mcpServers": { "rimbridge": { "command": "rimbridge-mcp" } } }
-   ```
-5. Restart Claude Desktop, then ask: *"Look at my RimWorld colony. What should I do next?"*
-
-Not working? With RimWorld running, type `rimbridge-mcp --check` in the terminal: it tells you what's wrong.
-</details>
+3. Register the connector with the agent:
 
 <details>
 <summary><b>Claude Code</b></summary>
 
-After step 3 above (Node.js and the install command), run once:
 ```
 claude mcp add rimbridge -- rimbridge-mcp
 ```
 </details>
 
 <details>
-<summary><b>Another AI app or a script</b></summary>
+<summary><b>Codex</b></summary>
 
-RimBridge also writes plain text files and has a small local web API that other tools can read. See [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
+```
+codex mcp add rimbridge -- rimbridge-mcp
+```
 </details>
 
-To remove it, delete the `RimBridge` folder from `Mods`.
+<details>
+<summary><b>Other MCP-capable agents</b></summary>
 
-## If something's off
-- **The AI says the game isn't running or can't be reached:** make sure RimWorld is open with a colony loaded, and RimBridge is ticked in the Mods list.
-- **It says the data is "stale":** the game window was in the background and RimWorld paused. Switch on **Options > Run in background**, or tick *Keep the game running while unfocused* in **Options > Mod settings > RimBridge**.
-- **Anything else:** [open an issue](https://github.com/Redslayer112/RimBridge/issues/new/choose); the form tells you what to include.
+Run `rimbridge-mcp` as a stdio MCP server. Generic configuration:
+
+```
+{ "mcpServers": { "rimbridge": { "command": "rimbridge-mcp" } } }
+```
+
+Scripts and other tools can also read the plain-text snapshot files or the local web API: [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
+</details>
+
+Example prompt: *"Look at my RimWorld colony. What should I do next?"*
+
+Connection check, with RimWorld running: `rimbridge-mcp --check` prints the connection status and the cause of any problem.
+
+## Remove
+**Options > Mod settings > RimBridge > Delete all RimBridge files** deletes every file RimBridge created (snapshot files, token, port) and stops the bridge. Afterwards, delete the `RimBridge` folder from `Mods`.
+
+## Troubleshooting
+- **Agent reports that the game is unreachable:** RimWorld must be running with a colony loaded and RimBridge enabled in the Mods list.
+- **Data is marked "stale":** the game window is in the background and RimWorld is paused. Enable **Options > Run in background**, or **Keep the game running while unfocused** in **Options > Mod settings > RimBridge**.
+- **Other problems:** [open an issue](https://github.com/Redslayer112/RimBridge/issues/new/choose). The form lists the required details.
 
 ## Good to know
-- Made for **RimWorld 1.6** and tested with all five DLCs. This is a **beta**: it has been tested on Linux; Windows and Mac should work but haven't been tried in-game yet. The Claude connection has been tested with the official MCP test tools; Claude Desktop itself is the next thing we'd like confirmed. Reports are very welcome.
-- Nothing leaves your computer: RimBridge only talks to AI apps running on the same machine.
+- RimWorld 1.6, tested with all five DLCs. Beta: tested on Linux; Windows and macOS are untested in-game.
+
+  Reports are very welcome.
 - Developers and advanced users: [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
 
-> Unofficial fan mod. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. More in [docs/LEGAL.md](docs/LEGAL.md).
+> Unofficial fan mod. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. Details: [docs/LEGAL.md](docs/LEGAL.md).
 
-[MIT license](LICENSE). Since RimWorld's rules say mods must be free, if you share RimBridge please keep it free.
+[MIT license](LICENSE). RimWorld's rules require mods to be free of charge: redistribution of RimBridge stays free.

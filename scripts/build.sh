@@ -16,7 +16,7 @@ done
 dotnet build -c Release "$ROOT/src/RimBridge/RimBridge.csproj" "${EXTRA[@]}"
 OUT="$ROOT/mod/RimBridge/1.6/Assemblies"; mkdir -p "$OUT"
 cp "$ROOT"/src/RimBridge/bin/1.6/RimBridge.dll "$ROOT"/src/RimBridge/bin/1.6/RimBridge.Core.dll "$OUT/"
-# Only our two DLLs may ship; game assemblies must never be copied into the mod.
+# Only the two RimBridge DLLs ship; game assemblies are never copied into the mod.
 test "$(ls "$OUT" | wc -l)" -eq 2 || { echo "unexpected files in $OUT"; exit 1; }
 # A release build must not contain the test-only hooks (they can load saves and spawn things).
 if [ "${#EXTRA[@]}" -eq 0 ] || ! printf '%s\n' "${EXTRA[@]}" | grep -q "RimBridgeTestHooks"; then

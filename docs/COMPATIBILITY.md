@@ -1,38 +1,39 @@
 # Environments and compatibility
 
-What is **tested** (marked ✅) is what actually ran. Everything else is analysis from how the code and the game work, and is marked as expected or unknown. Reports from other setups are very welcome.
+Entries marked ✅ are tested. All other entries are expectations derived from the code and the runtime, or unknown.
 
 ## Game versions
 | Version | Status | Notes |
 |---|---|---|
-| RimWorld 1.6 (Unity, Mono, net472) | ✅ built and tested live (1.6.4633) | The mod folder is `1.6/Assemblies`. |
-| 1.5 and older | not supported | The code uses 1.6 APIs (`PlanetTile`, Odyssey/Anomaly flags). |
-| 1.7 (Waylith engine, .NET 10, Harmony 3) | unknown | `RimBridge.Core` already builds for net10.0. Open questions: does the 1.6 DLL load through the compatibility shim, do the Unity-specific bits (settings window, `Application.runInBackground`) still exist, and does `HttpListener` behave (see Windows below). Plan: shared source, a second build into `1.7/Assemblies`. |
+| RimWorld 1.6 (Unity, Mono, net472) | ✅ tested live (1.6.4633) | Mod folder: `1.6/Assemblies`. |
+| 1.5 and older | not supported | The code uses 1.6 APIs (`PlanetTile`, Odyssey and Anomaly flags). |
+| 1.7 (Waylith engine, .NET 10, Harmony 3) | unknown | `RimBridge.Core` builds for net10.0. Open points: loading of the 1.6 DLL through the compatibility shim, availability of the Unity-specific parts (settings window, `Application.runInBackground`) and `HttpListener` behaviour (see Windows). Approach: shared source, a second build into `1.7/Assemblies`. |
 
 ## Operating systems
-| Environment | Status | Reasoning |
+| Environment | Status | Basis |
 |---|---|---|
-| Linux native (GOG/Steam), Unity Mono | ✅ tested | Fully exercised, including permissions (mode 600/700) and the export folder in `$XDG_RUNTIME_DIR`. |
+| Linux native (GOG, Steam), Unity Mono | ✅ tested | Full exercise, including file permissions (mode 600/700) and the export folder in `$XDG_RUNTIME_DIR`. |
 | Steam Deck / SteamOS (native Linux build) | expected to work | Same runtime. `$XDG_RUNTIME_DIR` exists, so the export folder works unchanged. |
-| Windows 10/11 | expected to work | RimWorld 1.6 runs on Mono, whose `HttpListener` is managed code and does not need the admin-only URL reservation that Windows' own HTTP.sys does. Binding to 127.0.0.1 normally does not raise a firewall prompt. File permission hardening is skipped on Windows (the profile and `%TEMP%` are already per-user). **Risk:** unverified; a `TcpListener` fallback is the planned fix if `HttpListener` misbehaves. |
-| macOS | expected to work | Mono runtime, `chmod` through libc like Linux, `$TMPDIR` is per-user. Unverified, including Apple Silicon builds. |
-| Linux via Proton/Wine (Windows build) | expected to work with one tweak | Wine shares the host's loopback, so the HTTP API is reachable from the host. The default export folder lands inside the Wine prefix; set `RIMBRIDGE_EXPORT_DIR` to a host path (for example `Z:\tmp\rimbridge`). |
-| WSL / containers / remote machines | by design: no direct access | The server binds loopback only and there is no option to listen on the LAN. Use an SSH tunnel or run the AI tool on the same machine. |
-| Headless / dedicated server | untested | The game needs a window; Unity batch mode has not been tried. |
+| Windows 10/11 | expected to work | RimWorld 1.6 runs on Mono. Mono's `HttpListener` is managed code and does not need the administrator-only URL reservation that Windows' HTTP.sys requires. Binding to 127.0.0.1 normally raises no firewall prompt. File permission hardening is skipped on Windows (profile and `%TEMP%` are per-user). Not verified; a `TcpListener` fallback is the intended remedy if `HttpListener` fails. |
+| macOS | expected to work | Mono runtime, `chmod` through libc as on Linux, per-user `$TMPDIR`. Not verified, including Apple Silicon builds. |
+| Linux via Proton/Wine (Windows build) | expected to work with one setting | Wine shares the host loopback, so the HTTP API is reachable from the host. The default export folder is inside the Wine prefix; `RIMBRIDGE_EXPORT_DIR` set to a host path (for example `Z:\tmp\rimbridge`) moves it. |
+| WSL, containers, remote machines | no direct access by design | The server binds loopback only and has no LAN option. An SSH tunnel or an AI tool on the same machine is required. |
+| Headless / dedicated server | untested | The game requires a window; Unity batch mode is untried. |
 
 ## Game setups
-- **Other mods:** modded defs flow through as labels and def names. Each item is isolated, so a mod that breaks one alert, thought or trade entry drops only that item. Heavy mods raise per-frame cost; check `/perf`.
-- **Languages:** labels are translated by the game; def names (`defName`) are stable and language-independent. Prefer them in tools.
-- **Two game instances at once:** the second one cannot bind the same port (it logs and runs without HTTP) and would share the export folder. Give each its own `RIMBRIDGE_PORT` and `RIMBRIDGE_EXPORT_DIR`.
-- **Multiple colonies / caravans:** `/maps` lists all loaded maps and `/world_map` lists caravans; detailed sections follow the home map only.
-- **Saves from other versions or mod lists:** the bridge only reads live state, so any save the game can load works.
+- **Other mods:** modded defs appear as labels and def names. Each item is isolated, so a mod that breaks one alert, thought or trade entry drops only that item. Heavy mods raise the per-frame cost; `/perf` reports it.
+- **Languages:** labels are translated by the game; `defName` values are stable and language-independent and suit tools better.
+- **Two game instances at once:** the second instance cannot bind the same port (it logs the failure and runs without HTTP) and shares the export folder. Each instance needs its own `RIMBRIDGE_PORT` and `RIMBRIDGE_EXPORT_DIR`.
+- **Multiple colonies and caravans:** `/maps` lists all loaded maps and `/world_map` lists caravans. Detailed sections follow the home map only.
+- **Saves from other versions or mod lists:** only live state is read; any save the game can load works.
 
 ## AI clients
-- **Anything that reads files** (Claude Code, scripts, editors): read the markdown files in the export folder; start with `health.md`.
-- **Anything that can call HTTP** (curl, scripts, MCP servers): `Authorization: Bearer <token>`; `?format=md` for compact text.
-- **MCP:** a wrapper is planned, not built yet.
-- **Web pages cannot call it:** the token header forces a CORS preflight that the server never answers.
+- **Agents with MCP support** (Claude Code, Codex): the `rimbridge-mcp` server ([mcp/README.md](../mcp/README.md)).
+- **Anything that reads files:** the markdown files in the export folder; `health.md` is the entry point.
+- **Anything that calls HTTP:** `Authorization: Bearer <token>`; `?format=md` for compact text.
+- **Web pages:** cannot call the API. The token header forces a CORS preflight that the server never answers.
 
 ## Build and CI environments
-- The Core library and tests build on Linux, Windows and macOS (.NET 10 SDK); CI runs all three. The server tests use `HttpListener`, which on Windows needs admin rights; GitHub's runners have them, an ordinary user shell may not.
-- The mod project needs a RimWorld install (its assemblies are referenced, never copied). Set `RIMWORLD_DIR`. The helper scripts are bash (Linux/macOS/WSL); on Windows run the `dotnet build` command inside `scripts/build.sh` by hand.
+- The core library and its tests build on Linux, Windows and macOS (.NET 10 SDK); CI runs all three. The server tests use `HttpListener`, which requires administrator rights on Windows. GitHub's runners have them; an ordinary user shell may not.
+- The mod project requires a RimWorld installation: its assemblies are referenced and never copied. `RIMWORLD_DIR` points to it. The helper scripts are bash (Linux, macOS, WSL); on Windows the `dotnet build` command inside `scripts/build.sh` runs directly.
+- The MCP server builds and tests on Node 20, 22 and 24 (Linux and Windows in CI).

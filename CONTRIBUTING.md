@@ -6,3 +6,5 @@
 - **Rules that must hold:** the bridge is read-only (no endpoint changes game state); fair mode stays on by default and only the player can turn it off in Mod settings; nothing a player could not see in the UI goes in the default output; test-only code stays behind the `RIMBRIDGE_TESTHOOKS` symbol and must never ship (`scripts/build.sh` checks).
 - **New collector checklist:** isolate each item with `JsonWriter.Item` so one failure cannot corrupt a section; keep per-frame work small (the capture is time-sliced, see `/perf`); gate anything hidden from the player on `Collectors.Fair`; add the section to `BridgeServer.SectionOrder` and `SnapshotExporter.Descriptions` (a test enforces this) and to `docs/API.md`.
 - Try live changes on a throwaway profile (`docs/TESTING.md`), never your real saves.
+
+- **Licensing:** by opening a pull request you agree your contribution is released under the project's MIT licence, and (as for any RimWorld mod) that Ludeon's EULA gives Ludeon a licence to mods built on its game; see `docs/LEGAL.md`. Do not include game files, art, text or decompiled code.

@@ -68,4 +68,4 @@ Loopback only, bearer token required, GET only. The token file and export folder
 - Version history: [CHANGELOG.md](CHANGELOG.md). Status and ideas: [docs/STATUS.md](docs/STATUS.md).
 
 ## License
-[MIT](LICENSE). Legal notes (trademark, game assets, privacy, third-party components): [docs/LEGAL.md](docs/LEGAL.md).
+[MIT](LICENSE). RimWorld's EULA requires mods to be distributed **free of charge** and without ads, so if you redistribute RimBridge, keep it free and keep the disclaimer above. EULA compliance review, trademark, privacy and third-party notes: [docs/LEGAL.md](docs/LEGAL.md).

@@ -15,8 +15,8 @@ BEFORE="$(stat -c %Y "$REAL/prefs" 2>/dev/null || echo none)"
 rm -rf "$GAME/Mods/RimBridge"; cp -r "$ROOT/mod/RimBridge" "$GAME/Mods/RimBridge"
 cd "$GAME"
 # XDG_CONFIG_HOME keeps Unity's own 'prefs' file out of the real config; -savedatafolder keeps saves/config out.
-DISPLAY="${DISPLAY:-:0}" XDG_CONFIG_HOME="$SCRATCH/xdg" RIMBRIDGE_SCRATCH="$SCRATCH" RIMBRIDGE_TEST="${RIMBRIDGE_TEST:-1}" RIMBRIDGE_PORT="${RIMBRIDGE_PORT:-18765}" \
-  ./RimWorldLinux -screen-fullscreen 0 -screen-width 1280 -screen-height 720 $([ -z "${RIMBRIDGE_NO_QUICKTEST:-}" ] && echo -quicktest) \
+DISPLAY="${DISPLAY:-:0}" XDG_CONFIG_HOME="$SCRATCH/xdg" RIMBRIDGE_SHOTS="${RIMBRIDGE_SHOTS:-}" RIMBRIDGE_SCRATCH="$SCRATCH" RIMBRIDGE_TEST="${RIMBRIDGE_TEST:-1}" RIMBRIDGE_PORT="${RIMBRIDGE_PORT:-18765}" \
+  ./RimWorldLinux -screen-fullscreen 0 -screen-width ${RIMBRIDGE_W:-1280} -screen-height ${RIMBRIDGE_H:-720} $([ -z "${RIMBRIDGE_NO_QUICKTEST:-}" ] && echo -quicktest) \
   -savedatafolder="$SCRATCH/data" -logfile "$SCRATCH/game.log" &
 PID=$!; trap 'kill $PID 2>/dev/null || true' EXIT INT TERM
 echo "game pid $PID | scratch $SCRATCH | token: $SCRATCH/data/Config/RimBridge/token.txt | port ${RIMBRIDGE_PORT:-18765}"

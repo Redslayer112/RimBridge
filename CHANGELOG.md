@@ -11,6 +11,8 @@ This is the first published version (earlier internal builds were numbered 0.1.0
 **The MCP server (`mcp/`)**
 - 12 read-only tools, every section as a resource, 5 guided prompts; finds the token and port automatically; sends the token only to loopback; verified end to end against the live game.
 
+**Video:** a 30-second plain-language intro video built on real in-game footage (`docs/media`), linked from the README.
+
 **Install**
 - Player zip `RimBridge-0.5.0.zip` (no build needed) and `rimbridge-mcp-0.5.0.tgz`, both with SHA-256 checksums, attached to the GitHub Release.
 

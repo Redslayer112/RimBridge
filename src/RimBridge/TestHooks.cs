@@ -39,13 +39,58 @@ namespace RimBridge
             });
         }
 
+        private static float shotsStart = -1f;
+        private static int shotStep;
+
+        /// <summary>
+        /// TEST-ONLY (promo video). With RIMBRIDGE_SHOTS=&lt;folder&gt; and the scratch-folder guard, takes real screenshots of the running game
+        /// (colony view, trade window, the mod's settings window) at fixed real-time offsets after the enrich step. The player faction is
+        /// renamed in memory only ("Demo Colony") so no personal colony name appears.
+        /// </summary>
+        private static void ShotsTick()
+        {
+            string dir = Environment.GetEnvironmentVariable("RIMBRIDGE_SHOTS");
+            string scratch = Environment.GetEnvironmentVariable("RIMBRIDGE_SCRATCH");
+            if (shotsStart < 0f || string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(scratch) || shotStep >= 14) return;
+            string folder = GenFilePaths.SaveDataFolderPath;
+            if (folder == null || !folder.Replace('\\', '/').StartsWith(scratch.TrimEnd('/') + "/")) return;
+            float t = UnityEngine.Time.realtimeSinceStartup - shotsStart;
+            Map map = Find.AnyPlayerHomeMap ?? Find.CurrentMap;
+            if (map == null) return;
+            Pawn anchor = map.mapPawns.FreeColonistsSpawned.FirstOrDefault();
+            Action<string> shot = name => { System.IO.Directory.CreateDirectory(dir); UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, name + ".png"), 2); Log.Message("[RimBridge][test] screenshot " + name); };
+            try
+            {
+                switch (shotStep)
+                {
+                    case 0: if (t < 6f) return; Faction.OfPlayer.Name = "Demo Colony"; Find.WindowStack.TryRemove(typeof(Dialog_Trade), false); if (anchor != null) Find.CameraDriver.JumpToCurrentMapLoc(anchor.Position); shotStep++; return;
+                    case 1: if (t < 9f) return; shot("colony"); shotStep++; return;
+                    case 2: if (t < 10.5f) return; Find.CameraDriver.SetRootSize(34f); shotStep++; return;
+                    case 3: if (t < 12.5f) return; shot("colony_wide"); shotStep++; return;
+                    case 4: if (t < 13.5f) return; Find.CameraDriver.SetRootSize(20f); shotStep++; return;
+                    case 5:
+                        if (t < 14.5f) return;
+                        { TradeShip ship = map.passingShipManager.passingShips.OfType<TradeShip>().FirstOrDefault(); if (ship != null && anchor != null) Find.WindowStack.Add(new Dialog_Trade(anchor, ship)); }
+                        shotStep++; return;
+                    case 6: if (t < 17f) return; shot("trade"); shotStep++; return;
+                    case 7: if (t < 18f) return; Find.WindowStack.TryRemove(typeof(Dialog_Trade), false); shotStep++; return;
+                    case 8: if (t < 19f) return; Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<BridgeMod>())); shotStep++; return;
+                    case 9: if (t < 21.5f) return; shot("settings"); shotStep++; return;
+                    case 10: if (t < 22.5f) return; Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), false); shotStep++; return;
+                    case 11: if (t < 24f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
+                }
+            }
+            catch (Exception ex) { Log.Error("[RimBridge][test] shots: " + ex); shotStep = 99; }
+        }
+
         public static void Tick()
         {
+            ShotsTick();
             string mode = Environment.GetEnvironmentVariable("RIMBRIDGE_TEST");
             if (done || (mode != "1" && mode != "enrich")) return;
             if (Find.TickManager.TicksGame < (mode == "enrich" ? 1 : 300)) return;
             done = true;
-            if (mode == "enrich") { Enrich(); return; }
+            if (mode == "enrich") { Enrich(); shotsStart = UnityEngine.Time.realtimeSinceStartup; return; }
             // Safety: only ever act on a brand-new throwaway colony, never a loaded older save.
             if (Find.TickManager.TicksGame > 20000) { Log.Warning("[RimBridge][test] refusing: not a fresh colony"); return; }
             try { BuildScenario(); } catch (Exception ex) { Log.Error("[RimBridge][test] scenario: " + ex); }

@@ -16,6 +16,10 @@
   <PropertyGroup Condition="'$(RimBridgeTestHooks)'=='true'">
     <DefineConstants>$(DefineConstants);RIMBRIDGE_TESTHOOKS</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(RimBridgeTestHooks)'=='true'">
+    <!-- test hooks only: used to take screenshots for the promo video -->
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(GameManaged)/UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="Assembly-CSharp"><HintPath>$(GameManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>

@@ -12,6 +12,20 @@ It never changes the game. It listens on `127.0.0.1` only, behind a bearer token
 
 > Unofficial fan project. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. See [docs/LEGAL.md](docs/LEGAL.md).
 
+<p align="center">
+  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="Watch the 30-second RimBridge video"></a><br>
+  <sub>▶ Click to watch the 30-second video</sub>
+</p>
+
+## In plain words
+RimWorld colonies get complicated fast: alerts, moods, wounded colonists, quests, traders. If you ask an AI helper for advice, it cannot see any of that, so it guesses.
+
+RimBridge lets your AI helper (like Claude) look at your colony, so it can answer real questions: *Who is about to break down? Which quest reward should I pick? Is this trade worth it? What should I build next?*
+
+- **It plays fair.** It only knows what you can see in the game. No spoilers, no peeking at what has not happened yet.
+- **It cannot change your game.** It only reads.
+- **It is free and open source.**
+
 ## Install (players, about 2 minutes)
 No programming tools needed.
 1. Download `RimBridge-<version>.zip` from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest). (Optional: check it against the `.sha256` file next to it.)

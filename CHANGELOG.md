@@ -11,6 +11,8 @@ This is the first published version (earlier internal builds were numbered 0.1.0
 **The MCP server (`mcp/`)**
 - 12 read-only tools, every section as a resource, 5 guided prompts; finds the token and port automatically; sends the token only to loopback; verified end to end against the live game.
 
+**Docs:** the README is now a short player guide; technical details moved to `docs/DEVELOPERS.md`.
+
 **Video:** a 30-second plain-language intro video built on real in-game footage (`docs/media`), linked from the README.
 
 **Install**

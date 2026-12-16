@@ -5,7 +5,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets Claude Code, Claude D
 Ask "what should I do next?" and the model calls real tools (colonists, alerts, quests with reward comparison, trade prices, world map, power, farms...) instead of guessing.
 
 ## Requirements
-- RimWorld 1.6 with the RimBridge mod enabled and a colony loaded (see the [main README](../README.md#install-players-about-2-minutes)).
+- RimWorld 1.6 with the RimBridge mod enabled and a colony loaded (see the [main README](../README.md#install)).
 - Node.js 20 or newer on the same machine.
 
 ## Install

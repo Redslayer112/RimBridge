@@ -4,7 +4,7 @@ import { registerPrompts } from './prompts.ts';
 import { registerResources } from './resources.ts';
 import { registerTools } from './tools.ts';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.5.0';
 
 const INSTRUCTIONS = `Read-only access to a live RimWorld colony through the RimBridge mod. Nothing here can change the game.
 Start with rimbridge_status if unsure the game is running. For "what should I do?" use get_colony_overview, then drill down (get_colonists, get_alerts, get_base_status, get_quests, get_trade, get_world).

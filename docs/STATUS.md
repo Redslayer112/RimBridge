@@ -1,6 +1,6 @@
 # RimBridge status
 
-Read-only localhost bridge so an LLM or script can read live RimWorld state. Version 0.1.0.
+Read-only localhost bridge so an LLM or script can read live RimWorld state. Version 0.5.0 (beta).
 **RimWorld 1.6: built and tested live. RimWorld 1.7: not built, not tested.**
 
 ## Verified live (1.6.4633, Linux native, software rendering)

@@ -9,7 +9,7 @@ VERSION="$(sed -n 's:.*<modVersion>\(.*\)</modVersion>.*:\1:p' mod/RimBridge/Abo
 CODEVER="$(sed -n 's:.*ModVersion = "\(.*\)";.*:\1:p' src/RimBridge.Core/BridgeServer.cs)"
 [ -n "$VERSION" ] && [ "$VERSION" = "$CODEVER" ] || { echo "version mismatch: About.xml='$VERSION' BridgeServer.ModVersion='$CODEVER'"; exit 1; }
 scripts/build.sh            # release build; fails if the DLL contains test hooks
-mkdir -p dist; rm -f "dist/RimBridge-$VERSION.zip" "dist/RimBridge-$VERSION.zip.sha256"
+rm -rf dist; mkdir -p dist   # start clean: no stale artifacts from older versions
 python3 - "$VERSION" <<'PY'
 import sys, zipfile, os, hashlib
 v = sys.argv[1]; src = "mod/RimBridge"; out = f"dist/RimBridge-{v}.zip"
@@ -28,4 +28,9 @@ h = hashlib.sha256(open(out, "rb").read()).hexdigest()
 open(out + ".sha256", "w").write(f"{h}  RimBridge-{v}.zip\n")
 print(f"built {out} ({os.path.getsize(out)} bytes)\nsha256 {h}")
 PY
-echo "next: gh release create v$VERSION dist/RimBridge-$VERSION.zip dist/RimBridge-$VERSION.zip.sha256 --title 'RimBridge $VERSION' --notes-file <notes>"
+# MCP server tarball (installable without cloning): needs Node/npm
+MCPVER="$(node -p "require('./mcp/package.json').version")"
+[ "$MCPVER" = "$VERSION" ] || { echo "version mismatch: mcp/package.json='$MCPVER' About.xml='$VERSION'"; exit 1; }
+( cd mcp && npm ci --no-audit --no-fund >/dev/null && npm test >/dev/null && rm -f "../dist/rimbridge-mcp-$VERSION.tgz" && npm pack --pack-destination ../dist >/dev/null )
+( cd dist && sha256sum "rimbridge-mcp-$VERSION.tgz" > "rimbridge-mcp-$VERSION.tgz.sha256" && echo "built dist/rimbridge-mcp-$VERSION.tgz" && cat "rimbridge-mcp-$VERSION.tgz.sha256" )
+echo "next: gh release create v$VERSION dist/RimBridge-$VERSION.zip dist/RimBridge-$VERSION.zip.sha256 dist/rimbridge-mcp-$VERSION.tgz dist/rimbridge-mcp-$VERSION.tgz.sha256 --title 'RimBridge $VERSION' --notes-file <notes>"

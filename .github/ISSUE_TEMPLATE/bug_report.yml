@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: RimWorld version and RimBridge version
-      placeholder: "RimWorld 1.6.4633 rev1254, RimBridge 0.1.0"
+      placeholder: "RimWorld 1.6.4633 rev1254, RimBridge 0.5.0"
     validations:
       required: true
   - type: dropdown

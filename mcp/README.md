@@ -8,25 +8,36 @@ Ask "what should I do next?" and the model calls real tools (colonists, alerts, 
 - RimWorld 1.6 with the RimBridge mod enabled and a colony loaded (see the [main README](../README.md#install-players-about-2-minutes)).
 - Node.js 20 or newer on the same machine.
 
-## Install (from source for now)
+## Install
+**Easiest (no clone, no build):** download `rimbridge-mcp-0.5.0.tgz` from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), then:
+```bash
+npm install -g ./rimbridge-mcp-0.5.0.tgz     # installs the `rimbridge-mcp` command
+rimbridge-mcp --check                        # tests the connection to your running game
+```
+`--check` prints `connected ... game loaded: true` when everything works. (Download first: npm 12 refuses to install straight from a URL by default.)
+
+**From source:**
 ```bash
 git clone https://github.com/Redslayer112/RimBridge.git
 cd RimBridge/mcp
 npm ci && npm run build
-node dist/index.js --check     # tests the connection to your running game
+node dist/index.js --check
 ```
-`--check` finds the token and port automatically (see below) and prints `connected ... game loaded: true` when everything works.
+`--check` finds the token and port automatically (see below).
 
 ## Connect a client
 **Claude Code**
 ```bash
+claude mcp add rimbridge -- rimbridge-mcp
+# from a source build instead:
 claude mcp add rimbridge -- node /absolute/path/to/RimBridge/mcp/dist/index.js
 ```
 **Claude Desktop** (`claude_desktop_config.json`)
 ```json
-{ "mcpServers": { "rimbridge": { "command": "node", "args": ["/absolute/path/to/RimBridge/mcp/dist/index.js"] } } }
+{ "mcpServers": { "rimbridge": { "command": "rimbridge-mcp" } } }
 ```
-Any other MCP client: run `node dist/index.js` as a stdio server.
+If the app cannot find `rimbridge-mcp` on its PATH, run it without a global install: `"command": "npx", "args": ["-y", "file:/absolute/path/to/rimbridge-mcp-0.5.0.tgz"]`.
+Any other MCP client: run `rimbridge-mcp` (or `node dist/index.js`) as a stdio server.
 
 ## What it offers
 **Tools** (all read-only; every result starts with a banner showing the game tick, whether fair mode is on, and whether the data is stale):

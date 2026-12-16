@@ -1,5 +1,7 @@
 # RimBridge
 
+**v0.5.0 (beta)**: first public release, verified on RimWorld 1.6 / Linux.
+
 [![tests](https://github.com/Redslayer112/RimBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Redslayer112/RimBridge/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-orange)
@@ -19,7 +21,7 @@ No programming tools needed.
 5. Point your AI tool at it (any one of these):
    - **Files:** let the tool read that folder: `health.md` links to one markdown file per topic (`colonists.md`, `quests.md`, `trade.md`, `alerts.md`, ...).
    - **HTTP:** `curl -H "Authorization: Bearer <token>" "http://127.0.0.1:8765/colonists?format=md"`. The token is in `<save data>/Config/RimBridge/token.txt`; port 8765 (change with `port.txt` beside it or env `RIMBRIDGE_PORT`).
-   - **MCP:** `mcp/` is an MCP server for Claude Code, Claude Desktop and other MCP clients: ready-made tools like `get_colonists`, `compare_quest_rewards` and `get_trade`, plus prompts such as "what should I do next?". See [mcp/README.md](mcp/README.md).
+   - **MCP:** download `rimbridge-mcp-<version>.tgz` from the same release and run `npm install -g ./rimbridge-mcp-<version>.tgz`; then `claude mcp add rimbridge -- rimbridge-mcp` (Claude Code) or see [mcp/README.md](mcp/README.md) for Claude Desktop. It adds ready-made tools like `get_colonists`, `compare_quest_rewards` and `get_trade`, plus prompts such as "what should I do next?".
 
 To uninstall, delete `Mods/RimBridge`. Works with RimWorld **1.6** (built against 1.6.4633). Tested on Linux; Windows and macOS are expected to work but untested ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
 
@@ -46,8 +48,8 @@ On by default: only what you can see in the game is reported (unfogged map cells
 ## Stats
 | | |
 |---|---|
-| Code | ~3,000 lines of C# (Core library 1,226, mod 1,807), 730 lines of tests |
-| Tests | 60 unit tests, run on Linux, Windows and macOS in CI (no game needed) |
+| Code | ~3,000 lines of C# (Core library 1,226, mod 1,807) + ~1,100 lines of TypeScript (MCP), with ~1,500 lines of tests |
+| Tests | 60 unit tests for the mod's core (Linux, Windows, macOS in CI) + 30 for the MCP server (Linux, Windows; Node 20/22/24); none need the game |
 | Data | 22 sections, about 78 KB as markdown for a 17-colonist colony |
 | Bridge cost | per frame: 0.2 ms average, 3 ms 95th percentile, 5 ms max (17 colonists, 250x250 map); a full capture cycle takes about 270 ms and ~20 ms of CPU |
 | Verified live | RimWorld 1.6.4633 on Linux (see [docs/STATUS.md](docs/STATUS.md)) |

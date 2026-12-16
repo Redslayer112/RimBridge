@@ -3,7 +3,7 @@
   <name>RimBridge</name>
   <url>https://github.com/Redslayer112/RimBridge</url>
   <author>Redslayer112</author>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>0.5.0</modVersion>
   <packageId>redslayer112.rimbridge</packageId>
   <description>Read-only localhost JSON bridge: exposes live colony state, offered/active quests with reward options, the world map and tile resources to local tools. Fair mode (on by default) reports only what you can see in the game: no future events, no fogged or hidden information. Binds 127.0.0.1 only, bearer-token protected.
 

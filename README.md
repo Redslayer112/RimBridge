@@ -19,7 +19,7 @@ No programming tools needed.
 5. Point your AI tool at it (any one of these):
    - **Files:** let the tool read that folder: `health.md` links to one markdown file per topic (`colonists.md`, `quests.md`, `trade.md`, `alerts.md`, ...).
    - **HTTP:** `curl -H "Authorization: Bearer <token>" "http://127.0.0.1:8765/colonists?format=md"`. The token is in `<save data>/Config/RimBridge/token.txt`; port 8765 (change with `port.txt` beside it or env `RIMBRIDGE_PORT`).
-   - **MCP:** an MCP server for Claude Code, Claude Desktop and other MCP clients is in progress (`mcp/`).
+   - **MCP:** `mcp/` is an MCP server for Claude Code, Claude Desktop and other MCP clients: ready-made tools like `get_colonists`, `compare_quest_rewards` and `get_trade`, plus prompts such as "what should I do next?". See [mcp/README.md](mcp/README.md).
 
 To uninstall, delete `Mods/RimBridge`. Works with RimWorld **1.6** (built against 1.6.4633). Tested on Linux; Windows and macOS are expected to work but untested ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)).
 
@@ -69,7 +69,7 @@ Loopback only, bearer token required, GET only. The token file and export folder
 - Unit tests, no game needed: `scripts/test.sh`
 - Throwaway-colony live test on an isolated profile: [docs/TESTING.md](docs/TESTING.md)
 - Contributing rules (read-only, fair mode, no game files): [CONTRIBUTING.md](CONTRIBUTING.md)
-- Layout: `src/RimBridge.Core` (JSON, server, snapshots, exporter; no game references; net472 + net10.0), `src/RimBridge` (the mod; reads the game on the main thread), `tests/`, `scripts/`, `docs/`, `mod/RimBridge` (About.xml; built DLLs are staged here but not committed).
+- Layout: `mcp/` (MCP server, TypeScript), `src/RimBridge.Core` (JSON, server, snapshots, exporter; no game references; net472 + net10.0), `src/RimBridge` (the mod; reads the game on the main thread), `tests/`, `scripts/`, `docs/`, `mod/RimBridge` (About.xml; built DLLs are staged here but not committed).
 - Version history: [CHANGELOG.md](CHANGELOG.md). Status and ideas: [docs/STATUS.md](docs/STATUS.md).
 
 ## License

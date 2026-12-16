@@ -19,3 +19,22 @@ jobs:
       # Only the game-independent Core library and its tests run here; the mod project needs RimWorld's assemblies.
       # (On Windows the server tests use HttpListener, which needs admin rights; GitHub's runners have them.)
       - run: dotnet test tests/RimBridge.Tests -c Release
+  mcp-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+      - run: npm test

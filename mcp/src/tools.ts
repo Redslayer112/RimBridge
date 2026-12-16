@@ -1,0 +1,285 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+import * as z from 'zod/v4';
+import type { BridgeClient } from './client.ts';
+import { BridgeError } from './client.ts';
+import { SECTIONS, SECTION_HELP } from './sections.ts';
+import { asArray, asObj, banner, fail, mdTable, num, ok, pct, str, ticksToDays, type Json, type ToolResult } from './format.ts';
+
+const READ_ONLY = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false } as const;
+const guard = async (fn: () => Promise<string>): Promise<ToolResult> => { try { return ok(await fn()); } catch (e) { return fail(e); } };
+const clip = (s: string, n: number): string => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+const lower = (s: unknown): string => str(s).toLowerCase();
+
+// ---------- pure formatters (exported for tests) ----------
+
+/** Compact one-row-per-colonist table: the cheapest way to see who needs attention. */
+export function colonistSummary(colonists: Json[], names?: string[]): string {
+  const want = (names ?? []).map(n => n.toLowerCase());
+  const list = want.length ? colonists.filter(c => want.some(w => lower(c.name).includes(w) || lower(c.full_name).includes(w))) : colonists;
+  const rows = list.map(c => {
+    const needs = asObj(c.needs);
+    const mood = num(needs.mood), brk = num(needs.mood_break_min);
+    const margin = mood !== undefined && brk !== undefined ? `${Math.round((mood - brk) * 100)} pts above break` : '';
+    const state = [c.downed ? 'DOWNED' : '', c.drafted ? 'drafted' : '', c.mental_state ? `MENTAL: ${str(c.mental_state)}` : ''].filter(Boolean).join(', ');
+    const skills = Object.entries(asObj(c.skills))
+      .map(([k, v]) => ({ k, v: str(v), lvl: parseInt(str(v), 10) }))
+      .filter(s => Number.isFinite(s.lvl) && s.lvl >= 8)
+      .sort((a, b) => b.lvl - a.lvl).slice(0, 3).map(s => `${s.k} ${s.v}`).join(', ');
+    const bad = asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0)
+      .sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2).map(t => `${str(t.label)} (${t.mood_offset})`).join('; ');
+    const conds = asArray(c.injuries).length;   // visible health conditions: wounds, but also old scars and chronic issues
+    return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (conds ? ` (${conds} condition${conds === 1 ? '' : 's'})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', bad, c.location];
+  });
+  return mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], rows);
+}
+
+/** Split the bridge's colonists markdown into the header and one block per colonist ("### Name"). */
+export function splitColonistsMd(md: string): { head: string; blocks: { name: string; text: string }[] } {
+  const parts = md.split(/\n(?=### )/);
+  const head = parts.shift() ?? '';
+  return { head, blocks: parts.map(p => ({ name: p.split('\n', 1)[0]!.replace(/^###\s*/, '').trim(), text: p.trimEnd() })) };
+}
+
+export function questsMd(data: Json, which: 'offered' | 'active' | 'all'): string {
+  const out: string[] = [];
+  const one = (q: Json): string => {
+    const reqs = asArray(q.requirements);
+    const unmet = reqs.filter(r => r.met === false).map(r => str(r.reason) || str(r.type));
+    const opts = asArray(q.reward_choices);
+    const lines = [`### ${str(q.name)} (id ${str(q.id)})`,
+      `- state: ${str(q.state)}${q.ticks_until_expiry != null && num(q.ticks_until_expiry)! >= 0 ? ` | expires in ${ticksToDays(q.ticks_until_expiry)}` : ''}`,
+      `- factions: ${asArray(q.factions).join(', ') || '(none)'}`];
+    if (unmet.length) lines.push(`- CANNOT ACCEPT YET: ${unmet.join('; ')}`);
+    else if (reqs.length) lines.push('- requirements: all met');
+    if (opts.length) lines.push(`- reward options: ${opts.length} (use compare_quest_rewards)`);
+    lines.push(`- description: ${clip(str(q.description), 500)}`);
+    return lines.join('\n');
+  };
+  if (which !== 'active') { out.push('## Offered quests'); const o = asArray(data.offered); out.push(o.length ? o.map(one).join('\n\n') : '_none_'); }
+  if (which !== 'offered') { out.push('## Active quests'); const a = asArray(data.active); out.push(a.length ? a.map(one).join('\n\n') : '_none_'); }
+  return out.join('\n\n');
+}
+
+export function compareRewardsMd(data: Json, query?: string): string {
+  const q = lower(query);
+  const quests = asArray(data.offered).filter(x => asArray(x.reward_choices).length > 0)
+    .filter(x => !q || lower(x.name).includes(q) || str(x.id) === q);
+  if (quests.length === 0) return q ? `No offered quest matching "${query}" has reward options.` : 'No offered quest has reward options right now.';
+  return quests.map(x => {
+    const opts = asArray(x.reward_choices);
+    const best = Math.max(...opts.map(o => num(o.total_market_value) ?? 0));
+    const rows = opts.map(o => {
+      const rewards = asArray(o.rewards).map(r => {
+        const totals = new Map<string, number>();            // the game splits big rewards into many stacks: add them up
+        for (const i of asArray(r.items)) totals.set(str(i.label), (totals.get(str(i.label)) ?? 0) + (num(i.count) ?? 0));
+        const items = [...totals].map(([label, n]) => `${label} ×${n}`).join(', ');
+        return items || clip(str(r.description), 120) || str(r.type);
+      }).join(' + ');
+      const v = num(o.total_market_value) ?? 0;
+      return [`#${str(o.option)}${v === best && opts.length > 1 ? ' ★' : ''}`, v, rewards];
+    });
+    return `### ${str(x.name)}\n${mdTable(['option', 'market value', 'rewards'], rows)}\n_(★ = highest market value; value is the game's estimate, not necessarily what your colony needs.)_`;
+  }).join('\n\n');
+}
+
+export function tradeMd(data: Json, side: 'buy' | 'sell' | 'both', search: string | undefined, max: number, sort: 'price' | 'name'): string {
+  if (!data.window_open) {
+    const ships = asArray(data.orbital_traders).map(s => `${str(s.name)}${s.faction ? ` (${str(s.faction)})` : ''}`);
+    return `No trade window is open, so no offers or prices are known (the player sees them only while trading).${ships.length ? `\nTraders contactable now: ${ships.join('; ')}.` : ''}`;
+  }
+  const t = asObj(data.trader);
+  const q = lower(search);
+  const pick = (rows: Json[]): Json[] => {
+    let r = q ? rows.filter(x => lower(x.label).includes(q) || lower(x.item).includes(q)) : rows;
+    r = [...r].sort((a, b) => sort === 'name' ? str(a.label).localeCompare(str(b.label)) : (num(b.price_each) ?? 0) - (num(a.price_each) ?? 0));
+    return r;
+  };
+  const section = (title: string, all: Json[]): string => {
+    const r = pick(all);
+    const shown = r.slice(0, max).map(x => [x.label, x.count, x.price_each]);
+    return `## ${title} (${shown.length} of ${r.length}${r.length < all.length ? `, filtered from ${all.length}` : ''})\n${mdTable(['item', 'count', 'price each'], shown)}`;
+  };
+  const head = `Trading with **${str(t.name)}** (${str(t.kind)}, ${str(t.faction)}); negotiator ${str(t.negotiator)}; their ${str(data.currency)}: ${str(data.trader_currency_amount)}.${t.gift_mode ? ' GIFT MODE.' : ''}`;
+  const parts = [head];
+  if (side !== 'sell') parts.push(section('You can buy', asArray(data.player_can_buy)));
+  if (side !== 'buy') parts.push(section('You can sell', asArray(data.player_can_sell)));
+  return parts.join('\n\n');
+}
+
+export function worldMd(world: Json, map: Json, opts: { faction?: string; hostileOnly?: boolean; limit: number }): string {
+  const f = lower(opts.faction);
+  const factions = asArray(world.factions).filter(x => (!f || lower(x.name).includes(f) || lower(x.def).includes(f)) && (!opts.hostileOnly || x.relation_to_player === 'Hostile'));
+  const parts = ['## Factions', mdTable(['faction', 'relation', 'goodwill', 'tech', 'leader', 'hostile to'],
+    factions.map(x => [x.name, x.relation_to_player, x.goodwill, x.tech_level, x.leader, asArray(x.hostile_to).join(', ')]))];
+  const settlements = asArray(map.settlements).filter(s => (!f || lower(s.faction).includes(f)) && (!opts.hostileOnly || s.hostile === true));
+  parts.push(`## Nearest settlements (${Math.min(opts.limit, settlements.length)} of ${settlements.length}; total on the world map: ${str(map.settlements_total)})`,
+    mdTable(['name', 'faction', 'relation', 'distance (tiles)', 'tile'], settlements.slice(0, opts.limit).map(s => [s.name, s.faction, s.relation, s.distance_tiles, s.tile])));
+  const car = asArray(map.caravans);
+  if (car.length) parts.push('## Caravans', mdTable(['name', 'mine', 'tile', 'distance', 'moving', 'pawns'], car.map(c => [c.name, c.player_controlled, c.tile, c.distance_tiles, c.moving, asArray(c.pawns).join(', ') || c.pawn_count])));
+  const sites = asArray(map.sites);
+  if (sites.length) parts.push('## Sites', mdTable(['site', 'faction', 'distance', 'tile'], sites.map(s => [s.label, s.faction, s.distance_tiles, s.tile])));
+  const mine = asArray(map.player_settlements);
+  if (mine.length) parts.push('## Your other bases', mdTable(['name', 'distance', 'tile'], mine.map(s => [s.name, s.distance_tiles, s.tile])));
+  return parts.join('\n\n');
+}
+
+// ---------- registration ----------
+
+const BASE_TOPICS = ['resources', 'power', 'farms', 'infrastructure', 'animals'] as const;
+const MAP_TOPICS = ['map', 'environment', 'tile', 'access', 'growth'] as const;
+
+export function registerTools(server: McpServer, client: BridgeClient): void {
+  server.registerTool('rimbridge_status', {
+    title: 'RimBridge connection status',
+    description: 'Check that RimBridge is reachable and what state it is in: game loaded, stale (game not updating), fair mode, tick, and per-frame cost. Call this first if anything else fails.',
+    inputSchema: z.object({ include_perf: z.boolean().optional().describe('also show bridge timing stats (ms)') }),
+    annotations: READ_ONLY,
+  }, async ({ include_perf }) => {
+    try {
+      const h = await client.health();
+      const lines = [`- connected: yes (${client.baseUrl})`, `- mod version: ${h.mod_version ?? '?'}`, `- game loaded: ${h.game_loaded ? 'yes' : 'no (main menu or loading)'}`];
+      if (h.game_loaded) {
+        lines.push(`- game version: ${h.game_version}`, `- tick: ${h.tick}`, `- fair mode: ${h.fair_mode ? 'ON (player-visible info only)' : 'OFF (reveals hidden info)'}`,
+          `- stale: ${h.stale ? 'YES, the game is not updating (window unfocused with Run in background off, or hung); data is its last known state' : 'no'}`,
+          `- snapshot age: ${((h.snapshot_age_ms ?? 0) / 1000).toFixed(1)} s`);
+        if (h.capture_ms_avg !== undefined) lines.push(`- capture cost: avg ${h.capture_ms_avg} ms, max ${h.capture_ms_max} ms (spread over frames)`);
+      }
+      if (include_perf) {
+        const perf = await client.getJson<{ timers?: Json[] }>('/perf');
+        lines.push('', '## timers (ms)', mdTable(['name', 'avg', 'p95', 'max recent'], asArray(perf.data.timers).map(t => [t.name, t.avg, t.p95, t.max_recent])));
+      }
+      return ok(lines.join('\n'));
+    } catch (e) {
+      if (e instanceof BridgeError) return ok(`- connected: no\n- problem: ${e.message}`);
+      return fail(e);
+    }
+  });
+
+  server.registerTool('get_colony_overview', {
+    title: 'Colony overview',
+    description: 'One-call snapshot of the colony: time, wealth, weather, alerts, visible threats, key resources, power, and a one-row-per-colonist table. Start here for "what should I do now?".',
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const [md, col] = await Promise.all([
+      client.getText('/all-info?format=md&sections=colony,world,map,alerts,threats,resources,power'),
+      client.getJson<Json[]>('/colonists'),
+    ]);
+    return `${md}\n\n# colonist summary\n\n${colonistSummary(asArray(col.data))}`;
+  }));
+
+  server.registerTool('get_colonists', {
+    title: 'Colonists',
+    description: 'Colonist details. detail "summary" (default) is one compact row each (mood vs break point, health, state, job, best skills, worst mood thoughts). detail "full" returns every field (needs, all mood thoughts, skills, work priorities, gear, relationships). Filter with names.',
+    inputSchema: z.object({
+      names: z.array(z.string()).optional().describe('only colonists whose name contains one of these (case-insensitive)'),
+      detail: z.enum(['summary', 'full']).optional().describe('default summary'),
+    }),
+    annotations: READ_ONLY,
+  }, ({ names, detail }) => guard(async () => {
+    if (detail === 'full') {
+      const { head, blocks } = splitColonistsMd(await client.getText('/colonists?format=md'));
+      const want = (names ?? []).map(n => n.toLowerCase());
+      const sel = want.length ? blocks.filter(b => want.some(w => b.name.toLowerCase().includes(w))) : blocks;
+      return sel.length ? `${head}\n\n${sel.map(b => b.text).join('\n\n')}` : `No colonist matches ${JSON.stringify(names)}. Known: ${blocks.map(b => b.name).join(', ')}.`;
+    }
+    const env = await client.getJson<Json[]>('/colonists');
+    return `${banner(env)}\n\n${colonistSummary(asArray(env.data), names)}`;
+  }));
+
+  server.registerTool('get_alerts', {
+    title: 'Alerts and recent messages',
+    description: "The game's own alert list (what the player sees on the right of the screen, with explanations) plus the most recent letters/messages with their text (e.g. 'Hen died of malnutrition').",
+    inputSchema: z.object({ message_limit: z.number().int().min(0).max(100).optional().describe('how many recent messages, default 15') }),
+    annotations: READ_ONLY,
+  }, ({ message_limit }) => guard(async () => {
+    const [al, log] = await Promise.all([client.getJson<Json[]>('/alerts'), client.getJson<Json[]>('/message_log')]);
+    const alerts = asArray(al.data);
+    const msgs = asArray(log.data).slice(-(message_limit ?? 15));
+    return [banner(al), '## Alerts', alerts.length ? alerts.map(a => `- **${str(a.label)}** [${str(a.priority)}]: ${clip(str(a.explanation).replace(/\s+/g, ' '), 400)}`).join('\n') : '_none_',
+      '## Recent messages (oldest first)', mdTable(['tick', 'message', 'text'], msgs.map(m => [m.tick, m.label, clip(str(m.text).replace(/\s+/g, ' '), 300)]))].join('\n\n');
+  }));
+
+  server.registerTool('get_quests', {
+    title: 'Quests',
+    description: 'Offered and/or active quests: description, expiry, factions, unmet requirements, and how many reward options each has.',
+    inputSchema: z.object({ state: z.enum(['offered', 'active', 'all']).optional().describe('default all') }),
+    annotations: READ_ONLY,
+  }, ({ state }) => guard(async () => { const e = await client.getJson<Json>('/quests'); return `${banner(e)}\n\n${questsMd(asObj(e.data), state ?? 'all')}`; }));
+
+  server.registerTool('compare_quest_rewards', {
+    title: 'Compare quest reward options',
+    description: "For offered quests that let the player choose a reward, list each option with its items and the game's market value, marking the highest. Use quest (name part or id) to focus on one.",
+    inputSchema: z.object({ quest: z.string().optional().describe('quest name (part) or id') }),
+    annotations: READ_ONLY,
+  }, ({ quest }) => guard(async () => { const e = await client.getJson<Json>('/quests'); return `${banner(e)}\n\n${compareRewardsMd(asObj(e.data), quest)}`; }));
+
+  server.registerTool('get_trade', {
+    title: 'Trade offers',
+    description: 'What the player can buy and sell with prices, while a trade window is open (offers are only known then; otherwise lists contactable traders). Filter with search, side and max_items to keep it short.',
+    inputSchema: z.object({
+      side: z.enum(['buy', 'sell', 'both']).optional().describe('default both'),
+      search: z.string().optional().describe('only items whose label/def contains this'),
+      max_items: z.number().int().min(1).max(300).optional().describe('per side, default 40'),
+      sort: z.enum(['price', 'name']).optional().describe('default price, highest first'),
+    }),
+    annotations: READ_ONLY,
+  }, ({ side, search, max_items, sort }) => guard(async () => {
+    const e = await client.getJson<Json>('/trade');
+    return `${banner(e)}\n\n${tradeMd(asObj(e.data), side ?? 'both', search, max_items ?? 40, sort ?? 'price')}`;
+  }));
+
+  server.registerTool('get_world', {
+    title: 'World map and factions',
+    description: 'Factions with relation/goodwill, and what the world map shows: nearest settlements of other factions (raid or trade targets), caravans, sites, your other bases.',
+    inputSchema: z.object({
+      faction: z.string().optional().describe('only this faction (name part)'),
+      hostile_only: z.boolean().optional(),
+      limit: z.number().int().min(1).max(100).optional().describe('settlements to list, default 20'),
+    }),
+    annotations: READ_ONLY,
+  }, ({ faction, hostile_only, limit }) => guard(async () => {
+    const [w, m] = await Promise.all([client.getJson<Json>('/world'), client.getJson<Json>('/world_map')]);
+    return `${banner(m)}\n\n${worldMd(asObj(w.data), asObj(m.data), { faction, hostileOnly: hostile_only, limit: limit ?? 20 })}`;
+  }));
+
+  server.registerTool('get_base_status', {
+    title: 'Base status',
+    description: 'Stored resources and food days, power, farms, buildings/rooms/research, and animals/prisoners. Pick topics to keep it short.',
+    inputSchema: z.object({ topics: z.array(z.enum(BASE_TOPICS)).optional().describe('default all five') }),
+    annotations: READ_ONLY,
+  }, ({ topics }) => guard(async () => {
+    const t = topics?.length ? topics : [...BASE_TOPICS];
+    return (await Promise.all(t.map(x => client.getText(`/${x}?format=md`)))).join('\n\n');
+  }));
+
+  server.registerTool('get_map_environment', {
+    title: 'Map and environment',
+    description: 'Biome/weather (map), room temperatures and terrain/water (environment), visible ore/trees/animals/soil (tile), forbidden/reachable counts (access), crop growth map (growth). Slow sections refresh every 30-60 s; each shows when it was captured.',
+    inputSchema: z.object({ topics: z.array(z.enum(MAP_TOPICS)).optional().describe('default map, environment, tile') }),
+    annotations: READ_ONLY,
+  }, ({ topics }) => guard(async () => {
+    const t = topics?.length ? topics : ['map', 'environment', 'tile'];
+    return (await Promise.all(t.map(x => client.getText(`/${x}?format=md`)))).join('\n\n');
+  }));
+
+  server.registerTool('get_section', {
+    title: 'Any raw section',
+    description: `Read one RimBridge data section as markdown or the raw JSON envelope. Sections: ${SECTIONS.map(s => `${s} (${SECTION_HELP[s]})`).join('; ')}.`,
+    inputSchema: z.object({ section: z.enum(SECTIONS), format: z.enum(['md', 'json']).optional().describe('default md') }),
+    annotations: READ_ONLY,
+  }, ({ section, format }) => guard(async () => {
+    if (format === 'json') return JSON.stringify(await client.getJson(`/${section}`));
+    return client.getText(`/${section}?format=md`);
+  }));
+
+  server.registerTool('get_events', {
+    title: 'Recent events',
+    description: 'Letters and colonist mental breaks seen since a given game tick (polled by the mod).',
+    inputSchema: z.object({ since_tick: z.number().int().min(0).optional().describe('default 0 = everything buffered') }),
+    annotations: READ_ONLY,
+  }, ({ since_tick }) => guard(async () => {
+    const e = await client.getJson<Json[]>(`/events?since=${since_tick ?? 0}`);
+    return `${banner(e)}\n\n${mdTable(['tick', 'kind', 'label'], asArray(e.data).map(x => [x.tick, x.kind, x.label]))}`;
+  }));
+}

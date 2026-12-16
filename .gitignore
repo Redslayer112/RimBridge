@@ -41,3 +41,7 @@ brag-output*/
 
 # release artifacts (attached to GitHub Releases, not committed)
 dist/
+
+# node
+node_modules/
+mcp/dist-test/

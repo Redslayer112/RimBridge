@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **`get_game_reference` tool and `rimbridge://reference/<topic>` resources**: the sourced RimWorld rules behind the numbers (mood and break thresholds, room mood per stage, nutrition, work priorities, temperature) and community heuristics labelled as opinions. The colony checkup reads the same constants, so text and rules cannot disagree.
+- The combined endpoint is named `/snapshot` (one consistent snapshot of the chosen sections). `/all-info` remains as a deprecated alias so older `rimbridge-mcp` versions keep working with a newer mod.
 - Documentation: RimWorld 1.7 (stable since 2026-12-04, Waylith engine) is analysed from the wiki and marked not verified.
 - Log lines start with `[RimBridge Live]` instead of `[RimBridge]`, so they are distinguishable from the unrelated RimBridgeServer mod.
 - **`rimbridge-mcp --report`** prints versions, platform, connection state and timings for bug reports (no token, no paths); issue form for platform test reports (Windows, macOS).

@@ -11,7 +11,7 @@ export function registerPrompts(server: McpServer): void {
     description: 'Look at the live colony and give a short prioritized list of actions.',
     argsSchema: z.object({ focus: z.string().optional().describe('optional area to focus on, e.g. "food", "defense", "mood"') }),
   }, ({ focus }) => user(`Analyse the live RimWorld colony and report what to do next${focus ? `, focused on ${focus}` : ''}.
-1. Call rimbridge_status, then get_colony_overview. For urgent items, call get_alerts, get_colonists (detail full for colonists at risk) or get_base_status.
+1. Call rimbridge_status, then get_colony_checkup (findings from fixed rules, critical first) and get_colony_overview. For the items found, call the tool each finding names, for example get_colonists (detail full for colonists at risk), get_rooms, get_logistics or get_base_status. Use get_game_reference when a number needs explaining.
 2. Report at most 5 prioritized actions. For each: the action, the reason (cite the data) and the urgency.
 3. Close with one fact the data does not show.
 ${RULES}`));
@@ -19,7 +19,7 @@ ${RULES}`));
   server.registerPrompt('colony-health-check', {
     title: 'Colony health check',
     description: 'Mood, mental break risk, injuries and needs across all colonists.',
-  }, () => user(`Run a health check on the colonists. Call get_colonists (summary), then get_colonists with detail full for colonists close to their mental-break threshold, downed, injured or in a bad mood. Rank by urgency and state the remedy for each problem (room, food, recreation, treatment).\n${RULES}`));
+  }, () => user(`Run a health check on the colonists. Call get_colony_checkup first, then get_colonists (summary), then get_colonists with detail full for colonists close to their mental-break threshold, downed, injured or in a bad mood. Rank by urgency and state the remedy for each problem (room, food, recreation, treatment).\n${RULES}`));
 
   server.registerPrompt('review-quests', {
     title: 'Quest selection',

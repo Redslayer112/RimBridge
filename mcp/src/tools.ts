@@ -4,6 +4,7 @@ import type { BridgeClient } from './client.ts';
 import { BridgeError } from './client.ts';
 import { SECTIONS, SECTION_HELP } from './sections.ts';
 import { checkColony, checkupMd } from './checkup.ts';
+import { referenceMd, topicIds } from './reference.ts';
 import { asArray, asObj, banner, fail, mdTable, num, ok, pct, str, ticksToDays, type Json, type ToolResult } from './format.ts';
 
 const READ_ONLY = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false } as const;
@@ -305,7 +306,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     annotations: READ_ONLY,
   }, () => guard(async () => {
     const [md, col] = await Promise.all([
-      client.getText('/all-info?format=md&sections=colony,world,map,alerts,threats,resources,power'),
+      client.getText('/snapshot?format=md&sections=colony,world,map,alerts,threats,resources,power'),
       client.getJson<Json[]>('/colonists'),
     ]);
     return `${md}\n\n# colonist summary\n\n${colonistSummary(asArray(col.data))}`;
@@ -317,7 +318,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     inputSchema: z.object({}),
     annotations: READ_ONLY,
   }, () => guard(async () => {
-    const e = await client.getJson<Json>('/all-info?sections=colonists,resources,power,rooms,logistics,bills,threats,conditions,infrastructure,farms,alerts');
+    const e = await client.getJson<Json>('/snapshot?sections=colonists,resources,power,rooms,logistics,bills,threats,conditions,infrastructure,farms,alerts');
     const d = asObj(e.data);
     const colonists = asArray(d.colonists);
     return `${banner(e)}\n\n${checkupMd(checkColony({ colonists, resources: asObj(d.resources), power: asObj(d.power), rooms: d.rooms ? asObj(d.rooms) : undefined, logistics: d.logistics ? asObj(d.logistics) : undefined,
@@ -423,6 +424,13 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     const e = await client.getJson<Json>('/dlc');
     return `${banner(e)}\n\n${dlcMd(asObj(e.data))}`;
   }));
+
+  server.registerTool('get_game_reference', {
+    title: 'RimWorld game reference',
+    description: "Sourced RimWorld 1.6 rules that explain the numbers in the other tools: mood and mental break thresholds, what rooms and bedrooms are worth in mood, food and nutrition, how work priorities run, temperature limits, plus community heuristics (labelled as opinions). Call it without a topic to list topics. The colony checkup uses these same rules.",
+    inputSchema: z.object({ topic: z.enum(topicIds() as [string, ...string[]]).optional().describe('one topic id; omit to list the topics') }),
+    annotations: READ_ONLY,
+  }, ({ topic }) => guard(async () => referenceMd(topic)));
 
   server.registerTool('get_alerts', {
     title: 'Alerts and recent messages',

@@ -228,9 +228,9 @@ public class ServerFormatTests : IDisposable
     }
 
     [Fact]
-    public async Task AllInfoAsMarkdownRespectsSections()
+    public async Task SnapshotAsMarkdownRespectsSections()
     {
-        var (_, body, _) = await Get("/all-info?format=md&sections=colony");
+        var (_, body, _) = await Get("/snapshot?format=md&sections=colony");
         Assert.Contains("# colony", body); Assert.DoesNotContain("# colonists", body);
     }
 

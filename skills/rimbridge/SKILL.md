@@ -36,6 +36,7 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | Is this trade good | `get_trade` (only while a trade window is open) |
 | Other factions, settlements, caravans | `get_world` |
 | What to research next, finished projects | `get_research` |
+| Why a number matters: mood thresholds, room mood values, nutrition, work priority rules, temperature limits | `get_game_reference` (sourced; the checkup uses the same rules) |
 | Food, power, farms, buildings | `get_base_status` (`topics` limits the output) |
 | Weather, active conditions (toxic fallout, heat wave), temperatures, terrain, ore, trees, soil, growth | `get_map_environment` |
 | Anything else, or raw data | `get_section` |

@@ -35,11 +35,11 @@ before(async () => {
     if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.7.0', game_loaded: true, stale: false, fair_mode: true, game_version: '1.6.4633', tick: envelope.tick, snapshot_age_ms: 10 }));
     const name = u.pathname.slice(1);
     const asMd = u.searchParams.get('format') === 'md';
-    if (name === 'all-info' && asMd) {
+    if (name === 'snapshot' && asMd) {
       const wanted = (u.searchParams.get('sections') ?? '').split(',').filter(Boolean);
       return send(200, wanted.map(s => goldenMd(s)).join('\n'), 'text/markdown');
     }
-    if (name === 'all-info' && !asMd) {
+    if (name === 'snapshot' && !asMd) {
       const data: Record<string, unknown> = {};
       for (const s of (u.searchParams.get('sections') ?? '').split(',').filter(Boolean)) if (existsSync(path.join(FIX, `${s}.json`))) data[s] = fixture(s);
       return send(200, JSON.stringify({ ...envelope, data }));

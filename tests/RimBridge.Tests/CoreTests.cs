@@ -207,7 +207,7 @@ public abstract class ServerTestsBase : IDisposable
         Assert.Equal(200, c);
         Assert.Contains("\"game_loaded\":false", body);
         Assert.Equal(503, (await Get("/colonists")).Item1);
-        Assert.Equal(503, (await Get("/all-info")).Item1);
+        Assert.Equal(503, (await Get("/snapshot")).Item1);
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public abstract class ServerTestsBase : IDisposable
         PublishFresh(500);
         var s = store.Current; s.SectionTicks["colonists"] = 500; s.SectionTicks["colony"] = 440;
         Assert.Contains("\"section_tick\":440", (await Get("/colony")).Item2);
-        var all = (await Get("/all-info")).Item2;
+        var all = (await Get("/snapshot")).Item2;
         Assert.Contains("\"section_ticks\":{\"colonists\":500,\"colony\":440}", all);
     }
 
@@ -262,16 +262,24 @@ public abstract class ServerTestsBase : IDisposable
     }
 
     [Fact]
-    public async Task AllInfoCombinesAndFiltersSections()
+    public async Task TheOldAllInfoNameStillWorksAsAnAlias()
+    {
+        PublishFresh();
+        var (c1, old) = await Get("/all-info?sections=quests"); var (c2, now) = await Get("/snapshot?sections=quests");
+        Assert.Equal(200, c1); Assert.Equal(200, c2); Assert.Contains("\"quests\"", old); Assert.Contains("\"quests\"", now);
+    }
+
+    [Fact]
+    public async Task SnapshotCombinesAndFiltersSections()
     {
         PublishFresh();
         events.Add(90, "letter", "Raid", "");
-        var (c, body) = await Get("/all-info");
+        var (c, body) = await Get("/snapshot");
         Assert.Equal(200, c);
         Assert.Contains("\"colonists\":[{\"name\":\"Engie\"}]", body);
         Assert.Contains("\"quests\":{\"offered\":[]}", body);
         Assert.Contains("\"events\":[", body);
-        var (_, filtered) = await Get("/all-info?sections=quests");
+        var (_, filtered) = await Get("/snapshot?sections=quests");
         Assert.Contains("\"quests\"", filtered);
         Assert.DoesNotContain("\"colonists\"", filtered);
         Assert.DoesNotContain("\"events\"", filtered);

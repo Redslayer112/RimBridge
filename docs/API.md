@@ -5,7 +5,7 @@ Default `127.0.0.1:8765` (`port.txt` next to the token, or env `RIMBRIDGE_PORT`)
 Every success body is `{"tick","game_version","snapshot_age_ms","fair_mode","stale","stale_reason"?,"errors"?,"section_tick"?,"data":...}`.
 `503` = no game loaded (main menu, loading, or no snapshot captured yet). `/health` always answers.
 `stale: true` = the game is loaded but not updating (window unfocused with Run in background off). The game is effectively frozen, so the last snapshot is still accurate; it is served, not refused. Each section reports the game tick and the wall-clock age it was captured at (`section_tick`, `section_age_ms`; maps of both in /all-info), because the tick does not advance while paused and, because slow sections refresh every 30-60 s.
-Add `?format=md` to any section or /all-info for compact markdown. Null fields are omitted everywhere.
+Add `?format=md` to any section or /snapshot for compact markdown. Null fields are omitted everywhere.
 Detailed sections describe the player's **home map**, not wherever the camera is. `/maps` lists every loaded map.
 
 | Endpoint | Refresh | Contents |
@@ -41,7 +41,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /logistics | 8 s | defense (turrets by type, traps, walls and barricades), storage (stockpile zones and shelves with priority, filter summary and stored stacks), backlogs (items to haul, filth, repairs, blueprints, frames, designations by type) and food spoilage |
 | /perf | live | timing stats (ms) for capture, each section, slow scans, growth step, whole frame, export, HTTP requests: last, avg, p95, max of the last 120 samples |
 | /events?since=<tick> | polled | ring buffer of letters and mental breaks |
-| /all-info?sections=a,b | mixed | everything above (except /growth/grid) in one document |
+| /snapshot?sections=a,b | mixed | the chosen sections (default: all, except /growth/grid) from one consistent snapshot in one document. `/all-info` is the old name and remains as a deprecated alias |
 
 Fair mode rule: report only what the player can currently know from the UI: colony map cells that are not fogged, the world map, offered/active quests. Never future events (queued incidents, storyteller points) or hidden internals. Fogged ore/animals/soil/water, and enclosed unrevealed cavities (including their room count), are excluded.
 Fair mode: on by default. Only the player can turn it off (Options > Mod settings > RimBridge); no request can change it.

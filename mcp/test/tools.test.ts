@@ -24,8 +24,8 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc', 'get_colony_checkup']) assert.ok(names.includes(n), `missing tool ${n}`);
-  assert.ok(tools.length <= 21);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc', 'get_colony_checkup', 'get_game_reference']) assert.ok(names.includes(n), `missing tool ${n}`);
+  assert.ok(tools.length <= 22);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
     assert.equal(t.annotations?.destructiveHint, false);
@@ -70,7 +70,7 @@ test('colonist name filter and full detail', async () => {
 test('overview combines the bridge markdown with the colonist table', async () => {
   const t = text(await call('get_colony_overview'));
   assert.match(t, /colonist summary/); assert.match(t, /\| Cy \|/);
-  assert.ok(fake.requests.some(r => r.startsWith('/all-info?format=md&sections=colony,world,map,alerts,threats,resources,power')));
+  assert.ok(fake.requests.some(r => r.startsWith('/snapshot?format=md&sections=colony,world,map,alerts,threats,resources,power')));
 });
 
 test('alerts and messages; game text is flagged as data, injected text stays inert data', async () => {
@@ -232,7 +232,19 @@ test('rooms: colonists who own no bed are named', () => {
 test('colony checkup: one consistent request, findings with evidence from the fake colony', async () => {
   fake.requests.length = 0;
   const t = text(await call('get_colony_checkup'));
-  assert.equal(fake.requests.filter(r => r.startsWith('/all-info?')).length, 1); assert.equal(fake.requests.length, 1, 'a single request: one snapshot');
+  assert.equal(fake.requests.filter(r => r.startsWith('/snapshot?')).length, 1); assert.equal(fake.requests.length, 1, 'a single request: one snapshot');
   assert.match(t, /\*\*Bo is in a mental break\*\*/); assert.match(t, /\*\*Ada is within 10 points of a mental break\*\*/);
   assert.match(t, /\(see get_colonists\)/); assert.ok(!/Cy/.test(t), 'Cy is on a caravan and is not judged');
+});
+
+test('game reference: topic list, one topic with sources, resources for every topic', async () => {
+  const list = text(await call('get_game_reference'));
+  for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.match(list, new RegExp(`\\\`${id}\\\``));
+  const mood = text(await call('get_game_reference', { topic: 'mood' }));
+  assert.match(mood, /default threshold is 35%/); assert.match(mood, /major breaks below 20%/); assert.match(mood, /extreme breaks below 5%/); assert.match(mood, /Sources: https:\/\/rimworldwiki\.com/);
+  assert.match(text(await call('get_game_reference', { topic: 'heuristics' })), /opinions|not rules/);
+  const res = (await client.listResources()).resources.map(r => r.uri);
+  for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.ok(res.includes(`rimbridge://reference/${id}`), id);
+  assert.match(text({ content: (await client.readResource({ uri: 'rimbridge://reference/rooms' })).contents.map(c => ({ type: 'text', text: (c as { text: string }).text })) }), /awful -2/);
+  await assert.rejects(client.readResource({ uri: 'rimbridge://reference/nope' }));
 });

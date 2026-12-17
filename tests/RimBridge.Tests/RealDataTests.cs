@@ -259,8 +259,8 @@ public class RealDataTests : IDisposable
                     var res = await http.SendAsync(req); Assert.Equal(200, (int)res.StatusCode); return await res.Content.ReadAsStringAsync();
                 }
                 foreach (string s in BridgeServer.SectionOrder) Assert.NotNull(MiniJson.Parse(await Get("/" + s)));       // the envelope plus the real section is valid JSON
-                Assert.NotNull(MiniJson.Parse(await Get("/all-info")));
-                string md = await Get("/all-info?format=md");
+                Assert.NotNull(MiniJson.Parse(await Get("/snapshot")));
+                string md = await Get("/snapshot?format=md");
                 Assert.DoesNotContain("could not render", md); Assert.Contains("# colonists", md);
             }
         }

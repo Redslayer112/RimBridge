@@ -127,8 +127,8 @@ export async function startFake(): Promise<Fake> {
     if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.7.0', game_loaded: mode !== 'no_game', stale: mode === 'stale', fair_mode: true, game_version: '1.6.test', tick: 4242, snapshot_age_ms: 120, capture_ms_last: 5, capture_ms_avg: 18.6, capture_ms_max: 40 }));
     if (mode === 'no_game') return send(503, '{"error":"no game loaded"}');
     const name = u.pathname.slice(1);
-    if (u.searchParams.get('format') === 'md') return send(200, md(u.pathname, name === 'all-info' ? (u.searchParams.get('sections') ?? 'all') : name, mode), 'text/markdown');
-    if (name === 'all-info') {
+    if (u.searchParams.get('format') === 'md') return send(200, md(u.pathname, name === 'snapshot' ? (u.searchParams.get('sections') ?? 'all') : name, mode), 'text/markdown');
+    if (name === 'snapshot') {
       const data: Record<string, unknown> = {};
       for (const s of (u.searchParams.get('sections') ?? '').split(',').filter(Boolean)) { const g = json[`/${s}`]; if (g) data[s] = g(mode); }
       return send(200, JSON.stringify(env(data, { stale: mode === 'stale' })));

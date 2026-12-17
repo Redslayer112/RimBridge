@@ -209,7 +209,7 @@ namespace RimBridge.Core
                 return Json(200, w.ToString());
             }
 
-            if (path == "/all-info")
+            if (path == "/snapshot" || path == "/all-info")   // /all-info is the old name, kept for older rimbridge-mcp versions
             {
                 string only;
                 HashSet<string> wanted = null;
@@ -271,7 +271,7 @@ namespace RimBridge.Core
             result = null;
             string head = "game " + snap.GameVersion + " | tick " + snap.Tick + " | fair mode " + (snap.FairMode ? "ON" : "OFF") + (stale ? " | STALE (game not updating; last known state)" : "");
             var sb = new StringBuilder();
-            if (path == "/all-info")
+            if (path == "/snapshot" || path == "/all-info")   // /all-info is the old name, kept for older rimbridge-mcp versions
             {
                 string only; HashSet<string> wanted = null;
                 if (query.TryGetValue("sections", out only) && only.Length > 0) wanted = new HashSet<string>(only.Split(','));

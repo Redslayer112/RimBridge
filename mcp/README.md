@@ -73,6 +73,7 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `get_rooms` | every room with impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), owners, every bed with its owner and colonists without a bed |
 | `get_logistics` | turrets, traps and walls; stockpile zones and storage buildings with priority; work backlogs (haul, clean, repair, blueprints, orders); rotting food |
 | `get_dlc` | Biotech (xenotypes, genes, mechanitors, mechs), Ideology (ideoligion, precepts, roles) and Royalty (titles, favor, permits, psylink) |
+| `get_game_reference` | sourced RimWorld 1.6 rules behind the numbers (mood and break thresholds, room mood per stage, food, work priorities, temperature) and community heuristics labelled as opinions; the checkup uses the same constants |
 | `get_alerts` | the game's alert list with explanations plus recent messages |
 | `get_quests` | offered and active quests, expiry, unmet requirements |
 | `compare_quest_rewards` | items and market value of each reward option, best marked |

@@ -18,7 +18,7 @@ RimBridge exposes the live game state through three interfaces.
 - **Demand-driven capture.** Capture runs every second, every 3 seconds while the game is paused (unless a trade window is open), and stops after 60 seconds without any request when snapshot files are off (snapshot files count as demand). A request after an idle period wakes capture and waits up to 2 seconds for a fresh snapshot, so stale data is never served for that reason. `/health` reports `capture_mode` (`live`, `paused`, `idle`).
 
 ## Data sections
-22 sections: `colony`, `world`, `colonists`, `threats`, `resources`, `power`, `farms`, `infrastructure`, `animals`, `map`, `environment`, `tile`, `growth`, `access`, `maps`, `world_map`, `alerts`, `message_log`, `trade`, `quests`, `incidents`, `events`. Additional endpoints: `/health`, `/perf`, `/all-info`.
+22 sections: `colony`, `world`, `colonists`, `threats`, `resources`, `power`, `farms`, `infrastructure`, `animals`, `map`, `environment`, `tile`, `growth`, `access`, `maps`, `world_map`, `alerts`, `message_log`, `trade`, `quests`, `incidents`, `events`. Additional endpoints: `/health`, `/perf`, `/snapshot`.
 
 ## Focus loss
 Unity pauses the game loop when the window loses focus. While paused, the last snapshot is served with `stale: true`; the paused game state is unchanged, so the snapshot stays accurate. **Options > Run in background**, or **Keep the game running while unfocused** in the mod settings, keeps the data live. The mod setting changes Unity's flag for the session only and never writes the game preferences.

@@ -8,19 +8,23 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
-REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 VERSION="$(sed -n 's:.*<modVersion>\(.*\)</modVersion>.*:\1:p' mod/RimBridge/About/About.xml)"
 TAG="v$VERSION"
+REPO="${GITHUB_REPOSITORY:-}"
 fail() { echo "publish: $*" >&2; exit 1; }
+# gh occasionally loses its connection; retry a failed call a few times before giving up
+ghr() { local i; for i in 1 2 3 4 5 6; do if gh "$@"; then return 0; fi; sleep 6; done; return 1; }
 
+[ -n "$REPO" ] || REPO="$(ghr repo view --json nameWithOwner -q .nameWithOwner)" || fail "cannot reach GitHub"
 python3 scripts/check-versions.py "$VERSION" >/dev/null || { python3 scripts/check-versions.py "$VERSION"; fail "versions are inconsistent"; }
 [ -z "$(git status --porcelain)" ] || fail "the working tree has uncommitted changes"
 [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || fail "not on main"
 git fetch -q origin main
 SHA="$(git rev-parse HEAD)"
 [ "$SHA" = "$(git rev-parse origin/main)" ] || fail "HEAD is not the same commit as origin/main (push or pull first)"
-gh release view "$TAG" >/dev/null 2>&1 && fail "release $TAG already exists"
-CI="$(gh run list --commit "$SHA" --json status,conclusion,workflowName -q '[.[] | select(.workflowName=="tests")] | map(.status + ":" + .conclusion) | join(",")')"
+ghr release list --repo "$REPO" --json tagName -q ".[].tagName" > "$ROOT/dist.tags" 2>/dev/null || fail "cannot list releases"
+grep -qx "$TAG" "$ROOT/dist.tags" && { rm -f "$ROOT/dist.tags"; fail "release $TAG already exists"; }; rm -f "$ROOT/dist.tags"
+CI="$(ghr run list --repo "$REPO" --commit "$SHA" --json status,conclusion,workflowName -q '[.[] | select(.workflowName=="tests")] | map(.status + ":" + .conclusion) | join(",")')"
 [ -n "$CI" ] && ! echo "$CI" | tr ',' '\n' | grep -qv '^completed:success$' || fail "CI is not green on $SHA (runs: ${CI:-none})"
 
 scripts/release.sh
@@ -59,5 +63,5 @@ PY
 echo "---- release notes ($NOTES)"; cat "$NOTES"; echo "----"
 ASSETS=(dist/RimBridge.zip dist/RimBridge.zip.sha256 dist/rimbridge-mcp.tgz dist/rimbridge-mcp.tgz.sha256 dist/rimbridge-intro.mp4)
 if [ "$DRY" = 1 ]; then echo "dry run: would create $TAG on $SHA in $REPO with: ${ASSETS[*]}"; exit 0; fi
-gh release create "$TAG" --repo "$REPO" --target "$SHA" --title "RimBridge $VERSION (beta)" --latest --notes-file "$NOTES" "${ASSETS[@]}"
+ghr release create "$TAG" --repo "$REPO" --target "$SHA" --title "RimBridge $VERSION (beta)" --latest --notes-file "$NOTES" "${ASSETS[@]}"
 echo "published $TAG; .github/workflows/release-verify.yml now re-checks the published assets"

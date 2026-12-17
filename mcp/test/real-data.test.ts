@@ -155,13 +155,13 @@ test('world, alerts and colony overview', async () => {
   golden('get_world', world); golden('get_alerts', alerts);
 });
 
-test('diagnostics on the real colony: stable findings with evidence, no unresolved values', async () => {
-  const t = text(await call('get_diagnostics'));
+test('colony checkup on the real colony: stable findings with evidence, no unresolved values', async () => {
+  const t = text(await call('get_colony_checkup'));
   assert.match(t, /\d+ critical, \d+ warnings, \d+ notes\./); assert.match(t, /\(see get_[a-z_]+\)/);
   assert.ok(!/undefined|\[object Object\]|NaN/.test(t), 'no unresolved values');
   const food = fixture('resources').total_nutrition_days_approx;
   if (food < 5) assert.ok(t.includes(`${food} days of human-edible nutrition`), 'food finding quotes the real number');
-  golden('get_diagnostics', t);
+  golden('get_colony_checkup', t);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -176,7 +176,7 @@ test('scenario: "who is closest to a mental break?" is answerable and correct fr
   const t = text(await call('get_colonists'));
   const line = t.split('\n').find(l => l.startsWith(`| ${rows[0].name} |`))!;
   assert.ok(line.includes(`${rows[0].margin} pts above break`), `${rows[0].name}: ${line}`);
-  const diag = text(await call('get_diagnostics'));
+  const diag = text(await call('get_colony_checkup'));
   for (const r of rows.filter((x: any) => x.margin <= 10 && x.margin >= 0)) assert.ok(diag.includes(`**${r.name} is within 10 points of a mental break**`), `diagnostics miss ${r.name}`);
 });
 
@@ -186,7 +186,7 @@ test('scenario: "how many days of food are left and is anything rotting?"', asyn
   assert.ok(base.includes(String(days)), 'the resources topic prints the food days');
   const rotting = sp.already_rotting + sp.rotting_within_2_days;
   const log = text(await call('get_logistics')); assert.ok(log.includes(`${sp.rotting_within_2_days} rot within 2 days, ${sp.already_rotting} already rotting`));
-  const diag = text(await call('get_diagnostics')); assert.equal(diag.includes(`${rotting} food stacks are rotting or about to rot`), rotting > 0);
+  const diag = text(await call('get_colony_checkup')); assert.equal(diag.includes(`${rotting} food stacks are rotting or about to rot`), rotting > 0);
 });
 
 test('scenario: "which production is stuck?" lists exactly the suspended bills and unpowered benches', async () => {
@@ -195,7 +195,7 @@ test('scenario: "which production is stuck?" lists exactly the suspended bills a
   const t = text(await call('get_bills'));
   assert.equal(t.split('\n').filter(l => l.includes('| SUSPENDED')).length, suspended);
   assert.equal(t.includes('(NO POWER)'), b.workbenches.some((w: any) => w.powered === false));
-  const diag = text(await call('get_diagnostics'));
+  const diag = text(await call('get_colony_checkup'));
   assert.equal(diag.includes(`${suspended} bill${suspended === 1 ? ' is' : 's are'} suspended`), suspended > 0);
 });
 
@@ -207,9 +207,9 @@ test('scenario: "who has no bed?" matches the owners computed from the capture',
   if (none.length) assert.ok(t.includes(`Colonists without an assigned bed: ${none.join(', ')}.`));
 });
 
-test('scenario: "who can cover which essential work?" is consistent between the work table and the diagnostics', async () => {
+test('scenario: "who can cover which essential work?" is consistent between the work table and the checkup', async () => {
   const types = ['Doctor', 'Cooking', 'Hauling', 'Cleaning', 'Firefighter'];
-  const diag = text(await call('get_diagnostics')); const work = text(await call('get_work_schedules'));
+  const diag = text(await call('get_colony_checkup')); const work = text(await call('get_work_schedules'));
   for (const type of types) {
     const covering = homeColonists().filter((c: any) => c.work.priorities[type] !== undefined && !c.work.cannot_do.includes(type) && !c.downed && !c.mental_state && (!c.work.manual_priorities || c.work.priorities[type] <= 2));
     assert.equal(diag.includes(`Nobody covers ${type} work`), covering.length === 0, type);
@@ -219,7 +219,7 @@ test('scenario: "who can cover which essential work?" is consistent between the 
 
 test('scenario: "are there threats?" and "who can treat the wounded?"', async () => {
   const hostiles = fixture('threats').hostiles_visible.reduce((s: number, h: any) => s + h.count, 0);
-  const diag = text(await call('get_diagnostics'));
+  const diag = text(await call('get_colony_checkup'));
   assert.equal(diag.includes(`${hostiles} hostile${hostiles === 1 ? ' is' : 's are'} visible`), hostiles > 0);
   const patients = homeColonists().filter((c: any) => c.injuries.some((i: any) => i.needs_treatment)).map((c: any) => c.name);
   if (patients.length) { const line = diag.split('\n').find(l => /need(s)? treatment/.test(l))!; for (const p of patients) assert.ok(line.includes(p), `patient ${p}`); }

@@ -21,7 +21,7 @@ A save copy is placed in `<scratch>/data/Saves/`. Then:
 loads the save and adds extra colonists, injuries, mood thoughts, a trader, a small raid and wild animals (some in fogged cells). Further switches: `RIMBRIDGE_SHOTS=<folder>` captures screenshots, `RIMBRIDGE_CLEAN_TEST=1` runs the file deletion, `RIMBRIDGE_W` and `RIMBRIDGE_H` set the window size. All hooks refuse to act unless the save-data folder is the scratch folder.
 
 ## Advice quality
-The tests prove that the tools print the correct data and that `get_diagnostics` applies its rules correctly. The scenario checks in `mcp/test/real-data.test.ts` ask player questions with known answers (who is closest to a break, days of food, stuck production, who has no bed, who covers essential work, threats and patients), compute the answer independently from the real capture and compare it with the tool output. How well a language model reasons about that output is not measured.
+The tests prove that the tools print the correct data and that `get_colony_checkup` applies its rules correctly. The scenario checks in `mcp/test/real-data.test.ts` ask player questions with known answers (who is closest to a break, days of food, stuck production, who has no bed, who covers essential work, threats and patients), compute the answer independently from the real capture and compare it with the tool output. How well a language model reasons about that output is not measured.
 
 ## Rules
 - Live tests never run against the real profile.

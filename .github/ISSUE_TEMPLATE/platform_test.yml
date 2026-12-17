@@ -30,7 +30,7 @@ body:
         - label: The mod appears in the Mods list and can be enabled; the game starts with it
         - label: Mod settings > RimBridge opens and shows the listening port and server type
         - label: "`rimbridge-mcp --check` reports connected and game loaded"
-        - label: An agent can call the tools (for example `get_diagnostics` or `get_colonists`)
+        - label: An agent can call the tools (for example `get_colony_checkup` or `get_colonists`)
         - label: The data matches what the game shows (colonists, alerts, work tab)
         - label: Data stays live with the window in the background (Options > Run in background on)
         - label: "`rimbridge-mcp init` registered the connector with my agent"

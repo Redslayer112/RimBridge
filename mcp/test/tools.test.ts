@@ -24,7 +24,7 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc', 'get_diagnostics']) assert.ok(names.includes(n), `missing tool ${n}`);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc', 'get_colony_checkup']) assert.ok(names.includes(n), `missing tool ${n}`);
   assert.ok(tools.length <= 21);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
@@ -229,9 +229,9 @@ test('rooms: colonists who own no bed are named', () => {
   assert.match(md, /Colonists without an assigned bed: Zed\./);
 });
 
-test('diagnostics: one consistent request, findings with evidence from the fake colony', async () => {
+test('colony checkup: one consistent request, findings with evidence from the fake colony', async () => {
   fake.requests.length = 0;
-  const t = text(await call('get_diagnostics'));
+  const t = text(await call('get_colony_checkup'));
   assert.equal(fake.requests.filter(r => r.startsWith('/all-info?')).length, 1); assert.equal(fake.requests.length, 1, 'a single request: one snapshot');
   assert.match(t, /\*\*Bo is in a mental break\*\*/); assert.match(t, /\*\*Ada is within 10 points of a mental break\*\*/);
   assert.match(t, /\(see get_colonists\)/); assert.ok(!/Cy/.test(t), 'Cy is on a caravan and is not judged');

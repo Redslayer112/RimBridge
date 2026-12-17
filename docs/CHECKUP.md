@@ -1,6 +1,6 @@
-# Diagnostics
+# Colony checkup
 
-`get_diagnostics` evaluates fixed rules over one consistent snapshot (a single `/all-info` request). The same data always produces the same findings; no language model is involved. Every finding has a severity (critical, warning, note), the numbers it is based on and the tool that shows more.
+`get_colony_checkup` evaluates fixed rules over one consistent snapshot (a single `/all-info` request). The same data always produces the same findings; no language model is involved. Every finding has a severity (critical, warning, note), the numbers it is based on and the tool that shows more.
 
 Rules marked *rule of thumb* are heuristics chosen for this project. All others follow documented game mechanics. Sources: the [RimWorld wiki](https://rimworldwiki.com) (Mental break threshold, Food, Rooms and Thoughts/Memory_RoomStats, Comfortable temperature, Work).
 

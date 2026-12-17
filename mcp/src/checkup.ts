@@ -1,15 +1,15 @@
 import { asArray, asObj, mdTable, num, pct, str, type Json } from './format.ts';
 
 /**
- * Deterministic colony diagnostics: every finding is computed from the bridge data by a fixed rule, so the same data always gives the
+ * Deterministic colony checkup: every finding is computed from the bridge data by a fixed rule, so the same data always gives the
  * same findings and none of it depends on a language model. Each finding quotes its evidence and names the tool that shows more.
- * Rules and thresholds are documented in docs/DIAGNOSTICS.md; numbers marked "rule of thumb" are heuristics, not game mechanics.
+ * Rules and thresholds are documented in docs/CHECKUP.md; numbers marked "rule of thumb" are heuristics, not game mechanics.
  */
 
 export type Severity = 'critical' | 'warning' | 'info';
 export interface Finding { id: string; severity: Severity; area: string; title: string; evidence: string; tool: string; }
 
-export interface DiagnosticsInput {
+export interface CheckupInput {
   colonists: Json[];
   resources?: Json; power?: Json; rooms?: Json; logistics?: Json; bills?: Json; threats?: Json; conditions?: Json; infrastructure?: Json; farms?: Json;
   alerts?: Json[];
@@ -38,7 +38,7 @@ function covers(c: Json, type: string): boolean {
   return w.manual_priorities === true ? (num(asObj(w.priorities)[type]) ?? 9) <= 2 : true;
 }
 
-export function diagnose(input: DiagnosticsInput): Finding[] {
+export function checkColony(input: CheckupInput): Finding[] {
   const out: Finding[] = [];
   const add = (f: Finding): void => { out.push(f); };
   const home = input.colonists.filter(c => str(c.location).startsWith('map'));
@@ -171,7 +171,7 @@ export function diagnose(input: DiagnosticsInput): Finding[] {
 }
 
 /** Markdown for the tool: counts, then findings grouped by severity. */
-export function diagnosticsMd(findings: Finding[], colonists: number): string {
+export function checkupMd(findings: Finding[], colonists: number): string {
   const n = (s: Severity): number => findings.filter(f => f.severity === s).length;
   const head = `${findings.length === 0 ? 'No findings.' : `${n('critical')} critical, ${n('warning')} warnings, ${n('info')} notes.`} Computed by fixed rules from one snapshot of ${colonists} colonists; evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.`;
   const block = (s: Severity, title: string): string => {

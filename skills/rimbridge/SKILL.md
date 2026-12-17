@@ -22,7 +22,7 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 ## Which tool answers which question
 | question | tool |
 |---|---|
-| "What is wrong?", "What should I do next?" | `get_diagnostics` first (findings with evidence from fixed rules), then `get_colony_overview` and the tools below for detail |
+| "What is wrong?", "What should I do next?" | `get_colony_checkup` first (findings with evidence from fixed rules), then `get_colony_overview` and the tools below for detail |
 | Who is struggling: mood, health, injuries, skills, traits | `get_colonists` (compact table; `detail: full` for one colonist) |
 | Work priorities, who does what, sleep and joy hours | `get_work_schedules` |
 | Outfits, drug, food and reading policies, allowed areas | `get_assignments` |
@@ -44,7 +44,7 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 Guided prompts exist for the common tasks: `what-should-i-do-next`, `colony-health-check`, `review-quests`, `evaluate-trade`, `plan-farms`, `optimize-work-and-schedules`.
 
 ## How to read the data
-- **Diagnostics** are computed by fixed rules, not by a model: the same data always gives the same findings. Each finding quotes its numbers; those numbers are repeated in the answer, and findings marked "rule of thumb" are described as heuristics.
+- **The colony checkup** is computed by fixed rules, not by a model: the same data always gives the same findings. Each finding quotes its numbers; those numbers are repeated in the answer, and findings marked "rule of thumb" are described as heuristics.
 - **Mood**: the colonist table shows mood in points above the mental break threshold. A small margin (below about 10 points) with a negative thought on the list is the usual cause of the next breakdown. The worst thoughts name the fix (a bed, a room, food quality, a missing joy).
 - **Health**: `needs treatment` and `bleeding` take priority over old scars. A colonist with "Doctor" work disabled cannot treat anyone; `get_work_schedules` lists work a colonist cannot do.
 - **Work priorities**: in manual mode 1 is the highest priority and 4 the lowest. A work type nobody has at priority 1 or 2 does not get done. Hauling, cleaning and research are the usual neglected ones.
@@ -57,7 +57,7 @@ Guided prompts exist for the common tasks: `what-should-i-do-next`, `colony-heal
 - **Quests**: compare rewards with `compare_quest_rewards` (market value, items summed across split stacks) and check the requirements before recommending acceptance.
 
 ## Typical tasks
-- **Next step**: `rimbridge_status` > `get_diagnostics` (critical findings first) > `get_colony_overview` > the tool named in the worst finding. Answer with at most three prioritised actions, each tied to a number from the data.
+- **Next step**: `rimbridge_status` > `get_colony_checkup` (critical findings first) > `get_colony_overview` > the tool named in the worst finding. Answer with at most three prioritised actions, each tied to a number from the data.
 - **Colony health check**: `get_colonists` for mood and health, `get_base_status` for food, power and medicine stock, `get_alerts`.
 - **Work and schedule tuning**: `get_work_schedules` plus skills from `get_colonists`; propose changes per colonist (who should take which priority), keeping at least one capable colonist on every essential work type.
 - **Production review**: `get_bills` and `get_base_status` resources; name idle benches and bills that cannot run.

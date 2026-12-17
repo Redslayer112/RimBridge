@@ -4,7 +4,7 @@
 - Documentation: RimWorld 1.7 (stable since 2026-12-04, Waylith engine) is analysed from the wiki and marked not verified.
 - Log lines start with `[RimBridge Live]` instead of `[RimBridge]`, so they are distinguishable from the unrelated RimBridgeServer mod.
 - **`rimbridge-mcp --report`** prints versions, platform, connection state and timings for bug reports (no token, no paths); issue form for platform test reports (Windows, macOS).
-- **Diagnostics** (`get_diagnostics` tool, `docs/DIAGNOSTICS.md`): findings computed by fixed rules from one consistent snapshot, with severity, evidence and the tool to look at next. The rules use documented game mechanics from the RimWorld wiki (mental break ranges, nutrition, room mood effects) and are tested on the real fixtures.
+- **Colony checkup** (`get_colony_checkup` tool, `docs/CHECKUP.md`): findings computed by fixed rules from one consistent snapshot, with severity, evidence and the tool to look at next. The rules use documented game mechanics from the RimWorld wiki (mental break ranges, nutrition, room mood effects) and are tested on the real fixtures.
 - The agent installation guide is a release asset with a SHA-256 file; the README link no longer points at the `main` branch. The guide requires showing every command to the user first.
 - **Rooms and beds** (`rooms` section, `get_rooms` tool): every room with role, impressiveness, beauty, cleanliness, space, temperature and owners, with the game's quality words, every bed with its owners, and the colonists without a bed.
 - **Game conditions** (`conditions` section, topic of `get_map_environment`): active conditions of the map and the world with time left, season, day of season and year. The game has no forecast and none is reported.

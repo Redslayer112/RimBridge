@@ -110,6 +110,15 @@ public class RealDataTests : IDisposable
     }
 
     [Fact]
+    public void ResearchListsFinishedProjectsAndAvailableOnes()
+    {
+        var r = Obj(Get(Obj(MiniJson.Parse(Json("infrastructure"))), "research"));
+        var finished = Arr(Get(r, "finished_projects")); Assert.Equal((int)(double)Get(r, "finished"), finished.Count);
+        foreach (object f in finished) Assert.True(f is string s && s.Length > 0);
+        foreach (JObj a in Arr(Get(r, "available"))) { Assert.True(Get(a, "def") is string && Get(a, "label") is string); Assert.IsType<double>(Get(a, "cost")); Assert.True(Get(a, "tech_level") is string); }
+    }
+
+    [Fact]
     public void BillsKeepTheirContract()
     {
         var b = Obj(MiniJson.Parse(Json("bills")));

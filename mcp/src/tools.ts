@@ -95,6 +95,20 @@ export function animalsMd(data: Json, names?: string[]): string {
   return `Colony animals: ${species}\nPrisoners: ${prisoners}\nSlaves: ${slaves}\n\n${list.length ? mdTable(['animal', 'kind', 'stage', 'master', 'allowed area', 'trained', 'can still learn'], rows) : 'No animal matches.'}${more}`;
 }
 
+/** Research: current project, what can be started now and what is finished. */
+export function researchMd(infrastructure: Json): string {
+  const r = asObj(infrastructure.research);
+  if (Object.keys(r).length === 0) return 'No research data.';
+  const cur = r.current_label !== undefined ? `${str(r.current_label)}: ${pct(r.progress_pct)} done, cost ${str(r.cost)}` : 'none selected';
+  const available = asArray(r.available);
+  // older mod versions report only def names
+  const rows = available.length ? available.map(a => [a.label ?? a.def, a.cost, a.tech_level]) : asArray(r.available_now).map(n => [n, '', '']);
+  const finished = Array.isArray(r.finished_projects) ? (r.finished_projects as unknown[]).map(x => str(x)) : [];
+  return [`Current project: ${cur}`, `Finished: ${str(r.finished)} of ${str(r.total)} projects.`, '',
+    rows.length ? `Can be started now:\n\n${mdTable(['project', 'cost', 'tech level'], rows)}` : 'No project can be started now.', '',
+    finished.length ? `Finished projects (${finished.length}): ${finished.join(', ')}.` : 'The list of finished projects is not available (older mod version).'].join('\n');
+}
+
 /** Work-tab priorities and schedules, one row per colonist. */
 export function workSchedulesMd(colonists: Json[], names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
@@ -300,6 +314,16 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
   }, ({ names }) => guard(async () => {
     const e = await client.getJson<Json>('/animals');
     return `${banner(e)}\n\n${animalsMd(asObj(e.data), names)}`;
+  }));
+
+  server.registerTool('get_research', {
+    title: 'Research',
+    description: "The research screen: the current project with progress, the projects that can be started now (cost and tech level) and the list of finished projects. Use it to recommend what to research next.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const e = await client.getJson<Json>('/infrastructure');
+    return `${banner(e)}\n\n${researchMd(asObj(e.data))}`;
   }));
 
   server.registerTool('get_alerts', {

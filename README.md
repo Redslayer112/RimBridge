@@ -19,23 +19,16 @@ RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Cod
 - Who should do which work, and are the schedules sensible?
 - Are outfits, drug policies and allowed areas set up correctly?
 - Which production is stuck, suspended or missing?
+- What should be researched next?
 - Which animals can still be trained?
 - Which quest reward is the best pick?
 - Is the open trade worth it?
 
-Answers come from the actual alerts, moods, wounded colonists, work priorities and schedules, assignments, production bills, animals, quests and trade window.
+Answers come from the actual alerts, moods, wounded colonists, work priorities and schedules, assignments, production bills, animals, research, quests and trade window.
 
 - **Fair play.** The agent only knows what the player can see in the game: no spoilers, no events that have not happened yet. Fair play is on by default and can be switched off in the mod settings.
 - **Read-only.** RimBridge never changes the game.
 - **Free and open source.**
-
-## New in 0.7
-- `rimbridge-mcp init` installs the mod and connects Claude Code and Codex in one command.
-- The Assign tab, workbench bills and animal training are available to the agent.
-- An optional agent skill teaches an agent how to read the data.
-- Every release is re-checked automatically after publishing.
-
-The full list is in the [changelog](CHANGELOG.md).
 
 ## Getting started
 ### Hands-off method
@@ -112,6 +105,13 @@ Scripts and other tools can also read the plain-text snapshot files or the local
 Example prompt: *"Look at my RimWorld colony. What should I do next?"*
 
 Connection check, with RimWorld running: `rimbridge-mcp --check` prints the connection status and the cause of any problem.
+
+## Updating
+```
+rimbridge-mcp update            # MCP server and installed mod to the latest release
+rimbridge-mcp update --check    # only report what is outdated
+```
+The command verifies every download against its SHA-256 file, installs the server with `npm install -g` and replaces the mod in the Mods folder. RimWorld must be closed while the mod is replaced, and agent sessions need a restart afterwards. `--dry-run` shows the steps, `--game-dir <folder>` selects the RimWorld folder. A manual update repeats the installation with the newer **RimBridge.zip** and **rimbridge-mcp.tgz**.
 
 ## Remove
 **Options > Mod settings > RimBridge > Delete all RimBridge files** deletes every file RimBridge created (snapshot files, token, port) and stops the bridge. Afterwards, delete the `RimBridge` folder from `Mods`.

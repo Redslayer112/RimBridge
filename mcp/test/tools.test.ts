@@ -23,8 +23,8 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals']) assert.ok(names.includes(n), `missing tool ${n}`);
-  assert.ok(tools.length <= 16);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research']) assert.ok(names.includes(n), `missing tool ${n}`);
+  assert.ok(tools.length <= 17);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
     assert.equal(t.annotations?.destructiveHint, false);
@@ -188,4 +188,10 @@ test('animals: species, prisoners, slaves and a training table with filter', asy
   assert.match(t, /\| Moo \| Muffalo \| MuffaloAdult \| Ada \| Home \| Tameness, Obedience \| Haul \|/);
   assert.match(t, /\| Rex \| Husky \|[^\n]*Obedience, Release, Rescue/);
   const one = text(await call('get_animals', { names: ['husky'] })); assert.match(one, /\| Rex \|/); assert.ok(!/\| Moo \|/.test(one));
+});
+
+test('research: current project, startable projects with cost and the finished list', async () => {
+  const t = text(await call('get_research'));
+  assert.match(t, /Current project: smithing: 40% done, cost 700/); assert.match(t, /Finished: 3 of 120 projects/);
+  assert.match(t, /\| electricity \| 1000 \| Industrial \|/); assert.match(t, /Finished projects \(3\): complex clothing, stonecutting, tribal weaponry\./);
 });

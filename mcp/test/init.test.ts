@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import path from 'node:path';
 import { crc32, readZip, safeEntryName } from '../src/zip.ts';
-import { findGameDir, parseInitArgs, parseLibraryFolders, runInit, type InitDeps, type InitOptions, type RunResult } from '../src/init.ts';
+import { compareVersions, findGameDir, LATEST_API, parseInitArgs, parseLibraryFolders, parseUpdateArgs, runInit, runUpdate, TAG_BASE, type InitDeps, type InitOptions, type RunResult, type UpdateOptions } from '../src/init.ts';
 
 // ---------- zip fixtures ----------
 function makeZip(files: Array<{ name: string; data: Buffer; deflate?: boolean; badCrc?: boolean }>): Buffer {
@@ -50,7 +50,7 @@ test('zip: unsafe entry names are refused (zip slip)', () => {
 
 // ---------- fake machine ----------
 interface Fake { deps: InitDeps; log: string[]; files: Map<string, Buffer>; dirs: Set<string>; ran: string[][]; downloads: string[]; }
-function fake(o: { plat?: NodeJS.Platform; agents?: string[]; registered?: string[]; files?: Record<string, string>; dirs?: string[]; net?: Record<string, Buffer>; env?: Record<string, string>; failRun?: string[] } = {}): Fake {
+function fake(o: { plat?: NodeJS.Platform; agents?: string[]; registered?: string[]; files?: Record<string, string>; dirs?: string[]; net?: Record<string, Buffer>; env?: Record<string, string>; failRun?: string[]; global?: boolean; serverVersion?: string } = {}): Fake {
   const plat = o.plat ?? 'linux', p = plat === 'win32' ? path.win32 : path.posix;
   const files = new Map<string, Buffer>(Object.entries(o.files ?? {}).map(([k, v]) => [k, Buffer.from(v)]));
   const dirs = new Set<string>(o.dirs ?? []); const log: string[] = [], ran: string[][] = [], downloads: string[] = [];
@@ -69,7 +69,8 @@ function fake(o: { plat?: NodeJS.Platform; agents?: string[]; registered?: strin
       return { status: 0, output: '' };
     },
     download: async url => { downloads.push(url); const b = o.net?.[url]; if (!b) throw new Error('offline'); return b; },
-    serverCommand: ['rimbridge-mcp'], serverVersion: '0.7.0', log: l => log.push(l),
+    tempDir: () => '/tmp/rb-update', installedGlobally: o.global ?? true,
+    serverCommand: ['rimbridge-mcp'], serverVersion: o.serverVersion ?? '0.7.0', log: l => log.push(l),
   };
   return { deps, log, files, dirs, ran, downloads };
 }
@@ -169,4 +170,61 @@ test('init: argument parsing', () => {
   assert.deepEqual(parseInitArgs(['--install-mod', '--dry-run', '--agent', 'codex', '--game-dir', '/g']), { agent: 'codex', installMod: true, dryRun: true, gameDir: '/g' });
   assert.equal(parseInitArgs([]) && (parseInitArgs([]) as InitOptions).agent, 'auto');
   for (const bad of [['--agent', 'vim'], ['--agent'], ['--game-dir'], ['--nope']]) assert.equal(typeof parseInitArgs(bad), 'string', bad.join(' '));
+});
+
+// ---------- update ----------
+const release = (v: string) => Buffer.from(JSON.stringify({ tag_name: `v${v}` }));
+const uopts = (x: Partial<UpdateOptions> = {}): UpdateOptions => ({ dryRun: false, check: false, force: false, ...x });
+const tgzBytes = Buffer.from('fake-tgz-bytes');
+const net = (v: string, zip: Buffer = goodZip(), tgz: Buffer = tgzBytes, tgzSum: Buffer = sha(tgz)) => ({
+  [LATEST_API]: release(v),
+  [`${TAG_BASE}/v${v}/rimbridge-mcp.tgz`]: tgz, [`${TAG_BASE}/v${v}/rimbridge-mcp.tgz.sha256`]: tgzSum,
+  [`${TAG_BASE}/v${v}/RimBridge.zip`]: zip, [`${TAG_BASE}/v${v}/RimBridge.zip.sha256`]: sha(zip),
+});
+
+test('update: version comparison is numeric', () => {
+  assert.ok(compareVersions('0.7.0', '0.10.0') < 0); assert.ok(compareVersions('1.0', '0.9.9') > 0); assert.equal(compareVersions('0.7', '0.7.0'), 0);
+});
+
+test('update: nothing to do when both are current; --check only reports', async () => {
+  const f = fake({ files: { [`${GAME}/Mods/RimBridge/About/About.xml`]: ABOUT('0.7.0') }, net: net('0.7.0') });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME }), f.deps), 0); assert.ok(f.log.includes('Everything is up to date.')); assert.equal(f.ran.length, 0);
+  const g = fake({ files: { [`${GAME}/Mods/RimBridge/About/About.xml`]: ABOUT('0.5.0') }, net: net('0.7.1'), serverVersion: '0.5.0' });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME, check: true }), g.deps), 0);
+  assert.ok(g.log.some(l => l.startsWith('Update available: MCP server and mod'))); assert.equal(g.ran.length, 0); assert.equal(g.downloads.length, 1);   // only the release lookup
+});
+
+test('update: the server tarball is verified, then installed with npm; the older mod is replaced from the same tag', async () => {
+  const f = fake({ files: { [`${GAME}/Mods/RimBridge/About/About.xml`]: ABOUT('0.5.0'), [`${GAME}/Mods/RimBridge/old.dll`]: 'stale' }, net: net('0.7.1'), serverVersion: '0.7.0' });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME }), f.deps), 0);
+  assert.deepEqual(f.ran, [['npm', 'install', '-g', '/tmp/rb-update/rimbridge-mcp.tgz']]);
+  assert.deepEqual(f.files.get('/tmp/rb-update/rimbridge-mcp.tgz'), tgzBytes);
+  assert.ok(f.downloads.every(u => u === LATEST_API || u.startsWith(`${TAG_BASE}/v0.7.1/`)), 'assets come from the exact tag, not from "latest"');
+  assert.ok(!f.files.has(`${GAME}/Mods/RimBridge/old.dll`)); assert.ok(f.log.some(l => l.startsWith('MCP server: updated to 0.7.1')) && f.log.some(l => l.startsWith('Mod: close RimWorld')));
+});
+
+test('update: a checksum mismatch, a failing npm, a source checkout and a failed lookup are reported and change nothing', async () => {
+  const bad = fake({ net: net('0.7.1', goodZip(), tgzBytes, sha(Buffer.from('other'))) });
+  assert.equal(await runUpdate(uopts(), bad.deps), 1); assert.ok(bad.log.some(l => /does not match its SHA-256/.test(l))); assert.equal(bad.ran.length, 0);
+  const npmFail = fake({ net: net('0.7.1'), failRun: ['npm'] });
+  assert.equal(await runUpdate(uopts(), npmFail.deps), 1); assert.ok(npmFail.log.some(l => /npm install failed: boom/.test(l)));
+  const src = fake({ net: net('0.7.1'), global: false });
+  assert.equal(await runUpdate(uopts(), src.deps), 0); assert.ok(src.log.some(l => /source checkout/.test(l))); assert.equal(src.ran.length, 0);
+  const off = fake(); assert.equal(await runUpdate(uopts(), off.deps), 1); assert.ok(off.log.some(l => /lookup failed/.test(l)));
+  const weird = fake({ net: { [LATEST_API]: Buffer.from('{"tag_name":"nightly"}') } }); assert.equal(await runUpdate(uopts(), weird.deps), 1);
+});
+
+test('update: dry run downloads nothing but the release lookup; --force reinstalls; a missing mod is only reported', async () => {
+  const d = fake({ files: { [`${GAME}/Mods/RimBridge/About/About.xml`]: ABOUT('0.5.0') }, net: net('0.7.1') });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME, dryRun: true }), d.deps), 0);
+  assert.equal(d.downloads.length, 1); assert.equal(d.ran.length, 0); assert.ok(d.log.some(l => l.startsWith('MCP server: would download')) && d.log.some(l => l.startsWith('Mod install: would download')));
+  const forced = fake({ files: { [`${GAME}/Mods/RimBridge/About/About.xml`]: ABOUT('0.7.0') }, net: net('0.7.0') });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME, force: true }), forced.deps), 0); assert.equal(forced.ran.length, 1);
+  const none = fake({ dirs: [`${GAME}/Mods`], net: net('0.7.0') });
+  assert.equal(await runUpdate(uopts({ gameDir: GAME }), none.deps), 0); assert.ok(none.log.some(l => l.startsWith('Mod: not installed')));
+});
+
+test('update: argument parsing', () => {
+  assert.deepEqual(parseUpdateArgs(['--check', '--force', '--dry-run', '--game-dir', '/g']), { dryRun: true, check: true, force: true, gameDir: '/g' });
+  for (const bad of [['--game-dir'], ['--install-mod']]) assert.equal(typeof parseUpdateArgs(bad), 'string');
 });

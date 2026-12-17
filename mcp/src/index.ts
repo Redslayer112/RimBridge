@@ -3,7 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { BridgeClient, BridgeError } from './client.ts';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
-import { parseInitArgs, realDeps, runInit } from './init.ts';
+import { parseInitArgs, parseUpdateArgs, realDeps, runInit, runUpdate } from './init.ts';
 import { VERSION, createServer } from './server.ts';
 
 const args = process.argv.slice(2);
@@ -14,6 +14,7 @@ if (args.includes('--help') || args.includes('-h')) {
 
 Usage:  rimbridge-mcp            run the server (an MCP client starts this for you)
         rimbridge-mcp init       register the server with Claude Code and Codex, locate the game, optionally install the mod
+        rimbridge-mcp update     update the MCP server and the installed mod to the latest release (--check, --dry-run, --force, --game-dir)
         rimbridge-mcp --check    test the connection to the game and print the result
         rimbridge-mcp --version
 
@@ -37,6 +38,12 @@ if (args[0] === 'init') {
   const onPath = deps.which('rimbridge-mcp');
   deps.serverCommand = onPath ? ['rimbridge-mcp'] : [process.execPath, fileURLToPath(import.meta.url)];
   process.exit(await runInit(opts, deps));
+}
+
+if (args[0] === 'update') {
+  const opts = parseUpdateArgs(args.slice(1));
+  if (typeof opts === 'string') { console.error(`rimbridge-mcp update: ${opts}`); process.exit(2); }
+  process.exit(await runUpdate(opts, realDeps(VERSION, [])));
 }
 
 let client: BridgeClient;

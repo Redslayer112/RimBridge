@@ -32,6 +32,14 @@ rimbridge-mcp init --dry-run       # show the steps without changing anything
 ```
 Options: `--agent claude|codex|all`, `--game-dir <folder>` (default: found in the Steam libraries, or `RIMWORLD_DIR`). The archive reader refuses paths that leave the mod folder, and a folder of another mod named `RimBridge` is never overwritten.
 
+## Updating
+```bash
+rimbridge-mcp update            # MCP server (npm install -g) and installed mod, from the latest release tag
+rimbridge-mcp update --check    # report only
+rimbridge-mcp update --dry-run  # show the steps
+```
+Downloads are verified against their SHA-256 files. `--force` reinstalls the current version; `--game-dir <folder>` selects the RimWorld folder. A server running from a source checkout is not replaced (use `git pull` and a rebuild).
+
 ## Register with an agent (manual)
 ```bash
 claude mcp add rimbridge -- rimbridge-mcp     # Claude Code
@@ -57,6 +65,7 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `get_assignments` | the Assign tab: outfit, drug, food and reading policy, allowed area and response to threats per colonist, plus the policies and areas that exist |
 | `get_bills` | production bills on every workbench: amount, suspended or paused state, ingredient and skill range |
 | `get_animals` | colony animals with training (learned, can still learn, master, area), prisoners and slaves |
+| `get_research` | current project with progress, projects that can be started now (cost, tech level) and finished projects |
 | `get_alerts` | the game's alert list with explanations plus recent messages |
 | `get_quests` | offered and active quests, expiry, unmet requirements |
 | `compare_quest_rewards` | items and market value of each reward option, best marked |

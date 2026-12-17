@@ -132,3 +132,4 @@
   | Bionics | bionic replacements | 2000 | Spacer |
   | NobleApparel | noble apparel | 400 | Medieval |
   | Gunlink | gunlink | 2000 | Industrial |
+- finished_projects: air conditioning, autodoor, battery, beer brewing, blowback operation, complex clothing, complex furniture, devilstrand, electricity, fabrication, fishing, flak armor, gas operation, geothermal power, gun turrets, gunsmithing, hospital bed, IEDs, long blades, machining, microelectronics, mortars, multi-analyzer, multibarrel weapons, nutrient paste, passive cooler, plate armor, precision rifling, prosthetics, psychoid brewing, smithing, solar panel, sterile materials, stonecutting, vitals monitor

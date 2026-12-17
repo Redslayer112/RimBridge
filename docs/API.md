@@ -18,7 +18,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /resources | 1 s | top 25 counted (stored) resources (+ how many more types), rough nutrition days |
 | /power | 1 s | generation/consumption/net W, by kind, each generator, batteries, nets, game conditions |
 | /farms | 1 s | growing zones (crop, cells, plants, growth, fertility, yield), hydroponics, crop totals |
-| /infrastructure | 1 s | buildings by def, beds, turrets, zones, rooms count, research (current, progress, available) |
+| /infrastructure | 1 s | buildings by def, beds, turrets, zones, rooms count, research (current, progress, `available` with label, cost and tech level, `available_now` def names, `finished_projects` labels) |
 | /animals | 1 s | colony animals by species, prisoners, slaves, and `training` per animal (learned skills, skills that can still be learned, master, allowed area) |
 | /map | 1 s | biome, size, season, outdoor temp, weather, world-tile hilliness/temperature/rainfall/roads/rivers |
 | /environment | 30 s | temperatures_by_place (Outdoors, Bedroom 1, ... with size, owners, beds, centre), outdoor spread, terrain + affordances, water bodies, pollution |

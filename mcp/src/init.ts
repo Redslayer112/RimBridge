@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { homedir, platform } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir, platform, tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadConfig, type Env } from './config.ts';
 import { readZip, safeEntryName } from './zip.ts';
@@ -33,6 +33,9 @@ export interface InitDeps {
   which(cmd: string): string | undefined;
   run(cmd: string, args: string[]): RunResult;
   download(url: string): Promise<Buffer>;
+  tempDir(): string;
+  /** True when this server runs from an npm global install (not from a source checkout). */
+  installedGlobally: boolean;
   /** Command that starts this MCP server, as registered with an agent. */
   serverCommand: string[];
   serverVersion: string;
@@ -82,7 +85,7 @@ export function modsDirOf(d: InitDeps, gameDir: string): string {
   return d.isDir(p.join(gameDir, 'Mods')) ? p.join(gameDir, 'Mods') : p.join(gameDir, 'RimWorldMac.app', 'Mods');
 }
 
-function installedModVersion(d: InitDeps, modsDir: string): string | undefined | null {
+export function installedModVersion(d: InitDeps, modsDir: string): string | undefined | null {
   const p = d.plat === 'win32' ? path.win32 : path.posix;
   const xml = d.readText(p.join(modsDir, 'RimBridge', 'About', 'About.xml'));
   if (xml === undefined) return undefined;                       // not installed
@@ -90,13 +93,13 @@ function installedModVersion(d: InitDeps, modsDir: string): string | undefined |
   return /<modVersion>\s*([^<\s]+)\s*<\/modVersion>/.exec(xml)?.[1] ?? 'unknown';
 }
 
-async function installMod(d: InitDeps, modsDir: string, dryRun: boolean): Promise<boolean> {
+export async function installMod(d: InitDeps, modsDir: string, dryRun: boolean, base: string = RELEASE_BASE): Promise<boolean> {
   const p = d.plat === 'win32' ? path.win32 : path.posix;
   const present = installedModVersion(d, modsDir);
   if (present === null) { d.log(`Mod install: refused. ${p.join(modsDir, 'RimBridge')} exists and is not RimBridge.`); return false; }
-  if (dryRun) { d.log(`Mod install: would download ${RELEASE_BASE}/RimBridge.zip, verify its SHA-256 and extract it to ${p.join(modsDir, 'RimBridge')}.`); return true; }
+  if (dryRun) { d.log(`Mod install: would download ${base}/RimBridge.zip, verify its SHA-256 and extract it to ${p.join(modsDir, 'RimBridge')}.`); return true; }
   let zip: Buffer, sum: Buffer;
-  try { [zip, sum] = await Promise.all([d.download(`${RELEASE_BASE}/RimBridge.zip`), d.download(`${RELEASE_BASE}/RimBridge.zip.sha256`)]); }
+  try { [zip, sum] = await Promise.all([d.download(`${base}/RimBridge.zip`), d.download(`${base}/RimBridge.zip.sha256`)]); }
   catch (e) { d.log(`Mod install: download failed (${(e as Error).message}).`); return false; }
   const expected = /\b([0-9a-fA-F]{64})\b/.exec(sum.toString('utf8'))?.[1]?.toLowerCase();
   const actual = createHash('sha256').update(zip).digest('hex');
@@ -191,6 +194,8 @@ export function realDeps(serverVersion: string, serverCommand: string[]): InitDe
       if (!r.ok) throw new Error(`${url} answered ${r.status}`);
       return Buffer.from(await r.arrayBuffer());
     },
+    tempDir: () => mkdtempSync(path.join(tmpdir(), 'rimbridge-update-')),
+    installedGlobally: /[\\/]node_modules[\\/]/.test(process.argv[1] ?? ''),
     serverCommand, serverVersion, log: line => console.log(line),
   };
 }
@@ -202,6 +207,79 @@ export function parseInitArgs(args: string[]): InitOptions | string {
     if (a === '--install-mod') o.installMod = true;
     else if (a === '--dry-run') o.dryRun = true;
     else if (a === '--agent') { const v = args[++i]; if (v !== 'claude' && v !== 'codex' && v !== 'all' && v !== 'auto') return '--agent needs one of: claude, codex, all'; o.agent = v; }
+    else if (a === '--game-dir') { const v = args[++i]; if (!v) return '--game-dir needs a folder'; o.gameDir = v; }
+    else return `unknown option ${a}`;
+  }
+  return o;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// update
+
+export const LATEST_API = 'https://api.github.com/repos/Redslayer112/RimBridge/releases/latest';
+export const TAG_BASE = 'https://github.com/Redslayer112/RimBridge/releases/download';
+
+export interface UpdateOptions { gameDir?: string; dryRun: boolean; check: boolean; force: boolean; }
+
+/** Numeric comparison of dotted versions: negative when a is older than b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map(n => parseInt(n, 10) || 0), pb = b.split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const diff = (pa[i] ?? 0) - (pb[i] ?? 0); if (diff) return diff; }
+  return 0;
+}
+
+/** `rimbridge-mcp update`: bring the MCP server and the installed mod to the latest release. Returns the process exit code. */
+export async function runUpdate(opts: UpdateOptions, d: InitDeps): Promise<number> {
+  d.log(`rimbridge-mcp ${d.serverVersion} update${opts.dryRun ? ' (dry run, nothing is changed)' : opts.check ? ' (check only)' : ''}`);
+  let latest: string;
+  try {
+    const tag = (JSON.parse((await d.download(LATEST_API)).toString('utf8')) as { tag_name?: string }).tag_name ?? '';
+    latest = tag.replace(/^v/, '');
+    if (!/^\d+(\.\d+)*$/.test(latest)) throw new Error(`unexpected release tag "${tag}"`);
+  } catch (e) { d.log(`Latest release: lookup failed (${(e as Error).message}).`); return 1; }
+
+  const gameDir = findGameDir(d, opts.gameDir);
+  const modsDir = gameDir ? modsDirOf(d, gameDir) : undefined;
+  const modVersion = modsDir ? installedModVersion(d, modsDir) : undefined;
+  d.log(`Latest release: ${latest}`);
+  d.log(`MCP server: ${d.serverVersion}`);
+  d.log(modsDir ? (modVersion === undefined ? 'Mod: not installed (run "rimbridge-mcp init --install-mod").' : modVersion === null ? 'Mod: the folder Mods/RimBridge belongs to a different mod.' : `Mod: ${modVersion}`) : 'Mod: RimWorld folder not found (pass --game-dir <folder>).');
+
+  const serverOld = compareVersions(d.serverVersion, latest) < 0 || opts.force;
+  const modOld = typeof modVersion === 'string' && (compareVersions(modVersion, latest) < 0 || opts.force);
+  if (!serverOld && !modOld) { d.log('Everything is up to date.'); return 0; }
+  if (opts.check) { d.log(`Update available: ${[serverOld ? 'MCP server' : '', modOld ? 'mod' : ''].filter(Boolean).join(' and ')}. Run "rimbridge-mcp update".`); return 0; }
+
+  let ok = true;
+  const base = `${TAG_BASE}/v${latest}`;
+  if (serverOld) {
+    if (!d.installedGlobally) d.log('MCP server: runs from a source checkout, not from an npm install. Update with "git pull" and a rebuild.');
+    else if (opts.dryRun) d.log(`MCP server: would download ${base}/rimbridge-mcp.tgz, verify its SHA-256 and run "npm install -g" on it.`);
+    else {
+      try {
+        const [tgz, sum] = await Promise.all([d.download(`${base}/rimbridge-mcp.tgz`), d.download(`${base}/rimbridge-mcp.tgz.sha256`)]);
+        const expected = /\b([0-9a-fA-F]{64})\b/.exec(sum.toString('utf8'))?.[1]?.toLowerCase();
+        if (!expected || expected !== createHash('sha256').update(tgz).digest('hex')) throw new Error('the archive does not match its SHA-256 file');
+        const file = path.join(d.tempDir(), 'rimbridge-mcp.tgz');
+        d.writeFile(file, tgz);
+        const r = d.run('npm', ['install', '-g', file]);
+        if (r.status !== 0) throw new Error(`npm install failed: ${r.output.trim().split('\n')[0] ?? 'no output'}`);
+        d.log(`MCP server: updated to ${latest} (checksum verified). Agent sessions need a restart to use it.`);
+      } catch (e) { d.log(`MCP server: update failed (${(e as Error).message}).`); ok = false; }
+    }
+  }
+  if (modOld && modsDir) {
+    d.log('Mod: close RimWorld before updating the mod (the game keeps the DLL open).');
+    ok = (await installMod(d, modsDir, opts.dryRun, base)) && ok;
+  }
+  return ok ? 0 : 1;
+}
+
+export function parseUpdateArgs(args: string[]): UpdateOptions | string {
+  const o: UpdateOptions = { dryRun: false, check: false, force: false };
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a === '--dry-run') o.dryRun = true; else if (a === '--check') o.check = true; else if (a === '--force') o.force = true;
     else if (a === '--game-dir') { const v = args[++i]; if (!v) return '--game-dir needs a folder'; o.gameDir = v; }
     else return `unknown option ${a}`;
   }

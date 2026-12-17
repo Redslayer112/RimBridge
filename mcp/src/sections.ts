@@ -13,7 +13,7 @@ export const SECTION_HELP: Record<Section, string> = {
   resources: 'stored resources and rough nutrition days',
   power: 'generation, consumption and batteries',
   farms: 'growing zones and hydroponics',
-  infrastructure: 'buildings, zones, rooms and research',
+  infrastructure: 'buildings, zones, rooms and research (current, available, finished)',
   animals: 'colony animals with training, prisoners and slaves',
   map: 'biome, weather and temperature of the home map',
   environment: 'room temperatures, terrain, water and pollution',

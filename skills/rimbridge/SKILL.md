@@ -32,7 +32,8 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | Quests and which reward to pick | `get_quests`, `compare_quest_rewards` |
 | Is this trade good | `get_trade` (only while a trade window is open) |
 | Other factions, settlements, caravans | `get_world` |
-| Food, power, farms, buildings, research | `get_base_status` (`topics` limits the output) |
+| What to research next, finished projects | `get_research` |
+| Food, power, farms, buildings | `get_base_status` (`topics` limits the output) |
 | Temperatures, terrain, ore, trees, soil, growth | `get_map_environment` |
 | Anything else, or raw data | `get_section` |
 | What happened recently | `get_events` |
@@ -56,6 +57,7 @@ Guided prompts exist for the common tasks: `what-should-i-do-next`, `colony-heal
 
 ## Setup and troubleshooting
 - Install: `npm install -g ./rimbridge-mcp.tgz` (from the latest release), then `rimbridge-mcp init --install-mod`. It registers the server with Claude Code and Codex and installs the mod. The user enables **RimBridge** in the game's Mods list.
+- Update: `rimbridge-mcp update` (`--check` only reports). RimWorld is closed while the mod is replaced.
 - `rimbridge-mcp --check` tests the connection.
 
 | symptom | cause and action |

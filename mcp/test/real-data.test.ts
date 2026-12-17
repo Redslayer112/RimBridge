@@ -97,6 +97,13 @@ test('assignments, bills and animals list every real row', async () => {
   golden('get_assignments', asg); golden('get_bills', bills); golden('get_animals', animals);
 });
 
+test('research lists the finished projects and what can be started', async () => {
+  const r = fixture('infrastructure').research; const t = text(await call('get_research'));
+  assert.match(t, new RegExp(`Finished: ${r.finished} of ${r.total} projects`)); assert.match(t, new RegExp(`Finished projects \\(${r.finished_projects.length}\\)`));
+  for (const a of r.available) assert.ok(t.includes(`| ${a.label} |`), `available ${a.label}`);
+  golden('get_research', t);
+});
+
 test('quest reward comparison adds split stacks and lists every option', async () => {
   const q = fixture('quests'); const out = text(await call('compare_quest_rewards'));
   for (const quest of q.offered.filter((x: any) => x.reward_choices.length > 0)) {

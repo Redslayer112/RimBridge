@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **`rimbridge-mcp update`**: updates the MCP server (checksum verified, installed with `npm install -g`) and the installed mod to the latest release; `--check` only reports, `--dry-run` shows the steps, `--force` reinstalls, `--game-dir` selects the RimWorld folder. Assets come from the exact release tag.
+- Research: the list of finished projects (`infrastructure.research.finished_projects`) and the `get_research` tool (current project, startable projects with cost and tech level, finished projects).
+
 ## 0.7.0
 - **`rimbridge-mcp init`**: one command that finds the RimWorld folder (Steam libraries), registers the server with Claude Code and Codex, and with `--install-mod` downloads the latest `RimBridge.zip`, verifies its SHA-256 and extracts it into the `Mods` folder. `--dry-run` shows the steps without changing anything. The archive reader rejects unsafe paths.
 - **Assign tab data** (`assignments` section, `get_assignments` tool): outfit, drug, food and reading policy, allowed area and response to threats for every colonist, plus the policies and areas that exist and how many colonists use each.

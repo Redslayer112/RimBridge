@@ -173,6 +173,10 @@ namespace RimBridge
                 ResearchProjectDef rp = p;
                 w.BeginObject().Prop("def", rp.defName).Prop("label", Clean(rp.label)).Prop("cost", Math.Round(rp.CostApparent)).Prop("tech_level", rp.techLevel.ToString()).EndObject();
             }
+            w.EndArray();
+            w.Name("finished_projects").BeginArray();
+            foreach (ResearchProjectDef p in DefDatabase<ResearchProjectDef>.AllDefsListForReading.Where(p => p.IsFinished).OrderBy(p => p.label).Take(400))
+                w.Value(Clean(p.label));
             w.EndArray().EndObject();
             return w.EndObject().ToString();
         }

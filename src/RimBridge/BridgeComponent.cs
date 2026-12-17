@@ -19,7 +19,9 @@ namespace RimBridge
         private const long TileIntervalMs = 30000;
 
         private long lastFast = -1000000, lastTile = -1000000;
-        private string tileJson, envJson, accessJson, growthJson;
+        private string tileJson, envJson, accessJson, growthJson, roomsJson, logisticsJson;
+        private long lastRooms = -1000000, lastLogistics = -1000000, roomsMs, logisticsMs;
+        private int roomsTick, logisticsTick;
         private Dictionary<string, string> growthExtras = new Dictionary<string, string>();
         private GrowthJob growthJob;
         private long lastGrowthDoneMs = -1000000;
@@ -39,7 +41,7 @@ namespace RimBridge
             BridgeMod.Events.Clear(); Collectors.ClearMessageLogCache();
             BridgeMod.Store.Clear();
             seenLetters.Clear(); mentalStates.Clear();
-            tileJson = envJson = accessJson = growthJson = null; growthJob = null; growthExtras = new Dictionary<string, string>();
+            tileJson = envJson = accessJson = growthJson = roomsJson = logisticsJson = null; lastRooms = lastLogistics = -1000000; growthJob = null; growthExtras = new Dictionary<string, string>();
             lastGrowthDoneMs = -1000000; lastFast = lastTile = -1000000; job = null; cache.Clear();
         }
 
@@ -101,7 +103,7 @@ namespace RimBridge
             bool fair = Collectors.Fair;
             if (fair != lastFair)
             {
-                lastFair = fair; growthJson = null; tileJson = envJson = accessJson = null; lastTile = -1000000; growthJob = null;
+                lastFair = fair; growthJson = null; tileJson = envJson = accessJson = roomsJson = logisticsJson = null; lastTile = lastRooms = lastLogistics = -1000000; growthJob = null;
                 cache.Clear(); job = null; lastFast = -1000000;
                 // Turning fair mode ON: stop serving the snapshot that still contains the revealed data (clients see 503 for a moment).
                 if (fair) BridgeMod.Store.Clear();
@@ -170,7 +172,7 @@ namespace RimBridge
 
         // Sections that change slowly are rebuilt less often than once a second.
         private static readonly Dictionary<string, int> SlowerSections = new Dictionary<string, int>
-        { { "world_map", 5000 }, { "infrastructure", 3000 }, { "farms", 3000 }, { "assignments", 3000 }, { "bills", 3000 } };
+        { { "world_map", 5000 }, { "infrastructure", 3000 }, { "farms", 3000 }, { "assignments", 3000 }, { "bills", 3000 }, { "dlc", 3000 } };
         private sealed class CachedSection { public long BuiltMs, Ms; public string Json; public int Tick; }
         private readonly Dictionary<string, CachedSection> cache = new Dictionary<string, CachedSection>();
 
@@ -207,6 +209,8 @@ namespace RimBridge
                 new KeyValuePair<string, Func<string>>("incidents", () => Collectors.Incidents()),
                 new KeyValuePair<string, Func<string>>("assignments", () => Collectors.Assignments(map)),
                 new KeyValuePair<string, Func<string>>("bills", () => Collectors.Bills(map)),
+                new KeyValuePair<string, Func<string>>("conditions", () => Collectors.Conditions(map)),
+                new KeyValuePair<string, Func<string>>("dlc", () => Collectors.Dlc(map)),
             };
             foreach (var kv in fast)
             {
@@ -261,6 +265,21 @@ namespace RimBridge
                 foreach (bool b in Guard("access", Collectors.AccessSteps(map, r => res = r), snap)) yield return true;
                 if (res != null) { accessJson = res; accessTick = Find.TickManager.TicksGame; accessMs = SnapshotStore.NowMs; }
             }
+            // Rooms and logistics: time-sliced like the scans above, rebuilt every few seconds.
+            if (startMs - lastRooms >= 5000 || roomsJson == null)
+            {
+                lastRooms = startMs; string res = null;
+                foreach (bool b in Guard("rooms", Collectors.RoomSteps(map, r => res = r), snap)) yield return true;
+                if (res != null) { roomsJson = res; roomsTick = Find.TickManager.TicksGame; roomsMs = SnapshotStore.NowMs; }
+            }
+            if (startMs - lastLogistics >= 8000 || logisticsJson == null)
+            {
+                lastLogistics = startMs; string res = null;
+                foreach (bool b in Guard("logistics", Collectors.LogisticsSteps(map, r => res = r), snap)) yield return true;
+                if (res != null) { logisticsJson = res; logisticsTick = Find.TickManager.TicksGame; logisticsMs = SnapshotStore.NowMs; }
+            }
+            if (roomsJson != null) { snap.Sections["rooms"] = roomsJson; snap.SectionTicks["rooms"] = roomsTick; snap.SectionMs["rooms"] = roomsMs; }
+            if (logisticsJson != null) { snap.Sections["logistics"] = logisticsJson; snap.SectionTicks["logistics"] = logisticsTick; snap.SectionMs["logistics"] = logisticsMs; }
             // Slow sections are cached between scans; report the tick each one was really captured at.
             if (tileJson != null) { snap.Sections["tile"] = tileJson; snap.SectionTicks["tile"] = tileTick; snap.SectionMs["tile"] = tileMs; }
             if (envJson != null) { snap.Sections["environment"] = envJson; snap.SectionTicks["environment"] = envTick; snap.SectionMs["environment"] = envMs; }
@@ -273,7 +292,7 @@ namespace RimBridge
             if (Collectors.Fair != fairAtStart)
             {
                 // The player flipped fair mode during this cycle: the data is a mix of both modes, so discard it and start over.
-                tileJson = envJson = accessJson = null; lastTile = -1000000; lastFast = -1000000; cache.Clear();
+                tileJson = envJson = accessJson = roomsJson = logisticsJson = null; lastTile = lastRooms = lastLogistics = -1000000; lastFast = -1000000; cache.Clear();
                 yield break;
             }
             snap.CapturedAtMs = SnapshotStore.NowMs;     // freshness = when the snapshot was completed

@@ -35,6 +35,10 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /incidents | 1 s | `{"available":false}` in fair mode (queued incidents are future events); the queue only with fair mode off |
 | /assignments | 3 s | Assign tab: outfit, drug, food and reading policies (with the number of colonists using each), allowed areas, and per colonist the policy names, allowed area and response to threats |
 | /bills | 3 s | workbenches with production bills: recipe, repeat mode (`RepeatCount`, `TargetCount`, `Forever`), amount, suspended or paused state, ingredient radius, skill range |
+| /rooms | 5 s | rooms (role, cells, temperature, impressiveness, beauty, cleanliness, space and wealth with the game's quality words, prison cell flag, owners) and humanlike beds (owners, medical, prisoners, slaves, room role and impressiveness); animal sleeping spots are only counted |
+| /conditions | 1 s | active game conditions of the map and the world (def, label, hours left or permanent), season, day of season, year. The game has no forecast and upcoming weather is a future event, so none is reported |
+| /dlc | 3 s | `biotech`, `ideology`, `royalty` flags; xenotypes with active genes, mechanitors (bandwidth, controlled mechs), colony mechs; the ideoligion (memes, precepts, roles); titles, favor, permits and psylink level |
+| /logistics | 8 s | defense (turrets by type, traps, walls and barricades), storage (stockpile zones and shelves with priority, filter summary and stored stacks), backlogs (items to haul, filth, repairs, blueprints, frames, designations by type) and food spoilage |
 | /perf | live | timing stats (ms) for capture, each section, slow scans, growth step, whole frame, export, HTTP requests: last, avg, p95, max of the last 120 samples |
 | /events?since=<tick> | polled | ring buffer of letters and mental breaks |
 | /all-info?sections=a,b | mixed | everything above (except /growth/grid) in one document |

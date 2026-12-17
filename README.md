@@ -20,11 +20,14 @@ RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Cod
 - Are outfits, drug policies and allowed areas set up correctly?
 - Which production is stuck, suspended or missing?
 - What should be researched next?
+- Which bedrooms and rooms drag moods down, and who has no bed?
+- Is the defense, storage and hauling in order, and what is about to rot?
+- Which active conditions (toxic fallout, heat wave) affect the colony?
 - Which animals can still be trained?
 - Which quest reward is the best pick?
 - Is the open trade worth it?
 
-Answers come from the actual alerts, moods, wounded colonists, work priorities and schedules, assignments, production bills, animals, research, quests and trade window.
+Answers come from the actual alerts, moods, wounded colonists, work priorities and schedules, assignments, rooms and beds, production bills, animals, research, defense and storage, game conditions, Biotech, Ideology and Royalty data, quests and trade window.
 
 - **Fair play.** The agent only knows what the player can see in the game: no spoilers, no events that have not happened yet. Fair play is on by default and can be switched off in the mod settings.
 - **Read-only.** RimBridge never changes the game.

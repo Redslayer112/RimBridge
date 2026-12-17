@@ -6,7 +6,7 @@
 
 - Leather_Plain: 4800
 - Silver: 2932
-- RawRice: 1488
+- RawRice: 1478
 - WoolAlpaca: 1365
 - WoodLog: 1276
 - Leather_Camel: 836
@@ -30,5 +30,5 @@
 - Flake: 46
 - Uranium: 44
 - more_types_not_listed: 26
-- more_types_total_count: 326
+- more_types_total_count: 344
 - total_nutrition_days_approx: 3.4

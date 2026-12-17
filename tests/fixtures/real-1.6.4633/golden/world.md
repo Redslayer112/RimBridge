@@ -8,7 +8,7 @@
 - day_of_year: 20
 - year: 5504
 - season: Summer
-- day_percent: 0.469
+- day_percent: 0.484
 - sky_glow: 0.95
 - is_night: no
 

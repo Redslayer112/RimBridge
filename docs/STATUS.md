@@ -12,6 +12,8 @@ Tested on a throwaway profile with a copy of a late-game colony (17 colonists, a
 - The markdown export folder is owner-only. Per-section capture ticks and `/perf` are reported.
 - The built-in TCP server, port auto-pick (`active_port.txt`) and demand-driven capture were verified in the game under Mono: configured port occupied, port 18766 taken, `rimbridge-mcp --check` found it without configuration, and the first request after 75 seconds of idle waited 0.5 s and received a fresh snapshot.
 - The Work tab export matches the game's Work tab for the colonists compared (priorities and blank cells). The Schedule export follows the game's per-hour timetable.
+- Assignments, bills, animal training and research were captured from the running game (17 colonists, 9 workbenches with 23 bills, 80 animals). The policy counts add up to the colonist count; the output was not compared line by line with the in-game Assign tab or bill windows.
+- Rooms and beds, game conditions, Biotech/Ideology/Royalty data, defense, storage, backlogs and spoilage were captured from the running game (25 rooms, 27 beds for people, colonists with genes; all three DLCs active). Rooms and logistics are time-sliced; in steady state the whole bridge costs 0.18 ms per frame on average (maximum 4.5 ms). The game has no weather forecast and none is reported. The capture had no mechanitor and no filled ideology role, so those parts are covered only by the fake-data tests. Quality stats and counts were not compared line by line with the in-game screens.
 - **Delete all RimBridge files** (settings button with confirmation dialog) removes the snapshot files, token, port and folder files, stops the HTTP server and persists the export setting as off. Verified in the game, including the dialog and the status message.
 
 ## Performance (17 colonists, software-rendered game)
@@ -19,7 +21,7 @@ Capture is time-sliced to 3 ms per frame. Whole bridge cost per frame: 0.2 ms av
 Not measured: 30+ colonists, multi-year saves, Windows.
 
 ## MCP server (`mcp/`)
-17 read-only tools, 24 resources, 6 prompts. 68 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
+20 read-only tools, 28 resources, 6 prompts. 74 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
 
 ## Not verified
 - RimWorld 1.7 (Waylith engine, net10.0): loading of the 1.6 DLL is unknown. Approach: shared source, two builds.

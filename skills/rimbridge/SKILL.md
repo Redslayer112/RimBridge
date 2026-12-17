@@ -28,13 +28,16 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | Outfits, drug, food and reading policies, allowed areas | `get_assignments` |
 | Production: what is being made, what is stuck | `get_bills` |
 | Animals, training, prisoners, slaves | `get_animals` |
+| Rooms, bedroom quality, who owns which bed | `get_rooms` |
+| Turrets and walls, storage, hauling and cleaning backlogs, rotting food | `get_logistics` |
+| Genes, mechs, ideoligion, precepts, titles, permits | `get_dlc` |
 | What the game is warning about | `get_alerts` |
 | Quests and which reward to pick | `get_quests`, `compare_quest_rewards` |
 | Is this trade good | `get_trade` (only while a trade window is open) |
 | Other factions, settlements, caravans | `get_world` |
 | What to research next, finished projects | `get_research` |
 | Food, power, farms, buildings | `get_base_status` (`topics` limits the output) |
-| Temperatures, terrain, ore, trees, soil, growth | `get_map_environment` |
+| Weather, active conditions (toxic fallout, heat wave), temperatures, terrain, ore, trees, soil, growth | `get_map_environment` |
 | Anything else, or raw data | `get_section` |
 | What happened recently | `get_events` |
 
@@ -47,6 +50,9 @@ Guided prompts exist for the common tasks: `what-should-i-do-next`, `colony-heal
 - **Schedules**: a colonist on Sleep for 15 hours or on Anything around the clock is unusual and worth mentioning.
 - **Bills**: `repeat forever` with no stock limit wastes materials; `SUSPENDED` or `paused` bills never run; a bench marked `NO POWER` is idle; a bill that is `not due now` is satisfied or lacks ingredients.
 - **Animals**: `can still learn` lists what training is possible; an empty list means the species cannot learn more. A master and an allowed area matter for guards and haulers.
+- **Rooms**: impressiveness, beauty, cleanliness and space come with the game's quality words. Bedrooms below "impressive", dirty rooms and shared barracks are the usual mood costs; colonists without an owned bed sleep badly.
+- **Backlogs**: large counts of items to haul or filth to clean point to too few haulers or cleaners (see work priorities); rotting food points to storage without cooling.
+- **Conditions**: only conditions active now are known. The game has no forecast, so the next weather or event is never predicted.
 - **Quests**: compare rewards with `compare_quest_rewards` (market value, items summed across split stacks) and check the requirements before recommending acceptance.
 
 ## Typical tasks

@@ -66,13 +66,16 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `get_bills` | production bills on every workbench: amount, suspended or paused state, ingredient and skill range |
 | `get_animals` | colony animals with training (learned, can still learn, master, area), prisoners and slaves |
 | `get_research` | current project with progress, projects that can be started now (cost, tech level) and finished projects |
+| `get_rooms` | every room with impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), owners, every bed with its owner and colonists without a bed |
+| `get_logistics` | turrets, traps and walls; stockpile zones and storage buildings with priority; work backlogs (haul, clean, repair, blueprints, orders); rotting food |
+| `get_dlc` | Biotech (xenotypes, genes, mechanitors, mechs), Ideology (ideoligion, precepts, roles) and Royalty (titles, favor, permits, psylink) |
 | `get_alerts` | the game's alert list with explanations plus recent messages |
 | `get_quests` | offered and active quests, expiry, unmet requirements |
 | `compare_quest_rewards` | items and market value of each reward option, best marked |
 | `get_trade` | items to buy and sell with prices while a trade window is open; `search`, `side`, `max_items` |
 | `get_world` | factions and relations, nearest settlements, caravans, sites |
 | `get_base_status` | resources, power, farms, infrastructure, animals (`topics`) |
-| `get_map_environment` | map, room temperatures, ore, trees, animals, soil, access, growth (`topics`) |
+| `get_map_environment` | map, active game conditions and calendar, room temperatures, ore, trees, animals, soil, access, growth (`topics`) |
 | `get_section` | any raw section as markdown or JSON |
 | `get_events` | letters and mental breaks since a tick |
 

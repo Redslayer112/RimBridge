@@ -44,6 +44,11 @@ def collect_names(raw, extra):
     for key, defaults in DEFAULT_NAMES.items():
         custom = [x["name"] for x in assign.get(key, []) if x["name"] not in defaults and not re.fullmatch(r"Area \d+", x["name"])]
         for i, n in enumerate(custom, 1): names.setdefault(n, "Custom %s %d" % (key.rstrip("s").replace("_", " "), i))
+    # the player's ideoligion name and custom stockpile names are free text as well
+    ideo = raw.get("dlc", {}).get("data", {}).get("ideoligion", {}).get("name")
+    if ideo: names.setdefault(ideo, "Ideoligion")
+    custom = [z["name"] for z in raw.get("logistics", {}).get("data", {}).get("storage", {}).get("stockpiles", []) if not re.fullmatch(r"Stockpile zone \d+", z["name"])]
+    for i, n in enumerate(custom, 1): names.setdefault(n, "Custom stockpile %d" % i)
     return names
 
 def scrub(value, key, names, pattern):

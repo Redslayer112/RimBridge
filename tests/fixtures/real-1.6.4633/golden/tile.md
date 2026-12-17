@@ -49,7 +49,7 @@
 ## soil_cells_visible
 
 - rich_fertile: 2193
-- normal_fertile: 37164
+- normal_fertile: 37167
 - poor: 5720
-- barren: 11926
+- barren: 11923
 - water: 470

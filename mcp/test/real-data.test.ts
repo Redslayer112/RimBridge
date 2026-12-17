@@ -104,6 +104,21 @@ test('research lists the finished projects and what can be started', async () =>
   golden('get_research', t);
 });
 
+test('rooms, logistics, dlc and conditions render every real row without unresolved values', async () => {
+  const ro = fixture('rooms'), lo = fixture('logistics'), dl = fixture('dlc');
+  const rooms = text(await call('get_rooms'));
+  assert.match(rooms, new RegExp(`${ro.room_count} rooms; ${ro.beds.length} beds for people`));
+  assert.equal(rooms.split('\n').filter(l => /^\| .* \| \d+ \| /.test(l)).length >= ro.rooms.length, true);
+  for (const b of ro.beds.filter((x: any) => x.owners.length)) assert.ok(rooms.includes(b.owners[0]), `bed owner ${b.owners[0]}`);
+  const logistics = text(await call('get_logistics'));
+  assert.ok(logistics.includes(`Items waiting to be hauled: ${lo.backlogs.items_to_haul}.`)); for (const z of lo.storage.stockpiles) assert.ok(logistics.includes(`| ${z.name} |`), z.name);
+  const dlc = text(await call('get_dlc'));
+  assert.match(dlc, /Active: /); for (const x of dl.xenotypes) assert.ok(dlc.includes(`| ${x.name} |`), `xenotype ${x.name}`);
+  const cond = text(await call('get_map_environment', { topics: ['conditions'] })); assert.match(cond, /conditions/);
+  assert.ok(!/undefined|\[object Object\]|NaN/.test(rooms + logistics + dlc), 'no unrendered values');
+  golden('get_rooms', rooms); golden('get_logistics', logistics); golden('get_dlc', dlc);
+});
+
 test('quest reward comparison adds split stacks and lists every option', async () => {
   const q = fixture('quests'); const out = text(await call('compare_quest_rewards'));
   for (const quest of q.offered.filter((x: any) => x.reward_choices.length > 0)) {

@@ -52,10 +52,10 @@
 
 ## items_on_ground
 
-- visible: 1509
-- reachable: 1509
+- visible: 1511
+- reachable: 1511
 - unreachable: 0
-- inside_home_area: 599
+- inside_home_area: 601
 - forbidden: 13
 
 ## forbidden_items_by_def

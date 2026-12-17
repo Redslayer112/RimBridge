@@ -119,6 +119,40 @@ public class RealDataTests : IDisposable
     }
 
     [Fact]
+    public void RoomsAndBedsKeepTheirContract()
+    {
+        var r = Obj(MiniJson.Parse(Json("rooms")));
+        var rooms = Arr(Get(r, "rooms")); Assert.NotEmpty(rooms); Assert.True((double)Get(r, "room_count") >= rooms.Count);
+        foreach (JObj room in rooms)
+        {
+            foreach (string k in new[] { "cells", "temperature_c", "impressiveness", "beauty", "cleanliness", "space", "wealth" }) Assert.IsType<double>(Get(room, k));
+            Assert.IsType<bool>(Get(room, "prison_cell")); Assert.IsType<List<object>>(Get(room, "owners"));
+            if (Get(room, "impressiveness_stage") != null) Assert.True(Get(room, "impressiveness_stage") is string s && s.Length > 0);
+        }
+        foreach (JObj bed in Arr(Get(r, "beds"))) { Assert.True(Get(bed, "bed") is string); Assert.IsType<bool>(Get(bed, "medical")); Assert.IsType<List<object>>(Get(bed, "owners")); }
+        Assert.IsType<double>(Get(r, "animal_sleeping_spots"));
+    }
+
+    [Fact]
+    public void ConditionsDlcAndLogisticsKeepTheirContract()
+    {
+        var c = Obj(MiniJson.Parse(Json("conditions")));
+        Assert.IsType<List<object>>(Get(c, "map")); Assert.IsType<List<object>>(Get(c, "world")); Assert.True(Get(c, "season") is string); Assert.IsType<double>(Get(c, "day_of_season"));
+        foreach (JObj cond in Arr(Get(c, "map"))) { Assert.True(Get(cond, "def") is string && Get(cond, "label") is string); Assert.IsType<bool>(Get(cond, "permanent")); }
+
+        var d = Obj(MiniJson.Parse(Json("dlc")));
+        foreach (string k in new[] { "biotech", "ideology", "royalty" }) Assert.IsType<bool>(Get(d, k));
+        if ((bool)Get(d, "biotech")) foreach (JObj x in Arr(Get(d, "xenotypes"))) { Assert.True(Get(x, "name") is string && Get(x, "xenotype") is string); Assert.IsType<List<object>>(Get(x, "genes")); }
+        if ((bool)Get(d, "ideology")) { var i = Obj(Get(d, "ideoligion")); Assert.True(Get(i, "name") is string); Assert.IsType<List<object>>(Get(i, "precepts")); Assert.IsType<List<object>>(Get(i, "roles")); }
+
+        var l = Obj(MiniJson.Parse(Json("logistics")));
+        var backlogs = Obj(Get(l, "backlogs")); foreach (string k in new[] { "items_to_haul", "filth_to_clean", "buildings_to_repair", "blueprints_waiting", "construction_frames" }) Assert.IsType<double>(Get(backlogs, k));
+        var sp = Obj(Get(l, "spoilage")); Assert.True((double)Get(sp, "rotting_within_2_days") + (double)Get(sp, "already_rotting") <= (double)Get(sp, "perishable_stacks"));
+        foreach (JObj z in Arr(Get(Obj(Get(l, "storage")), "stockpiles"))) { Assert.True(Get(z, "name") is string && Get(z, "priority") is string); Assert.IsType<double>(Get(z, "stored_stacks")); }
+        Assert.IsType<JObj>(Get(Obj(Get(l, "defense")), "turrets"));
+    }
+
+    [Fact]
     public void BillsKeepTheirContract()
     {
         var b = Obj(MiniJson.Parse(Json("bills")));

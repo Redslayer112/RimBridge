@@ -1,7 +1,7 @@
 /** Data sections the RimBridge mod serves (kept in step with BridgeServer.SectionOrder in the C# project). */
 export const SECTIONS = [
   'colony', 'world', 'colonists', 'threats', 'resources', 'power', 'farms', 'infrastructure', 'animals', 'map',
-  'environment', 'tile', 'growth', 'access', 'maps', 'world_map', 'alerts', 'message_log', 'trade', 'quests', 'incidents', 'assignments', 'bills',
+  'environment', 'tile', 'growth', 'access', 'maps', 'world_map', 'alerts', 'message_log', 'trade', 'quests', 'incidents', 'assignments', 'bills', 'rooms', 'conditions', 'dlc', 'logistics',
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
@@ -29,6 +29,10 @@ export const SECTION_HELP: Record<Section, string> = {
   incidents: 'queued incidents (only with fair mode off)',
   assignments: 'Assign tab: outfit, drug, food and reading policies, allowed areas and each colonist\'s assignments',
   bills: 'production bills on every workbench',
+  rooms: 'rooms with quality stats and owners, and every bed with its owners',
+  conditions: 'active game conditions with time left, and the calendar',
+  dlc: 'Biotech, Ideology and Royalty data',
+  logistics: 'defense, storage, work backlogs and food spoilage',
 };
 
 export const isSection = (s: string): s is Section => (SECTIONS as readonly string[]).includes(s);

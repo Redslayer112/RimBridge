@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Rooms and beds** (`rooms` section, `get_rooms` tool): every room with role, impressiveness, beauty, cleanliness, space, temperature and owners, with the game's quality words, every bed with its owners, and the colonists without a bed.
+- **Game conditions** (`conditions` section, topic of `get_map_environment`): active conditions of the map and the world with time left, season, day of season and year. The game has no forecast and none is reported.
+- **Biotech, Ideology, Royalty** (`dlc` section, `get_dlc` tool): xenotypes and genes, mechanitors and mechs; ideoligion, memes, precepts and roles; titles, favor, permits and psylink level.
+- **Defense, storage and backlogs** (`logistics` section, `get_logistics` tool): turrets, traps and walls; stockpile zones and shelves with priority and filter; items to haul, filth, repairs, blueprints and orders; rotting food.
+- Rooms and logistics are captured in small steps spread over frames.
 - **`rimbridge-mcp update`**: updates the MCP server (checksum verified, installed with `npm install -g`) and the installed mod to the latest release; `--check` only reports, `--dry-run` shows the steps, `--force` reinstalls, `--game-dir` selects the RimWorld folder. Assets come from the exact release tag.
 - Research: the list of finished projects (`infrastructure.research.finished_projects`) and the `get_research` tool (current project, startable projects with cost and tech level, finished projects).
 

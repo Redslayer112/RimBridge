@@ -40,6 +40,10 @@ namespace RimBridge.Core
             {"incidents", "queued incidents (only with fair mode off)"},
             {"assignments", "Assign tab: outfit, drug, food and reading policies, allowed areas and each colonist's assignments"},
             {"bills", "production bills on every workbench"},
+            {"rooms", "rooms with role, impressiveness, beauty, cleanliness, space and owners, and every bed with its owners"},
+            {"conditions", "active game conditions on the map and the world, with time left, and the calendar"},
+            {"dlc", "Biotech (genes, mechanitors, mechs), Ideology (ideoligion, precepts, roles) and Royalty (titles, permits, psylink)"},
+            {"logistics", "defense (turrets, traps, walls), storage (stockpiles, shelves), work backlogs and food spoilage"},
             {"events", "recent letters and mental breaks (polled)"},
         };
 

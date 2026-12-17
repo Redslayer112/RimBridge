@@ -109,6 +109,59 @@ export function researchMd(infrastructure: Json): string {
     finished.length ? `Finished projects (${finished.length}): ${finished.join(', ')}.` : 'The list of finished projects is not available (older mod version).'].join('\n');
 }
 
+/** Rooms with their quality stats and every bed with its owners. `colonistNames` (optional) adds the colonists who own no bed. */
+export function roomsMd(data: Json, colonistNames?: string[]): string {
+  const rooms = asArray(data.rooms), beds = asArray(data.beds);
+  if (rooms.length === 0 && beds.length === 0) return 'No rooms.';
+  const join = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).join(', ') : '');
+  const stat = (r: Json, k: string): string => (r[k] === undefined ? '' : `${str(r[k])}${r[`${k}_stage`] ? ` (${str(r[`${k}_stage`])})` : ''}`);
+  const rows = rooms.map(r => [r.role ?? '(none)', r.cells, stat(r, 'impressiveness'), stat(r, 'beauty'), stat(r, 'cleanliness'), stat(r, 'space'), `${str(r.temperature_c)} C`, join(r.owners), r.prison_cell === true ? 'prison cell' : '']);
+  const owned = new Set(beds.flatMap(b => (Array.isArray(b.owners) ? (b.owners as unknown[]).map(x => str(x)) : [])));
+  const noBed = (colonistNames ?? []).filter(n => !owned.has(n));
+  const bedRows = beds.map(b => [b.bed, join(b.owners) || '(unassigned)', b.room_role ?? '', b.room_impressiveness ?? '', [b.medical === true ? 'medical' : '', b.for_prisoners === true ? 'prisoners' : '', b.for_slaves === true ? 'slaves' : ''].filter(Boolean).join(', ')]);
+  const free = beds.filter(b => (Array.isArray(b.owners) ? b.owners.length : 0) === 0 && b.medical !== true && b.for_prisoners !== true).length;
+  const notes = [`${num(data.room_count) ?? rooms.length} rooms; ${beds.length} beds for people${num(data.animal_sleeping_spots) ? ` (${num(data.animal_sleeping_spots)} animal sleeping spots not listed)` : ''}; ${free} ordinary beds without an owner.`,
+    noBed.length ? `Colonists without an assigned bed: ${noBed.join(', ')}.` : colonistNames ? 'Every colonist has an assigned bed.' : ''].filter(Boolean).join('\n');
+  return `${notes}\n\n${mdTable(['room', 'cells', 'impressiveness', 'beauty', 'cleanliness', 'space', 'temperature', 'owners', 'note'], rows)}\n\n### Beds\n\n${mdTable(['bed', 'owners', 'room', 'room impressiveness', 'type'], bedRows)}`;
+}
+
+/** Defense, storage, work backlogs and food spoilage. */
+export function logisticsMd(data: Json): string {
+  const d = asObj(data.defense), st = asObj(data.storage), bl = asObj(data.backlogs), sp = asObj(data.spoilage);
+  const kv = (o: unknown): string => Object.entries(asObj(o)).map(([k, v]) => `${k} ${str(v)}`).join(', ') || 'none';
+  const stock = asArray(st.stockpiles).map(z => [z.name, z.cells, z.priority, z.allows, z.stored_stacks]);
+  const shelves = asArray(st.shelves).map(z => [z.storage, z.priority, z.allows, z.stored_stacks]);
+  return [`## Defense\nTurrets: ${kv(d.turrets)}. Traps: ${str(d.traps)}. Walls and barricades: ${kv(d.walls_and_barricades)}.`,
+    `## Work backlogs\nItems waiting to be hauled: ${str(bl.items_to_haul)}. Filth to clean: ${str(bl.filth_to_clean)}. Buildings to repair: ${str(bl.buildings_to_repair)}. Blueprints waiting: ${str(bl.blueprints_waiting)}. Construction frames: ${str(bl.construction_frames)}.\nOrders (designations): ${kv(bl.designations)}.`,
+    `## Food spoilage\n${str(sp.perishable_stacks)} perishable stacks: ${str(sp.rotting_within_2_days)} rot within 2 days, ${str(sp.already_rotting)} already rotting.`,
+    `## Stockpile zones\n\n${stock.length ? mdTable(['zone', 'cells', 'priority', 'allows', 'stacks stored'], stock) : 'none'}`,
+    `## Shelves and other storage buildings\n\n${shelves.length ? mdTable(['building', 'priority', 'allows', 'stacks stored'], shelves) : 'none'}`].join('\n\n');
+}
+
+/** Biotech, Ideology and Royalty data; sections of inactive DLCs are skipped. */
+export function dlcMd(data: Json): string {
+  const out: string[] = [];
+  const list = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).map(x => str(x)).join(', ') : '');
+  out.push(`Active: ${['biotech', 'ideology', 'royalty'].filter(k => data[k] === true).join(', ') || 'none of Biotech, Ideology and Royalty'}.`);
+  if (data.biotech === true) {
+    const xs = asArray(data.xenotypes).map(x => [x.name, x.xenotype, list(x.genes)]);
+    out.push(`## Biotech\n\n${xs.length ? mdTable(['colonist', 'xenotype', 'active genes'], xs) : 'No colonist has genes.'}`);
+    const ms = asArray(data.mechanitors).map(m => [m.name, `${str(m.bandwidth_used)} / ${str(m.bandwidth_total)}`, list(m.controlled_mechs)]);
+    out.push(ms.length ? `Mechanitors:\n\n${mdTable(['mechanitor', 'bandwidth used / total', 'controlled mechs'], ms)}` : 'No mechanitor.');
+    const mechs = list(data.colony_mechs); out.push(`Colony mechs: ${mechs || 'none'}.`);
+  }
+  const ideo = asObj(data.ideoligion);
+  if (data.ideology === true && Object.keys(ideo).length) {
+    const roles = asArray(ideo.roles).map(r => `${str(r.role)}: ${list(r.pawns) || '(vacant)'}`).join('; ');
+    out.push(`## Ideology\n\nIdeoligion ${str(ideo.name)} (culture ${str(ideo.culture)}). Memes: ${list(ideo.memes) || 'none'}.\nRoles: ${roles || 'none'}.\nPrecepts: ${list(ideo.precepts) || 'none'}.`);
+  }
+  if (data.royalty === true) {
+    const rs = asArray(data.royalty_colonists).map(r => [r.name, r.title ?? '', r.faction ?? '', r.favor ?? '', r.psylink_level ?? '', list(r.permits)]);
+    out.push(`## Royalty\n\n${rs.length ? mdTable(['colonist', 'title', 'faction', 'favor', 'psylink level', 'permits'], rs) : 'No colonist has a title, a psylink or a permit.'}`);
+  }
+  return out.join('\n\n');
+}
+
 /** Work-tab priorities and schedules, one row per colonist. */
 export function workSchedulesMd(colonists: Json[], names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
@@ -215,7 +268,7 @@ export function worldMd(world: Json, map: Json, opts: { faction?: string; hostil
 // ---------- registration ----------
 
 const BASE_TOPICS = ['resources', 'power', 'farms', 'infrastructure', 'animals'] as const;
-const MAP_TOPICS = ['map', 'environment', 'tile', 'access', 'growth'] as const;
+const MAP_TOPICS = ['map', 'conditions', 'environment', 'tile', 'access', 'growth'] as const;
 
 export function registerTools(server: McpServer, client: BridgeClient): void {
   server.registerTool('rimbridge_status', {
@@ -326,6 +379,37 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     return `${banner(e)}\n\n${researchMd(asObj(e.data))}`;
   }));
 
+  server.registerTool('get_rooms', {
+    title: 'Rooms and beds',
+    description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, and every bed with its owner and room; also lists colonists without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const [r, c] = await Promise.all([client.getJson<Json>('/rooms'), client.getJson<Json[]>('/colonists')]);
+    const home = asArray(c.data).filter(x => str(x.location).startsWith('map')).map(x => str(x.name));
+    return `${banner(r)}\n\n${roomsMd(asObj(r.data), home)}`;
+  }));
+
+  server.registerTool('get_logistics', {
+    title: 'Defense, storage and backlogs',
+    description: "Turrets, traps and walls; stockpile zones and storage buildings with priority and what they allow; work backlogs (items to haul, filth to clean, buildings to repair, blueprints, orders); and food that is rotting or about to rot. Use it for defense reviews, storage problems and to see why work is piling up.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const e = await client.getJson<Json>('/logistics');
+    return `${banner(e)}\n\n${logisticsMd(asObj(e.data))}`;
+  }));
+
+  server.registerTool('get_dlc', {
+    title: 'Biotech, Ideology and Royalty',
+    description: "Data of the active DLCs: xenotypes and genes, mechanitors and mechs (Biotech); the ideoligion with memes, precepts and roles (Ideology); titles, favor, permits and psylink level (Royalty). Sections of DLCs that are not active are omitted.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const e = await client.getJson<Json>('/dlc');
+    return `${banner(e)}\n\n${dlcMd(asObj(e.data))}`;
+  }));
+
   server.registerTool('get_alerts', {
     title: 'Alerts and recent messages',
     description: "The game's own alert list (what the player sees on the right of the screen, with explanations) plus the most recent letters/messages with their text (e.g. 'Hen died of malnutrition').",
@@ -394,11 +478,11 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_map_environment', {
     title: 'Map and environment',
-    description: 'Biome/weather (map), room temperatures and terrain/water (environment), visible ore/trees/animals/soil (tile), forbidden/reachable counts (access), crop growth map (growth). Slow sections refresh every 30-60 s; each shows when it was captured.',
-    inputSchema: z.object({ topics: z.array(z.enum(MAP_TOPICS)).optional().describe('default map, environment, tile') }),
+    description: 'Biome/weather (map), active game conditions such as toxic fallout or heat waves with time left, and the calendar (conditions), room temperatures and terrain/water (environment), visible ore/trees/animals/soil (tile), forbidden/reachable counts (access), crop growth map (growth). Slow sections refresh every 30-60 s; each shows when it was captured.',
+    inputSchema: z.object({ topics: z.array(z.enum(MAP_TOPICS)).optional().describe('default map, conditions, environment, tile') }),
     annotations: READ_ONLY,
   }, ({ topics }) => guard(async () => {
-    const t = topics?.length ? topics : ['map', 'environment', 'tile'];
+    const t = topics?.length ? topics : ['map', 'conditions', 'environment', 'tile'];
     return (await Promise.all(t.map(x => client.getText(`/${x}?format=md`)))).join('\n\n');
   }));
 

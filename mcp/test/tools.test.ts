@@ -1,3 +1,4 @@
+import { roomsMd } from '../src/tools.ts';
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
@@ -23,8 +24,8 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research']) assert.ok(names.includes(n), `missing tool ${n}`);
-  assert.ok(tools.length <= 17);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc']) assert.ok(names.includes(n), `missing tool ${n}`);
+  assert.ok(tools.length <= 20);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
     assert.equal(t.annotations?.destructiveHint, false);
@@ -111,7 +112,7 @@ test('base status, map environment, raw sections and events', async () => {
   await call('get_base_status', { topics: ['power', 'farms'] });
   assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/power?format=md']);
   fake.requests.length = 0; await call('get_map_environment');
-  assert.deepEqual(fake.requests.sort(), ['/environment?format=md', '/map?format=md', '/tile?format=md']);
+  assert.deepEqual(fake.requests.sort(), ['/conditions?format=md', '/environment?format=md', '/map?format=md', '/tile?format=md']);
   assert.match(text(await call('get_section', { section: 'trade' })), /# trade/);
   assert.equal(JSON.parse(text(await call('get_section', { section: 'colonists', format: 'json' }))).tick, 4242);
   assert.match(text(await call('get_events', { since_tick: 3 })), /Wanderer joins/);
@@ -194,4 +195,36 @@ test('research: current project, startable projects with cost and the finished l
   const t = text(await call('get_research'));
   assert.match(t, /Current project: smithing: 40% done, cost 700/); assert.match(t, /Finished: 3 of 120 projects/);
   assert.match(t, /\| electricity \| 1000 \| Industrial \|/); assert.match(t, /Finished projects \(3\): complex clothing, stonecutting, tribal weaponry\./);
+});
+
+test('rooms: quality stats with stage words, owners, beds and colonists without a bed', async () => {
+  const t = text(await call('get_rooms'));
+  assert.match(t, /3 rooms; 5 beds for people \(4 animal sleeping spots not listed\); 1 ordinary beds without an owner\./);
+  assert.match(t, /Every colonist has an assigned bed\./);        // Cy is away on a caravan and not counted
+  assert.match(t, /\| bedroom \| 12 \| 38.5 \(impressive\) \| 2.1 \(pretty\) \| 0.3 \(clean\) \| 30 \(spacious\) \| 21 C \| Ada \| {2}\|/);
+  assert.match(t, /\| prison cell \| 6 \| 1 \(awful\) \| 0 \| 0 \| 8 \| 20 C \| {2}\| prison cell \|/);   // stats without a stage word still render
+  assert.match(t, /\| bed \| \(unassigned\) \| barracks \| mediocre \| {2}\|/); assert.match(t, /\| hospital bed \| \(unassigned\) \| {2}\| {2}\| medical \|/);
+});
+
+test('logistics: defense, storage, backlogs and spoilage', async () => {
+  const t = text(await call('get_logistics'));
+  assert.match(t, /Turrets: mini-turret 3\. Traps: 2\. Walls and barricades: wall 120, sandbags 14\./);
+  assert.match(t, /Items waiting to be hauled: 26\. Filth to clean: 236\. Buildings to repair: 92/); assert.match(t, /Orders \(designations\): Mine 18, HarvestPlant 13\./);
+  assert.match(t, /47 perishable stacks: 5 rot within 2 days, 2 already rotting\./); assert.match(t, /\| Food \| 30 \| Important \| ingredients \| 22 \|/);
+});
+
+test('dlc: only the active DLC sections are shown', async () => {
+  const t = text(await call('get_dlc'));
+  assert.match(t, /Active: biotech, ideology\./); assert.match(t, /\| Bo \| Hussar \| Robust digestion, Strong melee damage \|/); assert.match(t, /\| Ada \| 2 \/ 6 \| Lifter \|/);
+  assert.match(t, /Roles: Leader: \(vacant\); Moral guide: Bo\./); assert.ok(!/## Royalty/.test(t));
+});
+
+test('conditions are part of the map topics', async () => {
+  fake.requests.length = 0; const t = text(await call('get_map_environment', { topics: ['conditions'] }));
+  assert.deepEqual(fake.requests, ['/conditions?format=md']); assert.match(t, /# conditions/);
+});
+
+test('rooms: colonists who own no bed are named', () => {
+  const md = roomsMd({ rooms: [], beds: [{ bed: 'bed', owners: ['Ada'] }], room_count: 0 }, ['Ada', 'Zed']);
+  assert.match(md, /Colonists without an assigned bed: Zed\./);
 });

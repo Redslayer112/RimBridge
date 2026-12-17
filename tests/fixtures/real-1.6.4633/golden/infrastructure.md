@@ -4,7 +4,7 @@
 
 ## buildings
 
-- Wall: 599
+- Wall: 595
 - HiddenConduit: 239
 - Fence: 181
 - AnimalSleepingSpot: 82
@@ -34,6 +34,7 @@
 - AnimalBed: 2
 - CaravanPackingSpot: 2
 - DoubleBed: 2
+- Frame_FineTileMarble: 2
 - PassiveCooler: 2
 - SimpleResearchBench: 2
 - SolarGenerator: 2
@@ -49,7 +50,6 @@
 - FabricationBench: 1
 - FenceGate: 1
 - Frame_Cooler: 1
-- Frame_FineTileMarble: 1
 - Frame_VitalsMonitor: 1
 - GeothermalGenerator: 1
 - Grave: 1
@@ -84,7 +84,7 @@
 | Zone_Growing | Growing zone 4 | 5 |
 | Zone_Growing | Growing zone 5 | 409 |
 | Zone_Growing | Growing zone 6 | 128 |
-| Zone_Stockpile | Custom stockpile | 15 |
+| Zone_Stockpile | Custom stockpile 1 | 15 |
 | Zone_Growing | Growing zone 7 | 1 |
 | Zone_Growing | Growing zone 8 | 1 |
 | Zone_Growing | Growing zone 9 | 671 |

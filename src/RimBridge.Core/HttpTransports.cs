@@ -179,8 +179,7 @@ namespace RimBridge.Core
                     }
                     return;
                 }
-                Respond(stream, server.Handle(req));
-                LingeringClose(client, stream);
+                Respond(stream, server.Handle(req));      // a complete GET leaves nothing unread, so no lingering close (it would hold a pool thread)
             }
             catch { /* timeouts, resets, garbage: drop the connection */ }
         }

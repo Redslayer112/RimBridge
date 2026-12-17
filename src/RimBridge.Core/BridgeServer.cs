@@ -27,6 +27,7 @@ namespace RimBridge.Core
         /// <summary>How long a request waits for the game thread to wake from idle capture before answering with the old snapshot.</summary>
         public int IdleWaitMs = 2000;
         private long lastIdleWaitMs = long.MinValue / 2;
+        internal int IdleWaitCount;                     // number of waits actually performed (test seam)
         /// <summary>Transport selection; set before Start(). Auto tries HttpListener and falls back to the built-in TCP server.</summary>
         public ServerBackend Backend = ServerBackend.Auto;
         /// <summary>Read timeout for the TCP transport (whole request must arrive within this time).</summary>
@@ -122,6 +123,7 @@ namespace RimBridge.Core
         {
             long start = SnapshotStore.NowMs;
             if (start - lastIdleWaitMs < IdleWaitMs * 2) return;
+            Interlocked.Increment(ref IdleWaitCount);
             lastIdleWaitMs = long.MaxValue / 2;           // concurrent requests during this wait do not start another one
             while (SnapshotStore.NowMs - start < IdleWaitMs && !store.IsFresh(FreshMs)) Thread.Sleep(40);
             lastIdleWaitMs = SnapshotStore.NowMs;         // the cooldown runs from the end of the wait, so a slow client keeps its margin

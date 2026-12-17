@@ -2,10 +2,11 @@
 
 ### Raid inbound. Colonists breaking. Medicine gone. An AI agent that can see the colony answers what to do next.
 
-<p align="center">
-  <a href="docs/media/rimbridge-v0.5.mp4"><img src="docs/media/rimbridge-poster.jpg" width="760" alt="RimBridge video (44 seconds)"></a><br>
-  <sub>▶ Watch the video (44 seconds)</sub>
-</p>
+
+
+https://github.com/user-attachments/assets/e0ac6596-c328-4aaa-b862-ab225481e56a
+
+
 
 [![Download](https://img.shields.io/github/v/release/Redslayer112/RimBridge?label=download&color=f0a93b)](https://github.com/Redslayer112/RimBridge/releases/latest)
 [![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-orange)](#good-to-know)

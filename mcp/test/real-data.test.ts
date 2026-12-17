@@ -39,6 +39,11 @@ before(async () => {
       const wanted = (u.searchParams.get('sections') ?? '').split(',').filter(Boolean);
       return send(200, wanted.map(s => goldenMd(s)).join('\n'), 'text/markdown');
     }
+    if (name === 'all-info' && !asMd) {
+      const data: Record<string, unknown> = {};
+      for (const s of (u.searchParams.get('sections') ?? '').split(',').filter(Boolean)) if (existsSync(path.join(FIX, `${s}.json`))) data[s] = fixture(s);
+      return send(200, JSON.stringify({ ...envelope, data }));
+    }
     const file = name === 'trade' ? 'trade_open' : name;      // the real capture has the trade window open
     if (!existsSync(path.join(FIX, `${file}.json`))) return send(404, '{"error":"unknown endpoint"}');
     if (asMd) return send(200, goldenMd(file), 'text/markdown');
@@ -148,4 +153,74 @@ test('world, alerts and colony overview', async () => {
   const overview = text(await call('get_colony_overview'));
   assert.match(overview, /colonist summary/); assert.ok(overview.includes('# colony'));
   golden('get_world', world); golden('get_alerts', alerts);
+});
+
+test('diagnostics on the real colony: stable findings with evidence, no unresolved values', async () => {
+  const t = text(await call('get_diagnostics'));
+  assert.match(t, /\d+ critical, \d+ warnings, \d+ notes\./); assert.match(t, /\(see get_[a-z_]+\)/);
+  assert.ok(!/undefined|\[object Object\]|NaN/.test(t), 'no unresolved values');
+  const food = fixture('resources').total_nutrition_days_approx;
+  if (food < 5) assert.ok(t.includes(`${food} days of human-edible nutrition`), 'food finding quotes the real number');
+  golden('get_diagnostics', t);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Scenario checks. Each one is a question a player would ask, with the answer computed independently from the real capture, then
+// checked against what the tools print. They show that the tool output is sufficient and correct for the question; they do not
+// measure how well a language model reasons about it.
+
+const homeColonists = () => fixture('colonists').filter((c: any) => String(c.location).startsWith('map'));
+
+test('scenario: "who is closest to a mental break?" is answerable and correct from get_colonists', async () => {
+  const rows = homeColonists().map((c: any) => ({ name: c.name, margin: Math.round((c.needs.mood - c.needs.mood_break_min) * 100) })).sort((a: any, b: any) => a.margin - b.margin);
+  const t = text(await call('get_colonists'));
+  const line = t.split('\n').find(l => l.startsWith(`| ${rows[0].name} |`))!;
+  assert.ok(line.includes(`${rows[0].margin} pts above break`), `${rows[0].name}: ${line}`);
+  const diag = text(await call('get_diagnostics'));
+  for (const r of rows.filter((x: any) => x.margin <= 10 && x.margin >= 0)) assert.ok(diag.includes(`**${r.name} is within 10 points of a mental break**`), `diagnostics miss ${r.name}`);
+});
+
+test('scenario: "how many days of food are left and is anything rotting?"', async () => {
+  const days = fixture('resources').total_nutrition_days_approx, sp = fixture('logistics').spoilage;
+  const base = text(await call('get_base_status', { topics: ['resources'] }));
+  assert.ok(base.includes(String(days)), 'the resources topic prints the food days');
+  const rotting = sp.already_rotting + sp.rotting_within_2_days;
+  const log = text(await call('get_logistics')); assert.ok(log.includes(`${sp.rotting_within_2_days} rot within 2 days, ${sp.already_rotting} already rotting`));
+  const diag = text(await call('get_diagnostics')); assert.equal(diag.includes(`${rotting} food stacks are rotting or about to rot`), rotting > 0);
+});
+
+test('scenario: "which production is stuck?" lists exactly the suspended bills and unpowered benches', async () => {
+  const b = fixture('bills');
+  const suspended = b.workbenches.flatMap((w: any) => w.bills.filter((x: any) => x.suspended)).length;
+  const t = text(await call('get_bills'));
+  assert.equal(t.split('\n').filter(l => l.includes('| SUSPENDED')).length, suspended);
+  assert.equal(t.includes('(NO POWER)'), b.workbenches.some((w: any) => w.powered === false));
+  const diag = text(await call('get_diagnostics'));
+  assert.equal(diag.includes(`${suspended} bill${suspended === 1 ? ' is' : 's are'} suspended`), suspended > 0);
+});
+
+test('scenario: "who has no bed?" matches the owners computed from the capture', async () => {
+  const owners = new Set(fixture('rooms').beds.flatMap((x: any) => x.owners));
+  const none = homeColonists().map((c: any) => c.name).filter((n: string) => !owners.has(n));
+  const t = text(await call('get_rooms'));
+  assert.equal(t.includes('Every colonist has an assigned bed.'), none.length === 0);
+  if (none.length) assert.ok(t.includes(`Colonists without an assigned bed: ${none.join(', ')}.`));
+});
+
+test('scenario: "who can cover which essential work?" is consistent between the work table and the diagnostics', async () => {
+  const types = ['Doctor', 'Cooking', 'Hauling', 'Cleaning', 'Firefighter'];
+  const diag = text(await call('get_diagnostics')); const work = text(await call('get_work_schedules'));
+  for (const type of types) {
+    const covering = homeColonists().filter((c: any) => c.work.priorities[type] !== undefined && !c.work.cannot_do.includes(type) && !c.downed && !c.mental_state && (!c.work.manual_priorities || c.work.priorities[type] <= 2));
+    assert.equal(diag.includes(`Nobody covers ${type} work`), covering.length === 0, type);
+    for (const c of covering.slice(0, 2)) assert.ok(work.includes(`| ${c.name} |`), `work table lists ${c.name}`);
+  }
+});
+
+test('scenario: "are there threats?" and "who can treat the wounded?"', async () => {
+  const hostiles = fixture('threats').hostiles_visible.reduce((s: number, h: any) => s + h.count, 0);
+  const diag = text(await call('get_diagnostics'));
+  assert.equal(diag.includes(`${hostiles} hostile${hostiles === 1 ? ' is' : 's are'} visible`), hostiles > 0);
+  const patients = homeColonists().filter((c: any) => c.injuries.some((i: any) => i.needs_treatment)).map((c: any) => c.name);
+  if (patients.length) { const line = diag.split('\n').find(l => /need(s)? treatment/.test(l))!; for (const p of patients) assert.ok(line.includes(p), `patient ${p}`); }
 });

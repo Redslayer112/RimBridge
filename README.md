@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/e0ac6596-c328-4aaa-b862-ab225481e56a
 ## What it does
 RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Codex or another harness, look at the live colony. Questions the agent can answer from the real game state:
 
-- What should be done next?
+- What is wrong with the colony right now, and what should be done next?
 - Which colonist is close to a mental break?
 - Who should do which work, and are the schedules sensible?
 - Are outfits, drug policies and allowed areas set up correctly?
@@ -38,12 +38,12 @@ Answers come from the actual alerts, moods, wounded colonists, work priorities a
 Give an AI agent (for example Claude Code, Codex or another harness) this link and ask it to install RimBridge:
 
 ```
-https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md
+https://github.com/Redslayer112/RimBridge/releases/latest/download/AGENT_INSTALL.md
 ```
 
-Example prompt: *"Install RimBridge by following https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md"*
+Example prompt: *"Install RimBridge by following https://github.com/Redslayer112/RimBridge/releases/latest/download/AGENT_INSTALL.md"*
 
-The agent downloads and verifies the release, installs the mod and the connector, registers it with itself and checks the connection. One step stays manual: enabling **RimBridge** in the game's Mods list.
+The link points at the guide attached to the latest release (not at a branch that can change); its SHA-256 file sits next to it. The agent shows every command before running it, downloads and verifies the release, installs the mod and the connector, registers it with itself and checks the connection. One step stays manual: enabling **RimBridge** in the game's Mods list.
 
 ### One command
 Requires [Node.js](https://nodejs.org) (LTS version). Download **rimbridge-mcp.tgz** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), then in a terminal in the download folder:
@@ -125,9 +125,10 @@ The command verifies every download against its SHA-256 file, installs the serve
 - **Other problems:** [open an issue](https://github.com/Redslayer112/RimBridge/issues/new/choose). The form lists the required details.
 
 ## Good to know
-- RimWorld 1.6, tested with all five DLCs. Beta: tested on Linux; Windows and macOS are untested in-game.
+- RimWorld 1.6, tested with all five DLCs. RimWorld 1.7 (new Waylith engine) is not tested yet; the game declares 1.6 mods as outdated but is documented to run most of them. Beta: tested on Linux; Windows and macOS are untested in-game ([report a platform test](https://github.com/Redslayer112/RimBridge/issues/new?template=platform_test.yml); `rimbridge-mcp --report` prints the details).
 
   Reports are very welcome.
+- RimBridge is not related to the RimBridgeServer mod. Log lines of this mod start with `[RimBridge Live]`.
 - Developers and advanced users: [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
 
 > Unofficial fan mod. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This mod is not official and is not endorsed by Ludeon. Details: [docs/LEGAL.md](docs/LEGAL.md).

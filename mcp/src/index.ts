@@ -3,6 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { BridgeClient, BridgeError } from './client.ts';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
+import { buildReport } from './report.ts';
 import { parseInitArgs, parseUpdateArgs, realDeps, runInit, runUpdate } from './init.ts';
 import { VERSION, createServer } from './server.ts';
 
@@ -15,6 +16,7 @@ if (args.includes('--help') || args.includes('-h')) {
 Usage:  rimbridge-mcp            run the server (an MCP client starts this for you)
         rimbridge-mcp init       register the server with Claude Code and Codex, locate the game, optionally install the mod
         rimbridge-mcp update     update the MCP server and the installed mod to the latest release (--check, --dry-run, --force, --game-dir)
+        rimbridge-mcp --report   print a text block for bug reports and platform test reports (versions, platform, timings; no token or paths)
         rimbridge-mcp --check    test the connection to the game and print the result
         rimbridge-mcp --version
 
@@ -49,6 +51,16 @@ if (args[0] === 'update') {
 let client: BridgeClient;
 try { client = new BridgeClient(loadConfig()); }
 catch (e) { console.error(`rimbridge-mcp: ${(e as Error).message}`); process.exit(2); }
+
+if (args.includes('--report')) {
+  const ports = [client.baseUrl, ...(loadConfig().fallbackUrls ?? [])].map(u => { try { return new URL(u).port || '80'; } catch { return '?'; } });
+  const base = { version: VERSION, platform: process.platform, arch: process.arch, node: process.version, tokenFound: client.tokenSource !== 'not found', ports };
+  try {
+    const health = await client.health(); const perf = await client.getJson('/perf').catch(() => undefined);
+    console.log(buildReport({ ...base, health: health as never, perf: perf as never }));
+  } catch (e) { console.log(buildReport({ ...base, error: (e instanceof BridgeError ? e.message : String(e)).split(/\.\s/)[0]!.slice(0, 160) })); }
+  process.exit(0);
+}
 
 if (args.includes('--check')) {
   try {

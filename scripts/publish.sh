@@ -30,6 +30,8 @@ CI="$(ghr run list --repo "$REPO" --commit "$SHA" --json status,conclusion,workf
 scripts/release.sh
 python3 scripts/check-no-hooks.py mod/RimBridge/1.6/Assemblies/RimBridge.dll mod/RimBridge/1.6/Assemblies/RimBridge.Core.dll
 cp docs/media/rimbridge-intro.mp4 dist/rimbridge-intro.mp4
+cp docs/AGENT_INSTALL.md dist/AGENT_INSTALL.md
+( cd dist && sha256sum AGENT_INSTALL.md > AGENT_INSTALL.md.sha256 )
 
 NOTES="dist/release-notes.md"
 python3 - "$VERSION" > "$NOTES" <<'PY'
@@ -44,12 +46,13 @@ Free RimWorld mod that lets an AI agent (Claude Code, Codex or another harness) 
 
 ## Getting started
 - **One command:** install the MCP server (`npm install -g ./rimbridge-mcp.tgz`), then run `rimbridge-mcp init --install-mod`. It installs the mod, verifies its checksum and registers the server with Claude Code and Codex.
-- **Hands-off:** give an AI agent the link `https://raw.githubusercontent.com/Redslayer112/RimBridge/main/docs/AGENT_INSTALL.md` and ask it to install RimBridge.
+- **Hands-off:** give an AI agent the link `https://github.com/Redslayer112/RimBridge/releases/latest/download/AGENT_INSTALL.md` and ask it to install RimBridge. The guide is a release asset with a SHA-256 file, so it cannot change after publication.
 - **Manual:** unzip `RimBridge.zip` into the RimWorld `Mods` folder and enable RimBridge in the mod list. See the [README](https://github.com/Redslayer112/RimBridge#getting-started).
 
 ## Files
 - `RimBridge.zip`: the mod (About.xml and two DLLs, no game files). SHA-256 in `RimBridge.zip.sha256`.
 - `rimbridge-mcp.tgz`: the MCP server for agents (Node.js 20 or newer). SHA-256 in `rimbridge-mcp.tgz.sha256`.
+- `AGENT_INSTALL.md`: the installation guide for AI agents. SHA-256 in `AGENT_INSTALL.md.sha256`.
 - `rimbridge-intro.mp4`: the intro video.
 
 ## Changes in {v}
@@ -61,7 +64,7 @@ See [docs/STATUS.md](https://github.com/Redslayer112/RimBridge/blob/main/docs/ST
 Unofficial fan mod. Portions of the materials used to create this mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.""")
 PY
 echo "---- release notes ($NOTES)"; cat "$NOTES"; echo "----"
-ASSETS=(dist/RimBridge.zip dist/RimBridge.zip.sha256 dist/rimbridge-mcp.tgz dist/rimbridge-mcp.tgz.sha256 dist/rimbridge-intro.mp4)
+ASSETS=(dist/RimBridge.zip dist/RimBridge.zip.sha256 dist/rimbridge-mcp.tgz dist/rimbridge-mcp.tgz.sha256 dist/AGENT_INSTALL.md dist/AGENT_INSTALL.md.sha256 dist/rimbridge-intro.mp4)
 if [ "$DRY" = 1 ]; then echo "dry run: would create $TAG on $SHA in $REPO with: ${ASSETS[*]}"; exit 0; fi
 ghr release create "$TAG" --repo "$REPO" --target "$SHA" --title "RimBridge $VERSION (beta)" --latest --notes-file "$NOTES" "${ASSETS[@]}"
 echo "published $TAG; .github/workflows/release-verify.yml now re-checks the published assets"

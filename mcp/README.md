@@ -32,6 +32,9 @@ rimbridge-mcp init --dry-run       # show the steps without changing anything
 ```
 Options: `--agent claude|codex|all`, `--game-dir <folder>` (default: found in the Steam libraries, or `RIMWORLD_DIR`). The archive reader refuses paths that leave the mod folder, and a folder of another mod named `RimBridge` is never overwritten.
 
+## Bug reports
+`rimbridge-mcp --report` prints versions, platform, connection state and timings for pasting into an issue (no token, no file paths). Windows and macOS testers use the [platform test form](https://github.com/Redslayer112/RimBridge/issues/new?template=platform_test.yml).
+
 ## Updating
 ```bash
 rimbridge-mcp update            # MCP server (npm install -g) and installed mod, from the latest release tag
@@ -59,6 +62,7 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | tool | purpose |
 |---|---|
 | `rimbridge_status` | reachability, game loaded, stale, fair mode, cost (`include_perf`) |
+| `get_diagnostics` | findings computed by fixed rules from one snapshot (mental breaks, uncovered work, low food, power, beds, rooms, backlogs, hostiles) with severity, evidence and the tool to look at next; rules in [docs/DIAGNOSTICS.md](../docs/DIAGNOSTICS.md) |
 | `get_colony_overview` | one-call snapshot: time, wealth, weather, alerts, threats, resources, power, colonist table |
 | `get_colonists` | compact table (mood against break point, health, state, best skills, worst thoughts) or `detail: full`; filter by `names` |
 | `get_work_schedules` | the Work tab (priorities, work a colonist cannot do) and the Schedule tab (24-hour assignments) per colonist |

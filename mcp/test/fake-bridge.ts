@@ -128,6 +128,11 @@ export async function startFake(): Promise<Fake> {
     if (mode === 'no_game') return send(503, '{"error":"no game loaded"}');
     const name = u.pathname.slice(1);
     if (u.searchParams.get('format') === 'md') return send(200, md(u.pathname, name === 'all-info' ? (u.searchParams.get('sections') ?? 'all') : name, mode), 'text/markdown');
+    if (name === 'all-info') {
+      const data: Record<string, unknown> = {};
+      for (const s of (u.searchParams.get('sections') ?? '').split(',').filter(Boolean)) { const g = json[`/${s}`]; if (g) data[s] = g(mode); }
+      return send(200, JSON.stringify(env(data, { stale: mode === 'stale' })));
+    }
     const f = json[u.pathname];
     if (!f) return send(404, '{"error":"unknown endpoint"}');
     send(200, JSON.stringify(env(f(mode), { stale: mode === 'stale' })));

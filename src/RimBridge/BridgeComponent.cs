@@ -54,7 +54,7 @@ namespace RimBridge
             if (Diag && SnapshotStore.NowMs - lastDiagMs >= 5000)
             {
                 lastDiagMs = SnapshotStore.NowMs;
-                Log.Message("[RimBridge][diag] updates=" + updateCalls + " tick=" + Find.TickManager.TicksGame + " paused=" + Find.TickManager.Paused);
+                Log.Message("[RimBridge Live][diag] updates=" + updateCalls + " tick=" + Find.TickManager.TicksGame + " paused=" + Find.TickManager.Paused);
             }
             double u0 = PerfStats.NowMs;
             TestHooks.Tick();
@@ -73,7 +73,7 @@ namespace RimBridge
             if (wasIdle && !idle) lastFast = -1000000;                          // a client just asked: capture immediately
             wasIdle = idle;
             if (!idle)
-            try { StepGrowth(now); } catch (Exception ex) { growthJob = null; Log.ErrorOnce("[RimBridge] growth failed: " + ex, 0x52494D43); }
+            try { StepGrowth(now); } catch (Exception ex) { growthJob = null; Log.ErrorOnce("[RimBridge Live] growth failed: " + ex, 0x52494D43); }
             BridgeMod.Perf.Record("growth_step", PerfStats.NowMs - g0);
             if (job == null && !idle && now - lastFast >= interval)
             {
@@ -84,7 +84,7 @@ namespace RimBridge
             {
                 bool more = true;
                 try { more = Pump(job, BudgetMs, ref jobCpuMs); }
-                catch (Exception ex) { more = false; Log.ErrorOnce("[RimBridge] capture failed: " + ex, 0x52494D42); }
+                catch (Exception ex) { more = false; Log.ErrorOnce("[RimBridge Live] capture failed: " + ex, 0x52494D42); }
                 if (!more)
                 {
                     job = null;

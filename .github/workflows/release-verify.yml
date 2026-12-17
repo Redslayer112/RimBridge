@@ -21,13 +21,15 @@ jobs:
       - name: Download the release assets
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl
       - name: Checksums match
-        run: cd dl && sha256sum -c RimBridge.zip.sha256 rimbridge-mcp.tgz.sha256
+        run: cd dl && sha256sum -c RimBridge.zip.sha256 rimbridge-mcp.tgz.sha256 AGENT_INSTALL.md.sha256
       - name: The mod archive holds exactly the three expected files, without test hooks, at the tag's version
         run: |
           mkdir x && cd x && unzip -q ../dl/RimBridge.zip && cd ..
           test "$(find x -type f | sort | tr '\n' ' ')" = "x/RimBridge/1.6/Assemblies/RimBridge.Core.dll x/RimBridge/1.6/Assemblies/RimBridge.dll x/RimBridge/About/About.xml " || { find x -type f; exit 1; }
           python3 scripts/check-no-hooks.py x/RimBridge/1.6/Assemblies/RimBridge.dll x/RimBridge/1.6/Assemblies/RimBridge.Core.dll
           grep -q "<modVersion>${TAG#v}</modVersion>" x/RimBridge/About/About.xml
+      - name: The agent guide is attached and mentions the checksum rule
+        run: grep -q 'cannot change after publication' dl/AGENT_INSTALL.md
       - name: The intro video is attached
         run: test -s dl/rimbridge-intro.mp4
   install:

@@ -1,7 +1,7 @@
 # RimBridge status
 
 Version 0.7.0 (beta). Read-only localhost bridge between a running RimWorld game and AI agents.
-RimWorld 1.6: built and tested live. RimWorld 1.7: not built, not tested.
+RimWorld 1.6: built and tested live. RimWorld 1.7 (current stable since 2026-12-04, Waylith engine): not tested; the wiki states that 1.6 mods should load unchanged through the compatibility shim.
 
 ## Verified (RimWorld 1.6.4633, Linux native, software rendering)
 Tested on a throwaway profile with a copy of a late-game colony (17 colonists, all five DLCs, 250x250 map):
@@ -24,8 +24,8 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 20 read-only tools, 28 resources, 6 prompts. 74 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
 
 ## Not verified
-- RimWorld 1.7 (Waylith engine, net10.0): loading of the 1.6 DLL is unknown. Approach: shared source, two builds.
-- Windows and macOS in-game (only Linux/Mono tested). `HttpListener` can behave differently on Windows; a `TcpListener` fallback is the intended remedy.
+- RimWorld 1.7 (Waylith engine, net10.0): whether the 1.6 DLL loads and works is unknown; nothing here ran on 1.7. If it does not load unchanged, the approach is shared source and a second build into `1.7/Assemblies`.
+- Windows and macOS in-game (only Linux/Mono tested; a platform test form and `rimbridge-mcp --report` collect results). `HttpListener` can behave differently on Windows; a `TcpListener` fallback is the intended remedy.
 - Anomaly invisibility (`IsHiddenFromPlayer`) and a real queued incident.
 - Mods beyond the five DLCs, caravans in motion, multiple home maps.
 - Export folder cleanup on game exit is best effort.

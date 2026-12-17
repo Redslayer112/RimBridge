@@ -51,10 +51,10 @@ namespace RimBridge
                 // The configured port first; if another program or game instance holds it, the next free one (up to 10 tries).
                 Server = PortSearch.StartOnFirstFreePort(p =>
                 {
-                    var s = new BridgeServer(Store, Events, Token, p, m => Log.Message("[RimBridge] " + m), () => Current.ProgramState == ProgramState.Playing) { Backend = backend };
+                    var s = new BridgeServer(Store, Events, Token, p, m => Log.Message("[RimBridge Live] " + m), () => Current.ProgramState == ProgramState.Playing) { Backend = backend };
                     s.Perf = Perf;
                     return s;
-                }, port, 10, m => Log.Message("[RimBridge] " + m));
+                }, port, 10, m => Log.Message("[RimBridge Live] " + m));
                 if (Server != null)
                 {
                     // Runtime state, separate from port.txt (which is user input): where clients find this instance.
@@ -62,19 +62,19 @@ namespace RimBridge
                     File.WriteAllText(activeFile, Server.Port.ToString());
                     FilePerms.RestrictToOwner(activeFile, false);
                     AppDomain.CurrentDomain.ProcessExit += (s, e) => { try { File.Delete(activeFile); } catch { } };
-                    Log.Message("[RimBridge] v" + BridgeServer.ModVersion + " ready on 127.0.0.1:" + Server.Port + " (" + Server.BackendName + "); token file: " + tokenFile);
+                    Log.Message("[RimBridge Live] v" + BridgeServer.ModVersion + " ready on 127.0.0.1:" + Server.Port + " (" + Server.BackendName + "); token file: " + tokenFile);
                 }
-                else Log.Error("[RimBridge] no free port in " + port + ".." + (port + 9) + "; the bridge is disabled");
+                else Log.Error("[RimBridge Live] no free port in " + port + ".." + (port + 9) + "; the bridge is disabled");
 
                 string exportDir = ExportFolder(dir);
                 Exporter = new SnapshotExporter(Store, Events, () => Current.ProgramState == ProgramState.Playing,
-                    () => Settings.exportFiles, exportDir, BridgeServer.ModVersion, s => Log.Message("[RimBridge] " + s), Perf);
+                    () => Settings.exportFiles, exportDir, BridgeServer.ModVersion, s => Log.Message("[RimBridge Live] " + s), Perf);
                 Exporter.Start();
                 TestHooks.AutoLoad();
             }
             catch (Exception ex)
             {
-                Log.Error("[RimBridge] startup failed, bridge disabled: " + ex);
+                Log.Error("[RimBridge Live] startup failed, bridge disabled: " + ex);
             }
         }
 
@@ -105,9 +105,9 @@ namespace RimBridge
                 Settings.exportFiles = false;
                 LoadedModManager.GetMod<BridgeMod>().WriteSettings();
                 filesDeleted = true;
-                Log.Message("[RimBridge] deleted " + result.Deleted.Count + " items" + (result.Failed.Count > 0 ? ", could not delete " + result.Failed.Count : "") + "; bridge stopped");
+                Log.Message("[RimBridge Live] deleted " + result.Deleted.Count + " items" + (result.Failed.Count > 0 ? ", could not delete " + result.Failed.Count : "") + "; bridge stopped");
             }
-            catch (Exception ex) { Log.Error("[RimBridge] delete failed: " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live] delete failed: " + ex); }
         }
 
         public static void ConfirmDeleteAll()

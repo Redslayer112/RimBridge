@@ -3,6 +3,7 @@ import * as z from 'zod/v4';
 import type { BridgeClient } from './client.ts';
 import { BridgeError } from './client.ts';
 import { SECTIONS, SECTION_HELP } from './sections.ts';
+import { diagnose, diagnosticsMd } from './diagnostics.ts';
 import { asArray, asObj, banner, fail, mdTable, num, ok, pct, str, ticksToDays, type Json, type ToolResult } from './format.ts';
 
 const READ_ONLY = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false } as const;
@@ -308,6 +309,19 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
       client.getJson<Json[]>('/colonists'),
     ]);
     return `${md}\n\n# colonist summary\n\n${colonistSummary(asArray(col.data))}`;
+  }));
+
+  server.registerTool('get_diagnostics', {
+    title: 'Colony diagnostics',
+    description: "Findings computed by fixed rules from one consistent snapshot (no guessing): colonists near or in a mental break, downed or bleeding colonists, work types nobody covers (doctor, cooking, growing, hauling, cleaning, firefighting), low food and rotting food, power deficits, colonists without a bed, awful bedrooms, unpowered workbenches, hauling and cleaning backlogs, hostiles, active conditions. Each finding has a severity, the numbers it is based on and the tool that shows more. Start here for 'what is wrong?' and 'what should I do next?'.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const e = await client.getJson<Json>('/all-info?sections=colonists,resources,power,rooms,logistics,bills,threats,conditions,infrastructure,farms,alerts');
+    const d = asObj(e.data);
+    const colonists = asArray(d.colonists);
+    return `${banner(e)}\n\n${diagnosticsMd(diagnose({ colonists, resources: asObj(d.resources), power: asObj(d.power), rooms: d.rooms ? asObj(d.rooms) : undefined, logistics: d.logistics ? asObj(d.logistics) : undefined,
+      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.length)}`;
   }));
 
   server.registerTool('get_colonists', {

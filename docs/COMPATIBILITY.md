@@ -7,7 +7,7 @@ Entries marked ✅ are tested. All other entries are expectations derived from t
 |---|---|---|
 | RimWorld 1.6 (Unity, Mono, net472) | ✅ tested live (1.6.4633) | Mod folder: `1.6/Assemblies`. |
 | 1.5 and older | not supported | The code uses 1.6 APIs (`PlanetTile`, Odyssey and Anomaly flags). |
-| 1.7 (Waylith engine, .NET 10, Harmony 3) | unknown | `RimBridge.Core` builds for net10.0. Open points: loading of the 1.6 DLL through the compatibility shim, availability of the Unity-specific parts (settings window, `Application.runInBackground`) and `HttpListener` behaviour (see Windows). Approach: shared source, a second build into `1.7/Assemblies`. The built-in TCP server removes the `HttpListener` dependency for the networking part. |
+| 1.7 (Waylith engine, .NET 10, Harmony 3; stable since 2026-12-04, build 1.7.5028) | not verified | Per the RimWorld wiki (Modding Tutorials / RimWorld 1.7 Mod Updates), Waylith translates Unity calls through a shim and mods built for 1.6 "should work out of the box, even without rebuilding"; exceptions concern Prepatcher, Harmony 3 type checks and Unity shaders, none of which RimBridge uses. Open points that only a test can settle: loading of the net472 DLL, the settings window, `Application.runInBackground`, `HttpListener` (the built-in TCP server removes that dependency) and the location of the config folder that holds the token (the 1.7 log moved to a `Logs` subfolder). `About.xml` declares 1.6 only, so the game shows an outdated-mod warning on 1.7. A second build into `1.7/Assemblies` stays an option. Test reports use the platform test form. |
 
 ## Operating systems
 | Environment | Status | Basis |

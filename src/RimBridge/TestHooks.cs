@@ -30,12 +30,12 @@ namespace RimBridge
                 {
                     string folder = GenFilePaths.SaveDataFolderPath;
                     if (folder == null || !folder.Replace('\\', '/').StartsWith(scratch.TrimEnd('/') + "/"))
-                    { Log.Warning("[RimBridge][test] autoload refused: not the scratch folder"); return; }
-                    if (!System.IO.File.Exists(GenFilePaths.FilePathForSavedGame(name))) { Log.Warning("[RimBridge][test] autoload: no such save " + name); return; }
-                    Log.Message("[RimBridge][test] autoloading " + name);
+                    { Log.Warning("[RimBridge Live][test] autoload refused: not the scratch folder"); return; }
+                    if (!System.IO.File.Exists(GenFilePaths.FilePathForSavedGame(name))) { Log.Warning("[RimBridge Live][test] autoload: no such save " + name); return; }
+                    Log.Message("[RimBridge Live][test] autoloading " + name);
                     GameDataSaveLoader.LoadGame(name);
                 }
-                catch (Exception ex) { Log.Error("[RimBridge][test] autoload: " + ex); }
+                catch (Exception ex) { Log.Error("[RimBridge Live][test] autoload: " + ex); }
             });
         }
 
@@ -58,7 +58,7 @@ namespace RimBridge
             Map map = Find.AnyPlayerHomeMap ?? Find.CurrentMap;
             if (map == null) return;
             Pawn anchor = map.mapPawns.FreeColonistsSpawned.FirstOrDefault();
-            Action<string> shot = name => { System.IO.Directory.CreateDirectory(dir); UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, name + ".png"), 2); Log.Message("[RimBridge][test] screenshot " + name); };
+            Action<string> shot = name => { System.IO.Directory.CreateDirectory(dir); UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, name + ".png"), 2); Log.Message("[RimBridge Live][test] screenshot " + name); };
             try
             {
                 switch (shotStep)
@@ -94,10 +94,10 @@ namespace RimBridge
                     case 17: if (t < 34f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), false); shotStep++; return;
                     case 18: if (t < 36f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") shot("tab_work"); shotStep++; return;
                     case 19: if (t < 37f) return; if (Environment.GetEnvironmentVariable("RIMBRIDGE_TABS") == "1") Find.MainTabsRoot.EscapeCurrentTab(false); shotStep++; return;
-                    case 20: if (t < 38f) return; Log.Message("[RimBridge][test] screenshots done"); shotStep = 99; return;
+                    case 20: if (t < 38f) return; Log.Message("[RimBridge Live][test] screenshots done"); shotStep = 99; return;
                 }
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] shots: " + ex); shotStep = 99; }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] shots: " + ex); shotStep = 99; }
         }
 
         public static void Tick()
@@ -109,8 +109,8 @@ namespace RimBridge
             done = true;
             if (mode == "enrich") { Enrich(); shotsStart = UnityEngine.Time.realtimeSinceStartup; return; }
             // Safety: only ever act on a brand-new throwaway colony, never a loaded older save.
-            if (Find.TickManager.TicksGame > 20000) { Log.Warning("[RimBridge][test] refusing: not a fresh colony"); return; }
-            try { BuildScenario(); } catch (Exception ex) { Log.Error("[RimBridge][test] scenario: " + ex); }
+            if (Find.TickManager.TicksGame > 20000) { Log.Warning("[RimBridge Live][test] refusing: not a fresh colony"); return; }
+            try { BuildScenario(); } catch (Exception ex) { Log.Error("[RimBridge Live][test] scenario: " + ex); }
             try
             {
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
@@ -127,9 +127,9 @@ namespace RimBridge
                     }
                     catch (Exception) { }
                 }
-                Log.Message("[RimBridge][test] generated " + made + " quests, " + withChoice + " with multiple reward choices");
+                Log.Message("[RimBridge Live][test] generated " + made + " quests, " + withChoice + " with multiple reward choices");
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] " + ex); }
         }
 
         /// <summary>
@@ -141,7 +141,7 @@ namespace RimBridge
             string scratch = Environment.GetEnvironmentVariable("RIMBRIDGE_SCRATCH");
             string folder = GenFilePaths.SaveDataFolderPath;
             if (string.IsNullOrEmpty(scratch) || folder == null || !folder.Replace('\\', '/').StartsWith(scratch.TrimEnd('/') + "/"))
-            { Log.Warning("[RimBridge][test] enrich refused: save data folder is not the scratch folder (" + folder + ")"); return; }
+            { Log.Warning("[RimBridge Live][test] enrich refused: save data folder is not the scratch folder (" + folder + ")"); return; }
             Map map = Find.AnyPlayerHomeMap ?? Find.CurrentMap;
             if (map == null) return;
             Pawn anchor = map.mapPawns.FreeColonistsSpawned.FirstOrDefault();
@@ -156,7 +156,7 @@ namespace RimBridge
                     added.Add(p);
                 }
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] colonists: " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] colonists: " + ex); }
             try
             {
                 for (int i = 0; i < added.Count; i++)
@@ -170,7 +170,7 @@ namespace RimBridge
                     }
                 }
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] hediffs/thoughts: " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] hediffs/thoughts: " + ex); }
             try
             {
                 IncidentParms tp = StorytellerUtility.DefaultParmsNow(IncidentDefOf.OrbitalTraderArrival.category, map);
@@ -178,7 +178,7 @@ namespace RimBridge
                 TradeShip ship = map.passingShipManager.passingShips.OfType<TradeShip>().FirstOrDefault();
                 if (ship != null) Find.WindowStack.Add(new Dialog_Trade(anchor, ship));
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] trader: " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] trader: " + ex); }
             try
             {
                 // Fair-mode filter check: distinctive wild animals in FOGGED cells (must be hidden while fair mode is on)
@@ -194,17 +194,17 @@ namespace RimBridge
                 PawnKindDef vis = DefDatabase<PawnKindDef>.GetNamed("Rhinoceros", false);
                 for (int i = 0; vis != null && i < 3; i++)
                 { GenSpawn.Spawn(PawnGenerator.GeneratePawn(vis, null), CellFinder.RandomClosewalkCellNear(anchor.Position, map, 10), map); shown++; }
-                Log.Message("[RimBridge][test] wild animals: " + hid + " spawned in fog (Elephant x4, Cougar x3 expected), " + shown + " in view (Rhinoceros x3); fogged standable cells found: " + fogged.Count);
+                Log.Message("[RimBridge Live][test] wild animals: " + hid + " spawned in fog (Elephant x4, Cougar x3 expected), " + shown + " in view (Rhinoceros x3); fogged standable cells found: " + fogged.Count);
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] animals: " + ex); }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] animals: " + ex); }
             try
             {
                 IncidentParms rp = StorytellerUtility.DefaultParmsNow(IncidentDefOf.RaidEnemy.category, map);
                 rp.points = 150f;
                 IncidentDefOf.RaidEnemy.Worker.TryExecute(rp);
             }
-            catch (Exception ex) { Log.Error("[RimBridge][test] raid: " + ex); }
-            Log.Message("[RimBridge][test] enriched loaded copy: +" + added.Count + " colonists, trader, small raid");
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] raid: " + ex); }
+            Log.Message("[RimBridge Live][test] enriched loaded copy: +" + added.Count + " colonists, trader, small raid");
         }
 
         private static bool Clear(Map map, IntVec3 c)
@@ -247,7 +247,7 @@ namespace RimBridge
             Map map = Find.CurrentMap;
             Pawn anchor = map.mapPawns.FreeColonistsSpawned.First();
             IntVec3 o = FindRect(map, anchor.Position, 14, 10);
-            if (!o.IsValid) { Log.Warning("[RimBridge][test] no clear area"); return; }
+            if (!o.IsValid) { Log.Warning("[RimBridge Live][test] no clear area"); return; }
             // conduit row at z+4, generators above (3x3 solar need space), battery/lamp below
             for (int x = 0; x < 14; x++) Place(map, "PowerConduit", o + new IntVec3(x, 0, 4));
             Place(map, "SolarGenerator", o + new IntVec3(2, 0, 7));   // 4x4: spans x0..3, z5..8
@@ -276,7 +276,7 @@ namespace RimBridge
                     }
                 }
             }
-            Log.Message("[RimBridge][test] scenario built at " + o);
+            Log.Message("[RimBridge Live][test] scenario built at " + o);
         }
     }
 }

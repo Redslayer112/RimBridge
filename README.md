@@ -16,14 +16,26 @@ RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Cod
 
 - What should be done next?
 - Which colonist is close to a mental break?
+- Who should do which work, and are the schedules sensible?
+- Are outfits, drug policies and allowed areas set up correctly?
+- Which production is stuck, suspended or missing?
+- Which animals can still be trained?
 - Which quest reward is the best pick?
 - Is the open trade worth it?
 
-Answers come from the actual alerts, moods, wounded colonists, quests and trade window.
+Answers come from the actual alerts, moods, wounded colonists, work priorities and schedules, assignments, production bills, animals, quests and trade window.
 
 - **Fair play.** The agent only knows what the player can see in the game: no spoilers, no events that have not happened yet. Fair play is on by default and can be switched off in the mod settings.
 - **Read-only.** RimBridge never changes the game.
 - **Free and open source.**
+
+## New in 0.7
+- `rimbridge-mcp init` installs the mod and connects Claude Code and Codex in one command.
+- The Assign tab, workbench bills and animal training are available to the agent.
+- An optional agent skill teaches an agent how to read the data.
+- Every release is re-checked automatically after publishing.
+
+The full list is in the [changelog](CHANGELOG.md).
 
 ## Getting started
 ### Hands-off method

@@ -9,7 +9,6 @@
 
 [![Download](https://img.shields.io/github/v/release/Redslayer112/RimBridge?label=download&color=f0a93b)](https://github.com/Redslayer112/RimBridge/releases/latest)
 [![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-orange)](#good-to-know)
-[![Free](https://img.shields.io/badge/price-free-brightgreen)](LICENSE)
 
 ## What it does
 RimBridge is a free RimWorld mod that lets an AI agent, such as Claude Code, Codex or another harness, look at the live colony. Questions the agent can answer from the real game state:

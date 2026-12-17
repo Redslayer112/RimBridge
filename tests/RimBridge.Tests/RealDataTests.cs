@@ -152,10 +152,9 @@ public class RealDataTests : IDisposable
         var snap = new Snapshot { Tick = 100, GameVersion = "1.6.4633", CapturedAtMs = SnapshotStore.NowMs };
         foreach (string s in BridgeServer.SectionOrder) snap.Sections[s] = Json(s);
         var store = new SnapshotStore(); store.Publish(snap);
-        var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); int port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
         string token = Auth.GenerateToken();
-        var server = new BridgeServer(store, new EventBuffer(5), token, port, null, () => true) { Backend = ServerBackend.Tcp };
-        Assert.True(server.Start());
+        int port;
+        var server = TestPort.Start(p => new BridgeServer(store, new EventBuffer(5), token, p, null, () => true) { Backend = ServerBackend.Tcp }, out port);
         try
         {
             using (var http = new HttpClient())

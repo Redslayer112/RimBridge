@@ -18,9 +18,7 @@ public class DemandTests : IDisposable
 
     public DemandTests()
     {
-        var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-        server = new BridgeServer(store, new EventBuffer(5), token, port, null, () => true) { Backend = ServerBackend.Tcp, IdleWaitMs = 1500 };
-        Assert.True(server.Start());
+        server = TestPort.Start(p => new BridgeServer(store, new EventBuffer(5), token, p, null, () => true) { Backend = ServerBackend.Tcp, IdleWaitMs = 1500 }, out port);
     }
 
     public void Dispose() { server.Stop(); http.Dispose(); }

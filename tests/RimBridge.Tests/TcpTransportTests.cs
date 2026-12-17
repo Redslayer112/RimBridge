@@ -17,9 +17,7 @@ public class TcpTransportTests : IDisposable
 
     public TcpTransportTests()
     {
-        port = FreePort();
-        server = new BridgeServer(store, new EventBuffer(5), token, port, null, () => true) { Backend = ServerBackend.Tcp, TcpReadTimeoutMs = 400 };
-        Assert.True(server.Start());
+        server = TestPort.Start(p => new BridgeServer(store, new EventBuffer(5), token, p, null, () => true) { Backend = ServerBackend.Tcp, TcpReadTimeoutMs = 400 }, out port);
         var s = new Snapshot { Tick = 5, GameVersion = "t", CapturedAtMs = SnapshotStore.NowMs };
         s.Sections["colony"] = "{\"wealth\":1}"; store.Publish(s);
     }

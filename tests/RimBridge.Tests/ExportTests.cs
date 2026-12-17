@@ -205,9 +205,7 @@ public class ServerFormatTests : IDisposable
 
     public ServerFormatTests()
     {
-        var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-        server = new BridgeServer(store, new EventBuffer(5), token, port, null, () => true) { Perf = perf };
-        Assert.True(server.Start());
+        server = TestPort.Start(p => new BridgeServer(store, new EventBuffer(5), token, p, null, () => true) { Perf = perf }, out port);
         var s = new Snapshot { Tick = 7, GameVersion = "t", CapturedAtMs = SnapshotStore.NowMs };
         s.Sections["colonists"] = "[{\"name\":\"Ann\",\"age\":30}]"; s.Sections["colony"] = "{\"wealth\":5}";
         store.Publish(s); perf.Record("capture_total", 2.5);
@@ -302,11 +300,9 @@ public class RobustnessTests
     [Fact]
     public async System.Threading.Tasks.Task PerfAnswersAtMainMenuAndSlowClientsDoNotBlockOthers()
     {
-        var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start();
-        int port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop();
         string token = Auth.GenerateToken();
-        var server = new BridgeServer(new SnapshotStore(), new EventBuffer(5), token, port, null, () => false) { Perf = new PerfStats() };
-        Assert.True(server.Start());
+        int port;
+        var server = TestPort.Start(p => new BridgeServer(new SnapshotStore(), new EventBuffer(5), token, p, null, () => false) { Perf = new PerfStats() }, out port);
         try
         {
             // a client that connects and sends nothing must not stall the listener

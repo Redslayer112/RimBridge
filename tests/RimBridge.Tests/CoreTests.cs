@@ -168,10 +168,7 @@ public abstract class ServerTestsBase : IDisposable
 
     protected ServerTestsBase(ServerBackend backend)
     {
-        var l = new TcpListener(IPAddress.Loopback, 0); l.Start();
-        port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-        server = new BridgeServer(store, events, token, port, null, () => playing) { Backend = backend };
-        Assert.True(server.Start());
+        server = TestPort.Start(p => new BridgeServer(store, events, token, p, null, () => playing) { Backend = backend }, out port);
         Assert.Equal(backend == ServerBackend.Tcp ? "tcp" : "httplistener", server.BackendName);
     }
 

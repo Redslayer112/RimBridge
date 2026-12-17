@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+- **`rimbridge-mcp init`**: one command that finds the RimWorld folder (Steam libraries), registers the server with Claude Code and Codex, and with `--install-mod` downloads the latest `RimBridge.zip`, verifies its SHA-256 and extracts it into the `Mods` folder. `--dry-run` shows the steps without changing anything. The archive reader rejects unsafe paths.
+- **Assign tab data** (`assignments` section, `get_assignments` tool): outfit, drug, food and reading policy, allowed area and response to threats for every colonist, plus the policies and areas that exist and how many colonists use each.
+- **Bills** (`bills` section, `get_bills` tool): every production bill on every workbench with amount, suspended or paused state, ingredient range and skill range.
+- **Animal training** (`animals.training`, `get_animals` tool): learned skills, skills that can still be learned, master and allowed area for each colony animal, together with prisoners and slaves.
+- Research: `infrastructure.research.available` lists the projects that can be started now with label, cost and tech level.
+- Mood thoughts without a display label report the internal name instead of omitting the label.
+- Release tooling: `scripts/publish.sh` creates the GitHub release (checks a clean, pushed, CI-green commit and consistent versions first); `.github/workflows/release-verify.yml` re-checks every published release (checksums, archive layout, no test hooks, installation with `init --install-mod` on Linux and Windows); CI checks that all component versions agree.
+- The test-hook guard in the build now detects hooks in both string encodings. The previous check searched only one encoding and could not detect hooks; no released build contained hooks.
+- Tests: real-data fixtures re-captured and extended (assignments, bills, animal training); servers in tests start through a retrying free-port helper.
+
 ## 0.5.1
 - Intro video extended to 44 seconds: work and schedule scene, hands-off install scene, "Claude Code, Codex and other harnesses" outro.
 - Hands-off installation: `docs/AGENT_INSTALL.md` lets an agent (Claude Code, Codex) install RimBridge from one link. Release assets have version-free names (`RimBridge.zip`, `rimbridge-mcp.tgz`).

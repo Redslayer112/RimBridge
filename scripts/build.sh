@@ -20,7 +20,7 @@ cp "$ROOT"/src/RimBridge/bin/1.6/RimBridge.dll "$ROOT"/src/RimBridge/bin/1.6/Rim
 test "$(ls "$OUT" | wc -l)" -eq 2 || { echo "unexpected files in $OUT"; exit 1; }
 # A release build must not contain the test-only hooks (they can load saves and spawn things).
 if [ "${#EXTRA[@]}" -eq 0 ] || ! printf '%s\n' "${EXTRA[@]}" | grep -q "RimBridgeTestHooks"; then
-  if grep -qa "RIMBRIDGE_AUTOLOAD" "$OUT/RimBridge.dll"; then echo "ERROR: release DLL contains test hooks"; exit 1; fi
+  python3 "$ROOT/scripts/check-no-hooks.py" "$OUT/RimBridge.dll" "$OUT/RimBridge.Core.dll" || { echo "ERROR: release DLL contains test hooks"; exit 1; }
   echo "release build verified: no test hooks"
 else
   echo "WARNING: this build contains TEST HOOKS. Never ship it."

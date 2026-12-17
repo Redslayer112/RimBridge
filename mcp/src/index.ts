@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { BridgeClient, BridgeError } from './client.ts';
+import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
+import { parseInitArgs, realDeps, runInit } from './init.ts';
 import { VERSION, createServer } from './server.ts';
 
 const args = process.argv.slice(2);
@@ -11,8 +13,14 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(`rimbridge-mcp ${VERSION}: MCP server (stdio) for the RimBridge RimWorld mod. Read-only.
 
 Usage:  rimbridge-mcp            run the server (an MCP client starts this for you)
+        rimbridge-mcp init       register the server with Claude Code and Codex, locate the game, optionally install the mod
         rimbridge-mcp --check    test the connection to the game and print the result
         rimbridge-mcp --version
+
+init options:  --agent claude|codex|all   limit registration to one agent (default: every agent found)
+               --install-mod              download the latest RimBridge.zip, verify its SHA-256 and extract it into the Mods folder
+               --game-dir <folder>        RimWorld folder (default: found in the Steam libraries, or RIMWORLD_DIR)
+               --dry-run                  show the steps without changing anything
 
 Environment (all optional; the token and port are found automatically in the game's config folder):
   RIMBRIDGE_TOKEN, RIMBRIDGE_TOKEN_FILE   the bearer token
@@ -20,6 +28,15 @@ Environment (all optional; the token and port are found automatically in the gam
   RIMBRIDGE_CONFIG_DIR                    folder holding token.txt / port.txt
   RIMBRIDGE_ALLOW_REMOTE=1                allow a non-loopback URL (the token is sent there!)`);
   process.exit(0);
+}
+
+if (args[0] === 'init') {
+  const opts = parseInitArgs(args.slice(1));
+  if (typeof opts === 'string') { console.error(`rimbridge-mcp init: ${opts}`); process.exit(2); }
+  const deps = realDeps(VERSION, []);
+  const onPath = deps.which('rimbridge-mcp');
+  deps.serverCommand = onPath ? ['rimbridge-mcp'] : [process.execPath, fileURLToPath(import.meta.url)];
+  process.exit(await runInit(opts, deps));
 }
 
 let client: BridgeClient;

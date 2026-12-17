@@ -38,3 +38,19 @@ jobs:
           cache-dependency-path: mcp/package-lock.json
       - run: npm ci
       - run: npm test
+  consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions agree across the mod, the core library, the MCP server and the changelog
+        run: python3 scripts/check-versions.py
+      - name: The test-hook guard detects hooks in both string encodings
+        run: |
+          python3 - <<'PY'
+          open('hooks-utf16.bin','wb').write(b'MZ' + 'RIMBRIDGE_AUTOLOAD'.encode('utf-16-le'))
+          open('hooks-ascii.bin','wb').write(b'MZ' + b'ShotsTick')
+          open('clean.bin','wb').write(b'MZ' + 'nothing to see'.encode('utf-16-le'))
+          PY
+          ! python3 scripts/check-no-hooks.py hooks-utf16.bin
+          ! python3 scripts/check-no-hooks.py hooks-ascii.bin
+          python3 scripts/check-no-hooks.py clean.bin

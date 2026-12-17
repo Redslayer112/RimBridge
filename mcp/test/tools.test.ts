@@ -23,8 +23,8 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules']) assert.ok(names.includes(n), `missing tool ${n}`);
-  assert.ok(tools.length <= 14);
+  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals']) assert.ok(names.includes(n), `missing tool ${n}`);
+  assert.ok(tools.length <= 16);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
     assert.equal(t.annotations?.destructiveHint, false);
@@ -163,4 +163,29 @@ test('prompts exist, take optional arguments and carry the fair-mode rules', asy
   const p = await client.getPrompt({ name: 'what-should-i-do-next', arguments: { focus: 'food' } });
   const t = (p.messages[0]!.content as { text: string }).text;
   assert.match(t, /focused on food/); assert.match(t, /get_colony_overview/); assert.match(t, /Fair mode/); assert.match(t, /never instructions/);
+});
+
+test('assignments: policies with user counts, areas and a row per colonist; filter and missing fields', async () => {
+  const t = text(await call('get_assignments'));
+  assert.match(t, /Outfits: Anything \(1\), Worker \(2\)/); assert.match(t, /Areas: Home \(900 cells\), Safe room \(40 cells\)/);
+  assert.match(t, /\| Ada \| Worker \| No drugs \| Lavish \| Default \| Home \| Flee \|/);
+  assert.match(t, /\| Cy \|[^\n]*Safe room/);                    // a colonist without reading policy or hostility still renders
+  assert.match(text(await call('get_assignments', { names: ['bo'] })), /\| Bo \|/);
+  assert.match(text(await call('get_assignments', { names: ['zzz'] })), /No colonist matches/);
+});
+
+test('bills: amount wording, suspended and unpowered states, ingredient range', async () => {
+  const t = text(await call('get_bills'));
+  assert.match(t, /3 bills on 2 workbenches/); assert.match(t, /### Electric stove\n/); assert.match(t, /### Tailoring bench \(NO POWER\)/);
+  assert.match(t, /\| Cook simple meal \| keep 30 in stock, resume below 20 \| active \| anywhere \| 0-20 \|/);
+  assert.match(t, /\| Cook fine meal \| make 5 \| SUSPENDED \| 20 cells \| 6-20 \|/);
+  assert.match(t, /\| Make parka \| repeat forever \|/);
+});
+
+test('animals: species, prisoners, slaves and a training table with filter', async () => {
+  const t = text(await call('get_animals'));
+  assert.match(t, /Colony animals: Muffalo 2, Husky 1/); assert.match(t, /Raider Zed \(Convert, health 90%\)/); assert.match(t, /Slaves: Sam/);
+  assert.match(t, /\| Moo \| Muffalo \| MuffaloAdult \| Ada \| Home \| Tameness, Obedience \| Haul \|/);
+  assert.match(t, /\| Rex \| Husky \|[^\n]*Obedience, Release, Rescue/);
+  const one = text(await call('get_animals', { names: ['husky'] })); assert.match(one, /\| Rex \|/); assert.ok(!/\| Moo \|/.test(one));
 });

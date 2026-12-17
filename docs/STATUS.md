@@ -1,6 +1,6 @@
 # RimBridge status
 
-Version 0.5.1 (beta). Read-only localhost bridge between a running RimWorld game and AI agents.
+Version 0.7.0 (beta). Read-only localhost bridge between a running RimWorld game and AI agents.
 RimWorld 1.6: built and tested live. RimWorld 1.7: not built, not tested.
 
 ## Verified (RimWorld 1.6.4633, Linux native, software rendering)
@@ -19,7 +19,7 @@ Capture is time-sliced to 3 ms per frame. Whole bridge cost per frame: 0.2 ms av
 Not measured: 30+ colonists, multi-year saves, Windows.
 
 ## MCP server (`mcp/`)
-13 read-only tools, 22 resources, 6 prompts. 38 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
+16 read-only tools, 24 resources, 6 prompts. 56 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools, resources, prompts and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
 
 ## Not verified
 - RimWorld 1.7 (Waylith engine, net10.0): loading of the 1.6 DLL is unknown. Approach: shared source, two builds.
@@ -28,7 +28,8 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 - Mods beyond the five DLCs, caravans in motion, multiple home maps.
 - Export folder cleanup on game exit is best effort.
 - Claude Code, Codex and other harness connections: verified with the official MCP test client; not yet run in the agents themselves.
-- The agent install guide (`docs/AGENT_INSTALL.md`) is untested end to end until a release with the version-free asset names exists.
+- `rimbridge-mcp init` was run against the published release in a temporary folder (download, checksum, extraction identical to the zip) and is exercised by tests with fake agents; registration with the real Claude Code and Codex was not run. After each release the `release-verify` workflow installs the published assets on Linux and Windows.
+- The agent install guide (`docs/AGENT_INSTALL.md`) was not followed end to end by an agent.
 
 ## Known limits
 - `/world_map` lists the 60 nearest settlements; totals and a per-faction summary cover all of them.
@@ -38,7 +39,7 @@ Not measured: 30+ colonists, multi-year saves, Windows.
 - Only offered and active quests exist; the game generates quests when it offers them.
 
 ## Not implemented
-Timeline logger (state to JSONL), `/changes?since`, push events, Harmony event hooks (raid start, death), bills, the Assign tab (areas, outfits, food and drug policies), DLC depth (genes, mechs, precepts, anomaly, permits), faction goodwill history, `?map=` selector, a 1.7 build.
+Timeline logger (state to JSONL), `/changes?since`, push events, Harmony event hooks (raid start, death), the details inside policies (apparel filters, drug entries, food restrictions), the research queue, DLC depth (genes, mechs, precepts, anomaly, permits), faction goodwill history, `?map=` selector, a 1.7 build.
 
 ## Maintenance
 - Tests: `scripts/test.sh` (no game). Live test: `RIMWORLD_DIR=... scripts/build.sh --test-hooks && scripts/live-test.sh` (isolated profile). A release build contains no test hooks; `scripts/build.sh` fails if it does.

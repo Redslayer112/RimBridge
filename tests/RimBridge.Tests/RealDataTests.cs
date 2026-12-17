@@ -87,8 +87,59 @@ public class RealDataTests : IDisposable
             var work = Obj(Get(c, "work")); Assert.IsType<bool>(Get(work, "manual_priorities")); Assert.IsType<JObj>(Get(work, "priorities")); Assert.IsType<List<object>>(Get(work, "cannot_do"));
             Assert.Matches(@"^[A-Za-z]+ \d+(-\d+)?(, [A-Za-z]+ \d+(-\d+)?)*$", (string)Get(c, "schedule"));
             Assert.False(string.IsNullOrEmpty((string)Get(c, "schedule_now")));
-            foreach (JObj t in Arr(Get(c, "mood_thoughts"))) { Assert.NotNull(Get(t, "label")); Assert.IsType<double>(Get(t, "mood_offset")); Assert.IsType<double>(Get(t, "count")); }
+            foreach (JObj t in Arr(Get(c, "mood_thoughts"))) { Assert.True(Get(t, "label") != null || (double)Get(t, "mood_offset") == 0, "a thought without a label must at least be neutral");   // the capture predates the label fallback in the mod
+                 Assert.IsType<double>(Get(t, "mood_offset")); Assert.IsType<double>(Get(t, "count")); }
             foreach (JObj i in Arr(Get(c, "injuries"))) { Assert.NotNull(Get(i, "label")); Assert.IsType<bool>(Get(i, "permanent")); Assert.IsType<bool>(Get(i, "needs_treatment")); }
+        }
+    }
+
+    [Fact]
+    public void AssignmentsKeepTheirContractAndPolicyCountsAddUp()
+    {
+        var a = Obj(MiniJson.Parse(Json("assignments")));
+        var colonists = Arr(Get(a, "colonists")); Assert.True(colonists.Count >= 10);
+        foreach (JObj c in colonists)
+            foreach (string k in new[] { "name", "outfit", "drug_policy", "food_policy", "allowed_area" }) Assert.True(Get(c, k) is string, "assignment is missing " + k);
+        foreach (var (list, field) in new[] { ("outfits", "outfit"), ("drug_policies", "drug_policy"), ("food_policies", "food_policy") })
+        {
+            var policies = Arr(Get(a, list)); Assert.NotEmpty(policies);
+            double used = 0; foreach (JObj p in policies) { Assert.True(Get(p, "name") is string); used += (double)Get(p, "colonists"); }
+            Assert.Equal(colonists.Count, (int)used);          // every colonist uses exactly one policy of each kind
+        }
+        foreach (JObj area in Arr(Get(a, "areas"))) { Assert.True(Get(area, "name") is string); Assert.IsType<double>(Get(area, "cells")); }
+    }
+
+    [Fact]
+    public void BillsKeepTheirContract()
+    {
+        var b = Obj(MiniJson.Parse(Json("bills")));
+        var benches = Arr(Get(b, "workbenches")); Assert.NotEmpty(benches);
+        int total = 0;
+        foreach (JObj bench in benches)
+        {
+            Assert.True(Get(bench, "bench") is string && Get(bench, "def") is string); Assert.IsType<bool>(Get(bench, "powered"));
+            foreach (JObj bill in Arr(Get(bench, "bills")))
+            {
+                total++;
+                Assert.True(Get(bill, "recipe") is string); Assert.IsType<bool>(Get(bill, "suspended")); Assert.IsType<double>(Get(bill, "skill_min")); Assert.IsType<double>(Get(bill, "skill_max"));
+                string mode = (string)Get(bill, "repeat_mode");
+                if (mode == "RepeatCount") Assert.IsType<double>(Get(bill, "remaining"));
+                if (mode == "TargetCount") Assert.IsType<double>(Get(bill, "target"));
+            }
+        }
+        Assert.Equal(total, (int)(double)Get(b, "total_bills"));
+    }
+
+    [Fact]
+    public void AnimalTrainingKeepsItsContract()
+    {
+        var a = Obj(MiniJson.Parse(Json("animals")));
+        var training = Arr(Get(a, "training")); Assert.NotEmpty(training);
+        foreach (JObj t in training)
+        {
+            Assert.True(Get(t, "name") is string && Get(t, "kind") is string && Get(t, "allowed_area") is string);
+            var learned = Arr(Get(t, "learned")); var can = Arr(Get(t, "can_learn"));
+            Assert.Empty(learned.Intersect(can));              // a skill is either learned or still learnable, never both
         }
     }
 

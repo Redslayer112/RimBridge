@@ -23,6 +23,6 @@ loads the save and adds extra colonists, injuries, mood thoughts, a trader, a sm
 ## Rules
 - Live tests never run against the real profile.
 - Saves are copied; originals stay untouched.
-- Test hooks never ship; a release build contains none (`scripts/build.sh` verifies).
+- Test hooks never ship; a release build contains none. `scripts/build.sh` verifies this with `scripts/check-no-hooks.py`, which searches both string encodings of a .NET assembly (literals are UTF-16, names are ASCII); CI tests the guard itself and `release-verify` runs it on the published zip.
 
 Results: [STATUS.md](STATUS.md).

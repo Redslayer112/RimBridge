@@ -522,37 +522,37 @@
 
 ### Colonist12
 - location: map 0 (home)
-- full_name: Name27 Colonist12
-- age: 38
-- health_pct: 0.883
+- full_name: Colonist12 Name27
+- age: 63
+- health_pct: 0.934
 - downed: no
 - drafted: no
-- capacities: Consciousness=0.98, Moving=0.96, Manipulation=0.98, Talking=0.98, Eating=0.98, Sight=1, Hearing=1, Breathing=0.9, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: Wreckage explorer
-- adulthood: Sculptor
-- incapable_of: ManualDumb, Crafting, Cooking
+- capacities: Consciousness=0.99, Moving=0.68, Manipulation=0.89, Talking=0.99, Eating=0.99, Sight=1, Hearing=1, Breathing=0.93, BloodFiltration=1, BloodPumping=1, Metabolism=1
+- childhood: Mute
+- adulthood: Medieval minstrel
+- incapable_of: ManualSkilled, Social, Hauling
 - ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.965, joy=0.505
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.969, joy=0.539
 - mood_thoughts:
   | label | mood_offset | count |
   |---|---|---|
   | Ate lavish meal | 12 | 1 |
-  | Slept outside | -4 | 1 |
   | Ate without table | -3 | 1 |
-  | Observed corpse | -4 | 1 |
   | Minor pain | -5 | 1 |
   | High expectations | 6 | 1 |
 - injuries:
   | label | part | severity | bleeding | permanent | needs_treatment |
   |---|---|---|---|---|---|
-  | Cut | left lung | 3 | yes | no | yes |
-  | Cut | torso | 6 | yes | no | yes |
-- skills: Shooting=0, Melee=4 Minor, Construction=2, Mining=6 Major, Cooking=disabled, Plants=0, Animals=7 Major, Crafting=disabled, Artistic=13 Major, Medicine=2, Social=2, Intellectual=3
-- traits: Fast learner
+  | Stab scar | torso | 4 | no | yes | no |
+  | Bad back | spine | 0.001 | no | no | no |
+  | Crush | left lung | 1.667 | yes | no | yes |
+  | Bruise | torso | 3.333 | no | no | yes |
+- skills: Shooting=0, Melee=9, Construction=disabled, Mining=disabled, Cooking=disabled, Plants=disabled, Animals=11 Major, Crafting=disabled, Artistic=4, Medicine=1, Social=disabled, Intellectual=0
+- traits: Misogynist, Psychopath
 - work:
   - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Handling=3, Hunting=3, Mining=3, Art=3, Fishing=3, Research=3
-  - cannot_do: Cooking, Smithing, Tailoring, Crafting, Hauling, Cleaning
+  - priorities: Firefighter=3, Patient=3, Doctor=3, PatientBedRest=3, BasicWorker=3, Handling=3, Hunting=3, Art=3, Fishing=3, Cleaning=3, Research=3
+  - cannot_do: Childcare, Warden, Cooking, Construction, Growing, Mining, PlantCutting, Smithing, Tailoring, Crafting, Hauling
 - schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
 - schedule_now: Anything
 - gear:
@@ -561,171 +561,196 @@
 ### Colonist13
 - location: map 0 (home)
 - full_name: Name29 'Colonist13' Name30
-- age: 20
+- age: 36
 - health_pct: 1
 - downed: no
 - drafted: no
-- capacities: Consciousness=1, Moving=1, Manipulation=0.93, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: Medieval slave
-- adulthood: Counselor
-- incapable_of: Cooking
+- capacities: Consciousness=1, Moving=1, Manipulation=0.91, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
+- childhood: Turtle herder
+- adulthood: Space marine medic
+- incapable_of: None
 - ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.988, joy=0.527
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.958, joy=0.564
 - mood_thoughts:
   | label | mood_offset | count |
   |---|---|---|
   | Ate lavish meal | 12 | 1 |
-  | Minor pain | -5 | 1 |
+  | Slept in the cold | -4 | 1 |
+  | Ate without table | -3 | 1 |
+  | Opinion of my wife Colonist15 | 3 | 1 |
+  | Sleeping alone | -4 | 1 |
   | High expectations | 6 | 1 |
 - injuries:
   | label | part | severity | bleeding | permanent | needs_treatment |
   |---|---|---|---|---|---|
-  | Old gunshot (aching) | right arm | 4 | no | yes | no |
-- skills: Shooting=4 Minor, Melee=1, Construction=7 Major, Mining=4, Cooking=disabled, Plants=3, Animals=3, Crafting=0, Artistic=2, Medicine=0, Social=12 Major, Intellectual=0
-- traits: Careful shooter, Hard worker
+  | Old gunshot | left arm | 5 | no | yes | no |
+- skills: Shooting=11 Major, Melee=7 Minor, Construction=3, Mining=3, Cooking=4, Plants=1, Animals=9 Minor, Crafting=0, Artistic=0, Medicine=8 Minor, Social=4, Intellectual=1
+- traits: Jogger, Trigger-happy
 - work:
   - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Warden=3, Handling=3, Hunting=3, Construction=3, Growing=3, Mining=3, Hauling=3, Cleaning=3
-  - cannot_do: Cooking
+  - priorities: Firefighter=3, Patient=3, Doctor=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Warden=3, Handling=3, Cooking=3, Hunting=3, Fishing=3, Hauling=3, Cleaning=3
+- schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
+- schedule_now: Anything
+- gear:
+  - apparel: Synthread pants (normal), Synthread T-shirt (normal)
+- relationships:
+  | relation | with |
+  |---|---|
+  | Spouse | Colonist15 |
+
+### Colonist14
+- location: map 0 (home)
+- full_name: Name32 'Colonist14' Name33
+- age: 31
+- health_pct: 1
+- downed: no
+- drafted: no
+- capacities: Consciousness=1, Moving=1, Manipulation=0.96, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
+- childhood: Mute
+- adulthood: Low-wage worker
+- incapable_of: Social
+- ideo: Ideoligion
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.931, joy=0.575
+- mood_thoughts:
+  | label | mood_offset | count |
+  |---|---|---|
+  | Slept outside | -4 | 1 |
+  | Observed corpse | -4 | 1 |
+  | High expectations | 6 | 1 |
+- injuries:
+  | label | part | severity | bleeding | permanent | needs_treatment |
+  |---|---|---|---|---|---|
+  | Stab scar | left arm | 2 | no | yes | no |
+- skills: Shooting=4, Melee=0, Construction=1, Mining=3, Cooking=7 Major, Plants=5, Animals=10 Major, Crafting=7 Minor, Artistic=2, Medicine=4, Social=disabled, Intellectual=3
+- traits: Kind, Lazy
+- work:
+  - manual_priorities: yes
+  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, BasicWorker=3, Handling=3, Cooking=3, Hunting=3, Smithing=3, Tailoring=3, Fishing=3, Hauling=3, Cleaning=3
+  - cannot_do: Childcare, Warden
 - schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
 - schedule_now: Anything
 - gear:
   - apparel: Synthread pants (normal), Synthread T-shirt (normal)
 
-### Colonist14
-- location: map 0 (home)
-- full_name: Name32 'Colonist14' Name33
-- age: 32
-- health_pct: 1
-- downed: no
-- drafted: no
-- capacities: Consciousness=1, Moving=1, Manipulation=1, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: War refugee
-- adulthood: Joywire artist
-- incapable_of: ManualDumb, Violent
-- ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.978, joy=0.596
-- mood_thoughts:
-  | label | mood_offset | count |
-  |---|---|---|
-  | Ate lavish meal | 12 | 1 |
-  | Slept outside | -4 | 1 |
-  | Slept in the cold | -4 | 1 |
-  | Ate without table | -3 | 1 |
-  | High expectations | 6 | 1 |
-- skills: Shooting=disabled, Melee=disabled, Construction=2, Mining=0, Cooking=6 Major, Plants=3, Animals=0, Crafting=7 Major, Artistic=7 Major, Medicine=5 Minor, Social=4, Intellectual=6 Minor
-- traits: Slothful, Gourmand, Chemical fascination
-- work:
-  - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Cooking=3, Smithing=3, Tailoring=3, Art=3, Crafting=3, Research=3
-  - cannot_do: Hunting, Hauling, Cleaning
-- schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
-- schedule_now: Anything
-- gear:
-  - apparel: Synthread button-down shirt (normal), Synthread pants (normal)
-
 ### Colonist15
 - location: map 0 (home)
 - full_name: Name35 Colonist15
-- age: 34
+- age: 35
 - health_pct: 0.883
 - downed: no
 - drafted: no
-- capacities: Consciousness=0.99, Moving=0.98, Manipulation=0.99, Talking=0.99, Eating=0.99, Sight=1, Hearing=1, Breathing=0.95, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: Industrial orphan
-- adulthood: Conceptual artist
-- incapable_of: Caring, Social, Hauling
+- capacities: Consciousness=0.98, Moving=0.98, Manipulation=0.98, Talking=0.98, Eating=0.98, Sight=1, Hearing=1, Breathing=1, BloodFiltration=0.85, BloodPumping=1, Metabolism=0.92
+- childhood: War refugee
+- adulthood: Navy scientist
+- incapable_of: Violent
 - ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.947, joy=0.54
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.96, joy=0.587
 - mood_thoughts:
   | label | mood_offset | count |
   |---|---|---|
-  | Slept outside | -4 | 1 |
+  | Ate lavish meal | 12 | 1 |
   | Slept in the cold | -4 | 1 |
+  | Observed corpse | -4 | 1 |
+  |  | 0 | 1 |
+  | Sweaty | -4 | 1 |
+  | Opinion of my husband Colonist13 | 3 | 1 |
+  | Sleeping alone | -4 | 1 |
   | Minor pain | -5 | 1 |
   | High expectations | 6 | 1 |
 - injuries:
-  | label | part | severity | bleeding | permanent | needs_treatment |
+  | label | severity | bleeding | permanent | needs_treatment | part |
   |---|---|---|---|---|---|
-  | Crack | ribcage | 3 | no | no | yes |
-  | Cut | torso | 6 | yes | no | yes |
-- skills: Shooting=0, Melee=2 Minor, Construction=0, Mining=6 Minor, Cooking=0, Plants=2 Minor, Animals=1, Crafting=9 Major, Artistic=10 Major, Medicine=disabled, Social=disabled, Intellectual=1
-- traits: Volatile, Slothful, Slowpoke
+  | Psychite addiction (26%) | 0.736 | no | no | no |  |
+  | Cut | 3 | yes | no | yes | liver |
+  | Cut | 6 | yes | no | yes | torso |
+- skills: Shooting=disabled, Melee=disabled, Construction=4 Minor, Mining=4, Cooking=9 Major, Plants=2, Animals=3, Crafting=4, Artistic=3, Medicine=1, Social=3, Intellectual=12 Major
+- traits: Gourmand, Slow learner
 - work:
   - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, BasicWorker=3, Growing=3, Mining=3, Smithing=3, Tailoring=3, Art=3, Crafting=3, Cleaning=3
-  - cannot_do: Doctor, Childcare, Warden, Hauling
+  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Cooking=3, Construction=3, Mining=3, Smithing=3, Hauling=3, Cleaning=3, DarkStudy=3, Research=3
+  - cannot_do: Hunting
 - schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
 - schedule_now: Anything
 - gear:
-  - apparel: Synthread pants (normal), Synthread T-shirt (normal 98%)
+  - apparel: Synthread pants (normal), Synthread parka (normal 99%)
 - relationships:
   | relation | with |
   |---|---|
-  | Parent | Colonist14 |
+  | Spouse | Colonist13 |
+  | Parent | Colonist16 |
 
 ### Colonist16
 - location: map 0 (home)
-- full_name: Name37 'Colonist16' Name38
-- age: 30
+- full_name: Colonist16 Name37
+- age: 56
 - health_pct: 1
 - downed: no
 - drafted: no
-- capacities: Consciousness=1, Moving=1, Manipulation=1, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: Jungle kid
-- adulthood: Aromatherapist
-- incapable_of: None
+- capacities: Consciousness=0.98, Moving=0.36, Manipulation=0.58, Talking=0.98, Eating=0.98, Sight=1, Hearing=1, Breathing=0.9, BloodFiltration=1, BloodPumping=1, Metabolism=1
+- childhood: Caveworld tender
+- adulthood: Conceptual artist
+- incapable_of: Caring, Social, Hauling
 - ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.933, joy=0.564
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.974, joy=0.598
 - mood_thoughts:
   | label | mood_offset | count |
   |---|---|---|
   | Ate lavish meal | 12 | 1 |
-  | Ate without table | -3 | 1 |
+  | Slept outside | -4 | 1 |
+  | Slept in the cold | -4 | 1 |
   | Observed corpse | -4 | 1 |
-  | High expectations | 6 | 1 |
-- skills: Shooting=0, Melee=1, Construction=0, Mining=2, Cooking=8 Major, Plants=6, Animals=8 Major, Crafting=3, Artistic=0, Medicine=4, Social=3, Intellectual=0
-- traits: Fast walker
-- work:
-  - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, Doctor=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Handling=3, Cooking=3, Growing=3, PlantCutting=3, Fishing=3, Hauling=3, Cleaning=3
-- schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
-- schedule_now: Anything
-- gear:
-  - apparel: Synthread pants (normal), Synthread button-down shirt (normal)
-
-### Colonist17
-- location: map 0 (home)
-- full_name: Name40 'Colonist17' Name41
-- age: 75
-- health_pct: 1
-- downed: no
-- drafted: no
-- capacities: Consciousness=1, Moving=0.7, Manipulation=0.9, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
-- childhood: Orphaned acrobat
-- adulthood: Mercenary captain
-- incapable_of: Caring, Cleaning
-- ideo: Ideoligion
-- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.969, joy=0.574
-- mood_thoughts:
-  | label | mood_offset | count |
-  |---|---|---|
-  | Ate lavish meal | 12 | 1 |
   | Undergrounder outdoors | -3 | 1 |
   | Pessimist | -6 | 1 |
   | High expectations | 6 | 1 |
 - injuries:
   | label | part | severity | bleeding | permanent | needs_treatment |
   |---|---|---|---|---|---|
+  | Asthma (minor) | right lung | 0.001 | no | no | yes |
+  | Asthma (minor) | left lung | 0.001 | no | no | yes |
   | Bad back | spine | 0.001 | no | no | no |
-- skills: Shooting=6 Minor, Melee=4, Construction=2, Mining=3, Cooking=3, Plants=3, Animals=2, Crafting=4, Artistic=1, Medicine=disabled, Social=13 Major, Intellectual=3
-- traits: Undergrounder, Pessimist, Psychopath
+  | Frail | torso | 0.001 | no | no | no |
+- skills: Shooting=0, Melee=4 Minor, Construction=2, Mining=2, Cooking=4 Minor, Plants=10 Major, Animals=4, Crafting=8 Minor, Artistic=13 Major, Medicine=disabled, Social=disabled, Intellectual=1
+- traits: Undergrounder, Pessimist
 - work:
   - manual_priorities: yes
-  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, BasicWorker=3, Warden=3, Cooking=3, Hunting=3, Smithing=3, Tailoring=3, Crafting=3, Hauling=3
-  - cannot_do: Doctor, Childcare, Cleaning
+  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, BasicWorker=3, Growing=3, PlantCutting=3, Smithing=3, Tailoring=3, Art=3, Crafting=3, Cleaning=3
+  - cannot_do: Doctor, Childcare, Warden, Hauling
 - schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
 - schedule_now: Anything
 - gear:
-  - apparel: Synthread button-down shirt (normal), Synthread pants (normal)
+  - apparel: Synthread T-shirt (normal), Synthread pants (normal)
+
+### Colonist17
+- location: map 0 (home)
+- full_name: Name39 Colonist17
+- age: 48
+- health_pct: 1
+- downed: no
+- drafted: no
+- capacities: Consciousness=1, Moving=1, Manipulation=1, Talking=1, Eating=1, Sight=1, Hearing=1, Breathing=1, BloodFiltration=1, BloodPumping=1, Metabolism=1
+- childhood: Medieval slave
+- adulthood: Slaughterer
+- incapable_of: None
+- ideo: Ideoligion
+- needs: mood=0.5, mood_break_min=0.35, food=0.8, rest=0.914, joy=0.59
+- mood_thoughts:
+  | label | mood_offset | count |
+  |---|---|---|
+  | Ate lavish meal | 12 | 1 |
+  | Slept outside | -4 | 1 |
+  | Slept in the cold | -4 | 1 |
+  | High expectations | 6 | 1 |
+- skills: Shooting=8 Major, Melee=0, Construction=5 Minor, Mining=7 Major, Cooking=4, Plants=7 Minor, Animals=11 Major, Crafting=0, Artistic=4, Medicine=1, Social=2, Intellectual=0
+- traits: Masochist, Creepy breathing
+- work:
+  - manual_priorities: yes
+  - priorities: Firefighter=3, Patient=3, PatientBedRest=3, Childcare=3, BasicWorker=3, Handling=3, Hunting=3, Growing=3, Mining=3, PlantCutting=3, Fishing=3, Hauling=3, Cleaning=3
+- schedule: Sleep 0-5, Anything 6-21, Sleep 22-23
+- schedule_now: Anything
+- gear:
+  - apparel: Synthread T-shirt (normal), Synthread pants (normal)
+- relationships:
+  | relation | with |
+  |---|---|
+  | Lover | Flebe |
 

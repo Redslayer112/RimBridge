@@ -1,0 +1,68 @@
+name: release-verify
+# Re-checks every published release from the outside: the assets that players download, not the files that were uploaded from.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to verify (for example v0.7.0)
+        required: true
+permissions:
+  contents: read
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the release assets
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl
+      - name: Checksums match
+        run: cd dl && sha256sum -c RimBridge.zip.sha256 rimbridge-mcp.tgz.sha256
+      - name: The mod archive holds exactly the three expected files, without test hooks, at the tag's version
+        run: |
+          mkdir x && cd x && unzip -q ../dl/RimBridge.zip && cd ..
+          test "$(find x -type f | sort | tr '\n' ' ')" = "x/RimBridge/1.6/Assemblies/RimBridge.Core.dll x/RimBridge/1.6/Assemblies/RimBridge.dll x/RimBridge/About/About.xml " || { find x -type f; exit 1; }
+          python3 scripts/check-no-hooks.py x/RimBridge/1.6/Assemblies/RimBridge.dll x/RimBridge/1.6/Assemblies/RimBridge.Core.dll
+          grep -q "<modVersion>${TAG#v}</modVersion>" x/RimBridge/About/About.xml
+      - name: The intro video is attached
+        run: test -s dl/rimbridge-intro.mp4
+  install:
+    needs: assets
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install the MCP server from the release asset
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dl --pattern rimbridge-mcp.tgz --pattern RimBridge.zip
+          npm install -g ./dl/rimbridge-mcp.tgz
+          test "$(rimbridge-mcp --version)" = "${TAG#v}"
+      - name: init --install-mod installs the mod from the published release into a game folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/RimWorld/Mods"
+          rimbridge-mcp init --game-dir "$RUNNER_TEMP/RimWorld" --install-mod
+          ls "$RUNNER_TEMP/RimWorld/Mods/RimBridge/1.6/Assemblies"
+          node -e "
+            const {createHash}=require('crypto'),fs=require('fs'),p=require('path');
+            const h=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+            const d=p.join(process.env.RUNNER_TEMP,'RimWorld','Mods','RimBridge','1.6','Assemblies','RimBridge.dll');
+            if(!fs.existsSync(d)) { console.error('RimBridge.dll was not installed'); process.exit(1); }
+            console.log('installed RimBridge.dll sha256', h(d));"
+      - name: The connection check reports a clear message while no game runs
+        run: |
+          set +e
+          rimbridge-mcp --check; code=$?
+          test "$code" -eq 1

@@ -11,10 +11,10 @@ namespace RimBridge.Core
     /// </summary>
     public sealed class BridgeServer
     {
-        public const string ModVersion = "0.5.1";
+        public const string ModVersion = "0.7.0";
         public const long FreshMs = 10000;
 
-        public static readonly string[] SectionOrder = { "colony", "world", "colonists", "threats", "resources", "power", "farms", "infrastructure", "animals", "map", "environment", "tile", "growth", "access", "maps", "world_map", "alerts", "message_log", "trade", "quests", "incidents" };
+        public static readonly string[] SectionOrder = { "colony", "world", "colonists", "threats", "resources", "power", "farms", "infrastructure", "animals", "map", "environment", "tile", "growth", "access", "maps", "world_map", "alerts", "message_log", "trade", "quests", "incidents", "assignments", "bills" };
 
         private readonly SnapshotStore store;
         private readonly EventBuffer events;

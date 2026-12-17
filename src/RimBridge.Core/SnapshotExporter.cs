@@ -38,6 +38,8 @@ namespace RimBridge.Core
             {"trade", "open trade window offers and prices"},
             {"quests", "offered and active quests with rewards"},
             {"incidents", "queued incidents (only with fair mode off)"},
+            {"assignments", "Assign tab: outfit, drug, food and reading policies, allowed areas and each colonist's assignments"},
+            {"bills", "production bills on every workbench"},
             {"events", "recent letters and mental breaks (polled)"},
         };
 

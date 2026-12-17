@@ -170,7 +170,7 @@ namespace RimBridge
 
         // Sections that change slowly are rebuilt less often than once a second.
         private static readonly Dictionary<string, int> SlowerSections = new Dictionary<string, int>
-        { { "world_map", 5000 }, { "infrastructure", 3000 }, { "farms", 3000 } };
+        { { "world_map", 5000 }, { "infrastructure", 3000 }, { "farms", 3000 }, { "assignments", 3000 }, { "bills", 3000 } };
         private sealed class CachedSection { public long BuiltMs, Ms; public string Json; public int Tick; }
         private readonly Dictionary<string, CachedSection> cache = new Dictionary<string, CachedSection>();
 
@@ -205,6 +205,8 @@ namespace RimBridge
                 new KeyValuePair<string, Func<string>>("trade", () => Collectors.Trade(map)),
                 new KeyValuePair<string, Func<string>>("quests", () => Collectors.Quests()),
                 new KeyValuePair<string, Func<string>>("incidents", () => Collectors.Incidents()),
+                new KeyValuePair<string, Func<string>>("assignments", () => Collectors.Assignments(map)),
+                new KeyValuePair<string, Func<string>>("bills", () => Collectors.Bills(map)),
             };
             foreach (var kv in fast)
             {

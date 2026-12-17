@@ -32,7 +32,7 @@ before(async () => {
     const u = new URL(req.url ?? '/', 'http://x');
     const send = (code: number, body: string, type = 'application/json') => { res.writeHead(code, { 'content-type': type }); res.end(body); };
     if (req.headers.authorization !== `Bearer ${TOKEN}`) return send(401, '{}');
-    if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.5.1', game_loaded: true, stale: false, fair_mode: true, game_version: '1.6.4633', tick: envelope.tick, snapshot_age_ms: 10 }));
+    if (u.pathname === '/health') return send(200, JSON.stringify({ ok: true, mod_version: '0.7.0', game_loaded: true, stale: false, fair_mode: true, game_version: '1.6.4633', tick: envelope.tick, snapshot_age_ms: 10 }));
     const name = u.pathname.slice(1);
     const asMd = u.searchParams.get('format') === 'md';
     if (name === 'all-info' && asMd) {
@@ -81,6 +81,20 @@ test('colonist summary has one row per colonist and the work/schedule tables lis
   assert.match(work, /Manual priorities/);
   for (const c of colonists) assert.ok(work.includes(`| ${c.name} |`) && work.includes(c.schedule), `work table lacks ${c.name}`);
   golden('get_colonists', summary); golden('get_work_schedules', work);
+});
+
+test('assignments, bills and animals list every real row', async () => {
+  const a = fixture('assignments'), b = fixture('bills'), an = fixture('animals');
+  const asg = text(await call('get_assignments'));
+  for (const c of a.colonists) assert.ok(asg.includes(`| ${c.name} |`), `assignments lack ${c.name}`);
+  for (const p of a.outfits) assert.ok(asg.includes(`${p.name} (${p.colonists})`), `outfit ${p.name}`);
+  const bills = text(await call('get_bills'));
+  assert.match(bills, new RegExp(`${b.total_bills} bills on ${b.workbenches.length} workbenches`));
+  for (const bench of b.workbenches) assert.ok(bills.includes(`### ${bench.bench}`), `bench ${bench.bench}`);
+  const animals = text(await call('get_animals'));
+  for (const t of an.training) assert.ok(animals.includes(`| ${t.name} |`), `animal ${t.name}`);
+  assert.ok(!/undefined|\[object Object\]|NaN/.test(asg + bills + animals), 'no unrendered values');
+  golden('get_assignments', asg); golden('get_bills', bills); golden('get_animals', animals);
 });
 
 test('quest reward comparison adds split stacks and lists every option', async () => {

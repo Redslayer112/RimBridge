@@ -166,6 +166,13 @@ namespace RimBridge
             w.Prop("finished", done).Prop("total", total);
             w.Name("available_now").BeginArray();
             foreach (ResearchProjectDef p in DefDatabase<ResearchProjectDef>.AllDefsListForReading.Where(p => !p.IsFinished && p.CanStartNow).Take(25)) w.Value(p.defName);
+            w.EndArray();
+            w.Name("available").BeginArray();
+            foreach (ResearchProjectDef p in DefDatabase<ResearchProjectDef>.AllDefsListForReading.Where(p => !p.IsFinished && p.CanStartNow).Take(25))
+            {
+                ResearchProjectDef rp = p;
+                w.BeginObject().Prop("def", rp.defName).Prop("label", Clean(rp.label)).Prop("cost", Math.Round(rp.CostApparent)).Prop("tech_level", rp.techLevel.ToString()).EndObject();
+            }
             w.EndArray().EndObject();
             return w.EndObject().ToString();
         }
@@ -186,6 +193,7 @@ namespace RimBridge
             w.Name("slaves").BeginArray();
             foreach (Pawn p in map.mapPawns.SlavesOfColonySpawned) w.Value(p.LabelShort);
             w.EndArray();
+            w.Name("training").Raw(AnimalTraining(map));
             return w.EndObject().ToString();
         }
     }

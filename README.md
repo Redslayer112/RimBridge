@@ -37,6 +37,14 @@ Example prompt: *"Install RimBridge by following https://raw.githubusercontent.c
 
 The agent downloads and verifies the release, installs the mod and the connector, registers it with itself and checks the connection. One step stays manual: enabling **RimBridge** in the game's Mods list.
 
+### One command
+Requires [Node.js](https://nodejs.org) (LTS version). Download **rimbridge-mcp.tgz** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest), then in a terminal in the download folder:
+```
+npm install -g ./rimbridge-mcp.tgz
+rimbridge-mcp init --install-mod
+```
+`init` finds the RimWorld folder, installs the mod after verifying its checksum and registers the connector with Claude Code and Codex. `--dry-run` shows the steps first. Enabling **RimBridge** in the game's Mods list stays a manual step.
+
 ### Manual method
 1. Download **RimBridge.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
 2. Unzip it into the RimWorld **Mods** folder. In Steam: right-click RimWorld > Manage > *Browse local files* > *Mods*.
@@ -53,7 +61,7 @@ One-time requirement: [Node.js](https://nodejs.org) (LTS version).
    ```
    npm install -g ./rimbridge-mcp.tgz
    ```
-3. Register the connector with the agent:
+3. Register the connector with the agent (`rimbridge-mcp init` does this for Claude Code and Codex):
 
 <details>
 <summary><b>Claude Code</b></summary>

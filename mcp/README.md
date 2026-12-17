@@ -24,7 +24,15 @@ npm ci && npm run build
 node dist/index.js --check
 ```
 
-## Register with an agent
+## One-command setup
+```bash
+rimbridge-mcp init                 # register with Claude Code and Codex (whichever are on the PATH)
+rimbridge-mcp init --install-mod   # also install the mod: download, verify the SHA-256, extract into the Mods folder
+rimbridge-mcp init --dry-run       # show the steps without changing anything
+```
+Options: `--agent claude|codex|all`, `--game-dir <folder>` (default: found in the Steam libraries, or `RIMWORLD_DIR`). The archive reader refuses paths that leave the mod folder, and a folder of another mod named `RimBridge` is never overwritten.
+
+## Register with an agent (manual)
 ```bash
 claude mcp add rimbridge -- rimbridge-mcp     # Claude Code
 codex mcp add rimbridge -- rimbridge-mcp      # Codex
@@ -46,6 +54,9 @@ All tools are read-only. Every result starts with a banner showing the game tick
 | `get_colony_overview` | one-call snapshot: time, wealth, weather, alerts, threats, resources, power, colonist table |
 | `get_colonists` | compact table (mood against break point, health, state, best skills, worst thoughts) or `detail: full`; filter by `names` |
 | `get_work_schedules` | the Work tab (priorities, work a colonist cannot do) and the Schedule tab (24-hour assignments) per colonist |
+| `get_assignments` | the Assign tab: outfit, drug, food and reading policy, allowed area and response to threats per colonist, plus the policies and areas that exist |
+| `get_bills` | production bills on every workbench: amount, suspended or paused state, ingredient and skill range |
+| `get_animals` | colony animals with training (learned, can still learn, master, area), prisoners and slaves |
 | `get_alerts` | the game's alert list with explanations plus recent messages |
 | `get_quests` | offered and active quests, expiry, unmet requirements |
 | `compare_quest_rewards` | items and market value of each reward option, best marked |

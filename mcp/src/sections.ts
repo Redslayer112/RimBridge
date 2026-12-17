@@ -1,7 +1,7 @@
 /** Data sections the RimBridge mod serves (kept in step with BridgeServer.SectionOrder in the C# project). */
 export const SECTIONS = [
   'colony', 'world', 'colonists', 'threats', 'resources', 'power', 'farms', 'infrastructure', 'animals', 'map',
-  'environment', 'tile', 'growth', 'access', 'maps', 'world_map', 'alerts', 'message_log', 'trade', 'quests', 'incidents',
+  'environment', 'tile', 'growth', 'access', 'maps', 'world_map', 'alerts', 'message_log', 'trade', 'quests', 'incidents', 'assignments', 'bills',
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
@@ -14,7 +14,7 @@ export const SECTION_HELP: Record<Section, string> = {
   power: 'generation, consumption and batteries',
   farms: 'growing zones and hydroponics',
   infrastructure: 'buildings, zones, rooms and research',
-  animals: 'colony animals, prisoners and slaves',
+  animals: 'colony animals with training, prisoners and slaves',
   map: 'biome, weather and temperature of the home map',
   environment: 'room temperatures, terrain, water and pollution',
   tile: 'visible ore, trees, plants, wild animals and soil',
@@ -27,6 +27,8 @@ export const SECTION_HELP: Record<Section, string> = {
   trade: 'open trade window offers and prices',
   quests: 'offered and active quests with reward options',
   incidents: 'queued incidents (only with fair mode off)',
+  assignments: 'Assign tab: outfit, drug, food and reading policies, allowed areas and each colonist\'s assignments',
+  bills: 'production bills on every workbench',
 };
 
 export const isSection = (s: string): s is Section => (SECTIONS as readonly string[]).includes(s);

@@ -15,39 +15,30 @@ Find the RimWorld installation folder and its `Mods` subfolder, then confirm the
 - Windows (Steam): `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods`
 - macOS and other installs (GOG, Epic, custom libraries): the user supplies the path. In Steam, *Browse local files* opens the installation folder.
 
-## 2. Download and verify
-Assets of the latest release (`https://github.com/Redslayer112/RimBridge/releases/latest/download/<name>`):
-
-| asset | content |
-|---|---|
-| `RimBridge.zip`, `RimBridge.zip.sha256` | the mod |
-| `rimbridge-mcp.tgz`, `rimbridge-mcp.tgz.sha256` | the MCP server (needs Node.js 20 or newer) |
-
+## 2. Install the connector
+`node --version` must report 20 or newer; otherwise the user is asked to install Node.js (LTS). Assets of the latest release (`https://github.com/Redslayer112/RimBridge/releases/latest/download/<name>`) have stable names. npm 12 refuses to install from a URL by default, so the file is downloaded and verified first:
 ```bash
 cd "$(mktemp -d)"
 base=https://github.com/Redslayer112/RimBridge/releases/latest/download
-for f in RimBridge.zip RimBridge.zip.sha256 rimbridge-mcp.tgz rimbridge-mcp.tgz.sha256; do curl -fsSLO "$base/$f"; done
-sha256sum -c RimBridge.zip.sha256 rimbridge-mcp.tgz.sha256        # macOS: shasum -a 256 -c ...; Windows: Get-FileHash -Algorithm SHA256
-```
-Both lines must report `OK`.
-
-## 3. Install the mod
-Unzip `RimBridge.zip` into the confirmed Mods folder so that `Mods/RimBridge/About/About.xml` exists. An existing `Mods/RimBridge` folder is an earlier version: the user is asked before it is replaced, and only that folder is touched.
-
-## 4. Install the connector
-`node --version` must report 20 or newer; otherwise the user is asked to install Node.js (LTS). Then:
-```bash
+for f in rimbridge-mcp.tgz rimbridge-mcp.tgz.sha256; do curl -fsSLO "$base/$f"; done
+sha256sum -c rimbridge-mcp.tgz.sha256        # macOS: shasum -a 256 -c ...; Windows: Get-FileHash -Algorithm SHA256
 npm install -g ./rimbridge-mcp.tgz
 rimbridge-mcp --version
 ```
-npm 12 refuses to install from a URL by default, which is why the file is downloaded first.
+The checksum line must report `OK`.
 
-## 5. Register the connector with the agent
-- Claude Code: `claude mcp add rimbridge -- rimbridge-mcp`
-- Codex: `codex mcp add rimbridge -- rimbridge-mcp`
-- Other harnesses and MCP clients: a stdio server with the command `rimbridge-mcp`.
+## 3. Install the mod and register the connector
+`rimbridge-mcp init` performs both steps. A dry run first shows what would happen; the Mods folder confirmed in step 1 is passed explicitly:
+```bash
+rimbridge-mcp init --install-mod --game-dir "<RimWorld folder>" --dry-run
+rimbridge-mcp init --install-mod --game-dir "<RimWorld folder>"
+```
+What it does:
+- downloads `RimBridge.zip` and `RimBridge.zip.sha256`, refuses an archive whose SHA-256 differs or whose paths leave the mod folder, and extracts it to `Mods/RimBridge` (an existing RimBridge installation is replaced; a folder of another mod with that name is refused);
+- registers the server with Claude Code (`claude mcp add --scope user`) and Codex (`codex mcp add`) when they are on the PATH, and skips an agent that already has it;
+- reports the installed mod version and whether the token file exists.
 
-The agent may need a restart or a new session before the tools appear.
+`--agent claude|codex|all` limits the registration; without a supported agent on the PATH the stdio command `rimbridge-mcp` is registered by hand in the harness. The agent may need a restart or a new session before the tools appear. A user who prefers a manual installation unzips `RimBridge.zip` (verified against `RimBridge.zip.sha256`) into the Mods folder so that `Mods/RimBridge/About/About.xml` exists.
 
 ## 6. Manual step for the user
 The user starts RimWorld, opens **Mods**, enables **RimBridge**, restarts the game when prompted and loads a colony. **Options > Run in background** is recommended so data stays live while the window is not in focus.

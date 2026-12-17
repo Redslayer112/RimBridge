@@ -6,71 +6,68 @@
 
 ## trader
 
-- name: Mass Driver Consortium of FactionI
+- name: Allen Securities of FactionI
 - kind: exotic goods trader
 - faction: FactionI
 - negotiator: Colonist07
 - gift_mode: no
 - currency: silver
-- trader_currency_amount: 3120
+- trader_currency_amount: 2193
 
 ## player_can_buy
 
 | item | label | count | price_each |
 |---|---|---|---|
-| ComponentIndustrial | component | 13 | 38.8 |
-| ComponentSpacer | advanced component | 4 | 242 |
-| Gold | gold | 290 | 12.1 |
-| Plasteel | plasteel | 388 | 10.9 |
-| Bioferrite | bioferrite | 65 | 0.9 |
-| MedicineUltratech | glitterworld medicine | 19 | 60.5 |
-| Neutroamine | neutroamine | 355 | 7.3 |
+| Chicken | Rooster 13 (male, 0) | 1 | 60.5 |
+| Chicken | Hen 35 (female, 0) | 1 | 60.5 |
+| ComponentIndustrial | component | 10 | 38.8 |
+| ComponentSpacer | advanced component | 3 | 242 |
+| Gold | gold | 384 | 12.1 |
+| Plasteel | plasteel | 285 | 10.9 |
+| Bioferrite | bioferrite | 42 | 0.9 |
+| MedicineUltratech | glitterworld medicine | 25 | 60.5 |
+| Neutroamine | neutroamine | 361 | 7.3 |
 | ShuttleEngine | shuttle engine | 1 | 3028 |
-| MetalbloodSerum | metalblood serum | 13 | 242 |
-| WakeUp | wake-up | 76 | 42.4 |
-| Yayo | yayo | 112 | 25.4 |
-| GoJuice | go-juice | 51 | 64.2 |
+| JuggernautSerum | juggernaut serum | 11 | 242 |
+| DeathrestCapacitySerum | deathrest capacity serum | 3 | 1211 |
+| WakeUp | wake-up | 62 | 42.4 |
+| MindNumbSerum | mind-numb serum | 37 | 96.9 |
+| Techprint_JumpPack | techprint (jump packs) | 1 | 2422 |
 | Techprint_CircadianInfluence | techprint (circadian influence) | 1 | 2422 |
 | Techprint_SpecializedLimbs | techprint (specialized limbs) | 1 | 1211 |
-| Techprint_NeuralComputation | techprint (neural computation) | 1 | 2422 |
-| TextBook | A Primer on Name40 and Name40 (excellent) | 1 | 291 |
-| Schematic | Formal Apparel: Part II (excellent) | 1 | 272 |
-| Novel | Smith by the University (good) | 1 | 242 |
-| Tome | Pokeek's Testimony (normal) | 1 | 303 |
-| HandTalon | hand talon | 1 | 430 |
-| NuclearStomach | nuclear stomach | 1 | 1247 |
-| BionicSpine | bionic spine | 1 | 1247 |
-| LearningAssistant | learning assistant | 1 | 1247 |
+| TextBook | Lingard's Discoveries in Building (normal) | 1 | 194 |
+| TextBook | Key Concepts in Communication Skills (normal) | 1 | 194 |
+| Schematic | The Toolbox of Fundamentals of Haunting Pulse Munitions (normal) | 1 | 182 |
+| Novel | Goat's Saw (normal) | 1 | 194 |
+| Tome | Axle's Krimi-Cypher (good) | 1 | 375 |
+| BionicEar | bionic ear | 1 | 951 |
+| Immunoenhancer | immunoenhancer | 1 | 1247 |
+| CochlearImplant | cochlear implant | 1 | 266 |
 | TubeTelevision | tube television | 1 | 381 |
-| MegascreenTelevision | megascreen television | 1 | 1798 |
 | FlatscreenTelevision | flatscreen television | 1 | 1114 |
+| MegascreenTelevision | megascreen television | 1 | 1798 |
 | Telescope | telescope | 1 | 424 |
-| SculptureSmall | wooden small sculpture (normal) | 1 | 128 |
-| Statue | steel statue (good) | 1 | 303 |
-| Statue | marble statue (normal) | 1 | 176 |
+| SculptureGrand | sandstone grand sculpture (normal) | 1 | 939 |
+| SculptureSmall | wooden small sculpture (good) | 1 | 159 |
+| SculptureGrand | marble grand sculpture (good) | 1 | 1205 |
+| SculptureGrand | granite grand sculpture (normal) | 1 | 1029 |
 | SculptureTerror | wooden terror sculpture (normal) | 1 | 237 |
-| SculptureSmall | marble small sculpture (good) | 1 | 181 |
-| SculptureLarge | steel large sculpture (excellent) | 1 | 539 |
-| SculptureTerror | wooden terror sculpture (good) | 1 | 297 |
-| SculptureGrand | steel grand sculpture (normal) | 1 | 1381 |
-| Neurotrainer_Medicine | skilltrainer (medical) | 1 | 908 |
-| Neurotrainer_Medicine | skilltrainer (medical) | 1 | 908 |
-| Neurotrainer_Artistic | skilltrainer (artistic) | 1 | 908 |
-| Neurotrainer_Social | skilltrainer (social) | 1 | 908 |
-| Neurotrainer_Social | skilltrainer (social) | 1 | 908 |
-| Psytrainer_BlindingPulse | psytrainer (blinding pulse) | 1 | 484 |
-| Psytrainer_BlindingPulse | psytrainer (blinding pulse) | 1 | 484 |
-| PsychicAnimalPulser | psychic animal pulser | 1 | 848 |
+| SculptureGrand | wooden grand sculpture (normal) | 1 | 902 |
+| Psytrainer_WordOfJoy | psytrainer (word of joy) | 1 | 484 |
+| Psytrainer_WordOfJoy | psytrainer (word of joy) | 1 | 484 |
+| Psytrainer_Neuroquake | psytrainer (neuroquake) | 1 | 1211 |
+| Psytrainer_Wallraise | psytrainer (wallraise) | 1 | 848 |
+| Psytrainer_Berserk | psytrainer (berserk) | 1 | 1029 |
+| Psytrainer_Berserk | psytrainer (berserk) | 1 | 1029 |
+| Apparel_PsychicShockLance | psychic shock lance | 1 | 666 |
 | Apparel_PsychicInsanityLance | psychic insanity lance | 1 | 787 |
-| Genepack | genepack (susceptible) | 1 | 363 |
-| Genepack | genepack (ageless +1) | 1 | 1211 |
-| Genepack | genepack (cool) | 1 | 363 |
-| Genepack | genepack (grayless hair) | 1 | 363 |
-| ArchiteCapsule | archite capsule | 2 | 848 |
-| DeathrestCapacitySerum | deathrest capacity serum | 1 | 1211 |
-| PoluxSeed | polux seed | 1 | 1453 |
-| Goat | goat doe (female, 5) | 1 | 242 |
-| Goat | goat (male, 6) | 1 | 242 |
+| PsychicAnimalPulser | psychic animal pulser | 1 | 848 |
+| PsychicSoothePulser | psychic soothe pulser | 1 | 727 |
+| Genepack | genepack (very happy) | 1 | 363 |
+| Genepack | genepack (slow) | 1 | 363 |
+| Genepack | genepack (great cooking) | 1 | 363 |
+| Genepack | genepack (bearded +1) | 1 | 303 |
+| ArchiteCapsule | archite capsule | 1 | 848 |
 
 ## player_can_sell
 
@@ -152,4 +149,4 @@
 
 | name | faction |
 |---|---|
-| Mass Driver Consortium of FactionI (exotic goods trader) | FactionI |
+| Allen Securities of FactionI (exotic goods trader) | FactionI |

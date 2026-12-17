@@ -14,9 +14,9 @@
 | Colonist09 | 63% (28 pts above break) | 100% (1 condition, 1 permanent) |  | DoBill | Cooking 19 Major, Melee 12 Major, Plants 10 | Fast learner, Gourmand | Colonist's organ harvested (-8.8); Was imprisoned (-6) | map 0 (home) |
 | Colonist10 | 100% (65 pts above break) | 100% (10 conditions) |  | Deconstruct | Artistic 13 Major, Crafting 12 Major, Intellectual 12 Minor | Greedy | Colonist's organ harvested (-8.8); Ate without table (-3) | map 0 (home) |
 | Colonist11 | 56% (21 pts above break) | 45% (18 conditions) | DOWNED | LayDown | Social 11 Major, Melee 9 Major | Psychically sensitive | My organ harvested (-30); Intense pain (-15) | map 0 (home) |
-| Colonist12 | 50% (15 pts above break) | 88% (2 need treatment, 2 bleeding) |  |  | Artistic 13 Major | Fast learner | Minor pain (-5); Slept outside (-4) | map 0 (home) |
-| Colonist13 | 50% (15 pts above break) | 100% (1 condition, 1 permanent) |  |  | Social 12 Major | Careful shooter, Hard worker | Minor pain (-5) | map 0 (home) |
-| Colonist14 | 50% (15 pts above break) | 100% |  |  |  | Slothful, Gourmand, Chemical fascination | Slept outside (-4); Slept in the cold (-4) | map 0 (home) |
-| Colonist15 | 50% (15 pts above break) | 88% (2 need treatment, 1 bleeding) |  |  | Artistic 10 Major, Crafting 9 Major | Volatile, Slothful, Slowpoke | Minor pain (-5); Slept outside (-4) | map 0 (home) |
-| Colonist16 | 50% (15 pts above break) | 100% |  |  | Cooking 8 Major, Animals 8 Major | Fast walker | Observed corpse (-4); Ate without table (-3) | map 0 (home) |
-| Colonist17 | 50% (15 pts above break) | 100% (1 condition) |  |  | Social 13 Major | Undergrounder, Pessimist, Psychopath | Pessimist (-6); Undergrounder outdoors (-3) | map 0 (home) |
+| Colonist12 | 50% (15 pts above break) | 93% (2 need treatment, 1 bleeding) |  |  | Animals 11 Major, Melee 9 | Misogynist, Psychopath | Minor pain (-5); Ate without table (-3) | map 0 (home) |
+| Colonist13 | 50% (15 pts above break) | 100% (1 condition, 1 permanent) |  |  | Shooting 11 Major, Animals 9 Minor, Medicine 8 Minor | Jogger, Trigger-happy | Slept in the cold (-4); Sleeping alone (-4) | map 0 (home) |
+| Colonist14 | 50% (15 pts above break) | 100% (1 condition, 1 permanent) |  |  | Animals 10 Major | Kind, Lazy | Slept outside (-4); Observed corpse (-4) | map 0 (home) |
+| Colonist15 | 50% (15 pts above break) | 88% (2 need treatment, 2 bleeding) |  |  | Intellectual 12 Major, Cooking 9 Major | Gourmand, Slow learner | Minor pain (-5); Slept in the cold (-4) | map 0 (home) |
+| Colonist16 | 50% (15 pts above break) | 100% (2 need treatment) |  |  | Artistic 13 Major, Plants 10 Major, Crafting 8 Minor | Undergrounder, Pessimist | Pessimist (-6); Slept outside (-4) | map 0 (home) |
+| Colonist17 | 50% (15 pts above break) | 100% |  |  | Animals 11 Major, Shooting 8 Major | Masochist, Creepy breathing | Slept outside (-4); Slept in the cold (-4) | map 0 (home) |

@@ -4,7 +4,7 @@ import { registerPrompts } from './prompts.ts';
 import { registerResources } from './resources.ts';
 import { registerTools } from './tools.ts';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.7.0';
 
 const INSTRUCTIONS = `Read-only access to a live RimWorld colony through the RimBridge mod. Nothing here can change the game.
 rimbridge_status checks that the game is reachable. get_colony_overview is the entry point for next-step advice; get_colonists, get_alerts, get_base_status, get_quests, get_trade and get_world provide detail.

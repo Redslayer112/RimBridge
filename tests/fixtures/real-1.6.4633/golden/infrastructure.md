@@ -104,3 +104,31 @@
 - finished: 35
 - total: 164
 - available_now: TreeSowing, DrugProduction, CarpetMaking, Pemmican, RecurveBow, BiofuelRefining, WatermillGenerator, Hydroponics, TubeTelevision, PackagedSurvivalMeal, Firefoam, ColoredLights, SmokepopBelt, MoisturePump, DeepDrilling, LongRangeMineralScanner, ShieldBelt, HeavyTurrets, AdvancedFabrication, Cryptosleep, ReconArmor, ChargedShot, Bionics, NobleApparel, Gunlink
+- available:
+  | def | label | cost | tech_level |
+  |---|---|---|---|
+  | TreeSowing | tree sowing | 1000 | Neolithic |
+  | DrugProduction | drug production | 500 | Industrial |
+  | CarpetMaking | carpet-making | 800 | Medieval |
+  | Pemmican | pemmican | 500 | Neolithic |
+  | RecurveBow | recurve bow | 400 | Neolithic |
+  | BiofuelRefining | biofuel refining | 700 | Industrial |
+  | WatermillGenerator | watermill generator | 700 | Industrial |
+  | Hydroponics | hydroponics | 700 | Industrial |
+  | TubeTelevision | tube television | 1000 | Industrial |
+  | PackagedSurvivalMeal | packaged survival meal | 500 | Industrial |
+  | Firefoam | firefoam | 600 | Industrial |
+  | ColoredLights | advanced lights | 300 | Industrial |
+  | SmokepopBelt | smokepop packs | 300 | Industrial |
+  | MoisturePump | moisture pump | 1200 | Industrial |
+  | DeepDrilling | deep drilling | 1000 | Industrial |
+  | LongRangeMineralScanner | long-range mineral scanner | 2000 | Industrial |
+  | ShieldBelt | shields | 1000 | Spacer |
+  | HeavyTurrets | autocannon turret | 1600 | Industrial |
+  | AdvancedFabrication | advanced fabrication | 4000 | Industrial |
+  | Cryptosleep | cryptosleep casket | 2000 | Spacer |
+  | ReconArmor | recon armor | 6000 | Spacer |
+  | ChargedShot | pulse-charged munitions | 3000 | Spacer |
+  | Bionics | bionic replacements | 2000 | Spacer |
+  | NobleApparel | noble apparel | 400 | Medieval |
+  | Gunlink | gunlink | 2000 | Industrial |

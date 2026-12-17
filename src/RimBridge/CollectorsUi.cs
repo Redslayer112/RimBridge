@@ -31,7 +31,9 @@ namespace RimBridge
                     {
                         members.Clear();
                         th.GetMoodThoughts(group, members);
-                        a.BeginObject().Prop("label", Clean(group.LabelCap)).Prop("mood_offset", Math.Round(th.MoodOffsetOfGroup(group), 1))
+                        string thoughtLabel = Clean(group.LabelCap);
+                        if (string.IsNullOrEmpty(thoughtLabel)) thoughtLabel = group.def.defName;      // some thoughts have no display label
+                        a.BeginObject().Prop("label", thoughtLabel).Prop("mood_offset", Math.Round(th.MoodOffsetOfGroup(group), 1))
                          .Prop("count", members.Count).EndObject();
                     });
                 }

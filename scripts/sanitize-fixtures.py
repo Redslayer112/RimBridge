@@ -14,6 +14,14 @@ import json, os, re, sys
 FREE_TEXT_KEYS = {"description", "explanation", "text", "stale_reason", "reason", "note"}
 OUT_BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "fixtures")
 
+DEFAULT_NAMES = {
+    "outfits": {"Anything", "Worker", "Soldier", "Nudist", "Slave", "Spacefarer"},
+    "drug_policies": {"Social drugs", "No drugs", "Unrestricted", "One drink per day"},
+    "food_policies": {"Lavish", "Fine", "Simple", "Paste", "Raw", "Nothing", "Vegetarian", "Carnivore", "Cannibal", "Insect meat"},
+    "reading_policies": {"Anything", "Textbooks", "Schematics", "Novels", "Tomes", "Maps", "None"},
+    "areas": {"Home", "Build roof", "No roof", "SnowAndSandClear", "Pollution clear"},
+}
+
 def load(path): return json.load(open(path, encoding="utf-8"))
 
 def collect_names(raw, extra):
@@ -28,6 +36,14 @@ def collect_names(raw, extra):
         for n in m.get("colonist_names", []): names.setdefault(n, "Colonist??")
     for s in raw["world_map"]["data"].get("player_settlements", []): names.setdefault(s["name"], "Home")
     for n in extra: names.setdefault(n, "Person%02d" % (len(names) + 1))
+    animals = raw.get("animals", {}).get("data", {})
+    for i, pr in enumerate(animals.get("prisoners", []), 1): names.setdefault(pr["name"], "Prisoner%02d" % i)
+    for i, sl in enumerate(animals.get("slaves", []), 1): names.setdefault(sl, "Slave%02d" % i)
+    # player-defined policy and area names are free text; the game's default names are kept
+    assign = raw.get("assignments", {}).get("data", {})
+    for key, defaults in DEFAULT_NAMES.items():
+        custom = [x["name"] for x in assign.get(key, []) if x["name"] not in defaults and not re.fullmatch(r"Area \d+", x["name"])]
+        for i, n in enumerate(custom, 1): names.setdefault(n, "Custom %s %d" % (key.rstrip("s").replace("_", " "), i))
     return names
 
 def scrub(value, key, names, pattern):

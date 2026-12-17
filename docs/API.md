@@ -1,4 +1,4 @@
-# RimBridge HTTP API (v0.5.1)
+# RimBridge HTTP API (v0.7.0)
 
 GET only. `Authorization: Bearer <token>` required on every request (token file: `<save data>/Config/RimBridge/token.txt`).
 Default `127.0.0.1:8765` (`port.txt` next to the token, or env `RIMBRIDGE_PORT`).
@@ -19,7 +19,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /power | 1 s | generation/consumption/net W, by kind, each generator, batteries, nets, game conditions |
 | /farms | 1 s | growing zones (crop, cells, plants, growth, fertility, yield), hydroponics, crop totals |
 | /infrastructure | 1 s | buildings by def, beds, turrets, zones, rooms count, research (current, progress, available) |
-| /animals | 1 s | colony animals by species, prisoners, slaves |
+| /animals | 1 s | colony animals by species, prisoners, slaves, and `training` per animal (learned skills, skills that can still be learned, master, allowed area) |
 | /map | 1 s | biome, size, season, outdoor temp, weather, world-tile hilliness/temperature/rainfall/roads/rivers |
 | /environment | 30 s | temperatures_by_place (Outdoors, Bedroom 1, ... with size, owners, beds, centre), outdoor spread, terrain + affordances, water bodies, pollution |
 | /tile | 30 s | visible ore, geysers, trees, harvestable plants, wild animals, soil classes |
@@ -33,6 +33,8 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /trade | 1 s | `window_open`; while a trade window is open: trader, what the player can buy and sell with unit prices; plus orbital traders contactable now |
 | /quests | 1 s | offered + active quests: description, expiry, factions, requirements, reward choices (`threat_points`, `challenge_rating`, `tags` only with fair mode off) |
 | /incidents | 1 s | `{"available":false}` in fair mode (queued incidents are future events); the queue only with fair mode off |
+| /assignments | 3 s | Assign tab: outfit, drug, food and reading policies (with the number of colonists using each), allowed areas, and per colonist the policy names, allowed area and response to threats |
+| /bills | 3 s | workbenches with production bills: recipe, repeat mode (`RepeatCount`, `TargetCount`, `Forever`), amount, suspended or paused state, ingredient radius, skill range |
 | /perf | live | timing stats (ms) for capture, each section, slow scans, growth step, whole frame, export, HTTP requests: last, avg, p95, max of the last 120 samples |
 | /events?since=<tick> | polled | ring buffer of letters and mental breaks |
 | /all-info?sections=a,b | mixed | everything above (except /growth/grid) in one document |

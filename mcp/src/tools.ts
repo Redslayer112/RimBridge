@@ -46,6 +46,55 @@ export function splitColonistsMd(md: string): { head: string; blocks: { name: st
 }
 
 
+/** Assign tab: policies in use, allowed areas and each colonist's assignments. */
+export function assignmentsMd(data: Json, names?: string[]): string {
+  const want = (names ?? []).map(n => n.toLowerCase());
+  const all = asArray(data.colonists);
+  const list = want.length ? all.filter(c => want.some(w => lower(c.name).includes(w))) : all;
+  if (list.length === 0) return 'No colonist matches.';
+  const policyLine = (label: string, items: Json[]) => `${label}: ${items.map(p => `${str(p.name)} (${num(p.colonists) ?? 0})`).join(', ') || '(none)'}`;
+  const areas = asArray(data.areas).map(a => `${str(a.name)} (${num(a.cells) ?? 0} cells)`).join(', ') || '(none)';
+  const head = [policyLine('Outfits', asArray(data.outfits)), policyLine('Drug policies', asArray(data.drug_policies)), policyLine('Food policies', asArray(data.food_policies)),
+    asArray(data.reading_policies).length ? policyLine('Reading policies', asArray(data.reading_policies)) : '', `Areas: ${areas}`].filter(Boolean).join('\n');
+  const rows = list.map(c => [c.name, c.outfit, c.drug_policy, c.food_policy, c.reading_policy, c.allowed_area, c.hostility_response]);
+  return `${head}\n(The number after a policy is how many colonists use it.)\n\n${mdTable(['colonist', 'outfit', 'drugs', 'food', 'reading', 'allowed area', 'when threatened'], rows)}`;
+}
+
+/** Bills on workbenches, one table per bench. */
+export function billsMd(data: Json): string {
+  const benches = asArray(data.workbenches);
+  if (benches.length === 0) return 'No workbench has bills.';
+  const mode = (b: Json): string => {
+    const m = str(b.repeat_mode);
+    if (m === 'RepeatCount') return `make ${num(b.remaining) ?? '?'}`;
+    if (m === 'TargetCount') return `keep ${num(b.target) ?? '?'} in stock${b.pause_when_satisfied === true ? `, resume below ${num(b.unpause_below) ?? '?'}` : ''}`;
+    if (m === 'Forever') return 'repeat forever';
+    return m || '';
+  };
+  const out = benches.map(bench => {
+    const bills = asArray(bench.bills);
+    const rows = bills.map(b => [b.label ?? b.recipe, mode(b),
+      [b.suspended === true ? 'SUSPENDED' : '', b.paused === true ? 'paused' : '', b.should_do_now === false && b.suspended !== true && b.paused !== true ? 'not due now' : ''].filter(Boolean).join(', ') || 'active',
+      b.ingredient_radius !== undefined ? `${str(b.ingredient_radius)} cells` : 'anywhere', `${str(b.skill_min)}-${str(b.skill_max)}`]);
+    return `### ${str(bench.bench)}${bench.powered === false ? ' (NO POWER)' : ''}\n\n${mdTable(['bill', 'amount', 'state', 'ingredient range', 'skill range'], rows)}`;
+  });
+  return `${num(data.total_bills) ?? 0} bills on ${benches.length} workbenches.\n\n${out.join('\n\n')}`;
+}
+
+/** Colony animals, prisoners and slaves, with training state per animal. */
+export function animalsMd(data: Json, names?: string[]): string {
+  const want = (names ?? []).map(n => n.toLowerCase());
+  const training = asArray(data.training);
+  const list = want.length ? training.filter(a => want.some(w => lower(a.name).includes(w) || lower(a.kind).includes(w))) : training;
+  const species = Object.entries(asObj(data.colony_animals)).map(([k, v]) => `${k} ${str(v)}`).join(', ') || '(none)';
+  const prisoners = asArray(data.prisoners).map(p => `${str(p.name)} (${str(p.mode)}, health ${pct(p.health_pct)})`).join('; ') || '(none)';
+  const slaves = asArray(data.slaves).map(s => str(s)).join(', ') || '(none)';
+  const join = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).join(', ') : '');
+  const rows = list.map(a => [a.name, a.kind, a.life_stage, a.master ?? '', a.allowed_area, join(a.learned), join(a.can_learn)]);
+  const more = training.length >= 80 ? '\nThe list is limited to the first 80 animals.' : '';
+  return `Colony animals: ${species}\nPrisoners: ${prisoners}\nSlaves: ${slaves}\n\n${list.length ? mdTable(['animal', 'kind', 'stage', 'master', 'allowed area', 'trained', 'can still learn'], rows) : 'No animal matches.'}${more}`;
+}
+
 /** Work-tab priorities and schedules, one row per colonist. */
 export function workSchedulesMd(colonists: Json[], names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
@@ -221,6 +270,36 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
   }, ({ names }) => guard(async () => {
     const e = await client.getJson<Json[]>('/colonists');
     return `${banner(e)}\n\n${workSchedulesMd(asArray(e.data), names)}`;
+  }));
+
+  server.registerTool('get_assignments', {
+    title: 'Assign tab: policies and areas',
+    description: "The Assign tab for every colonist: outfit, drug, food and reading policy, allowed area and response to threats, plus the policies and areas that exist and how many colonists use each. Use it to find colonists restricted to an area, wearing the wrong outfit or lacking a drug policy.",
+    inputSchema: z.object({ names: z.array(z.string()).optional().describe('only colonists whose name contains one of these') }),
+    annotations: READ_ONLY,
+  }, ({ names }) => guard(async () => {
+    const e = await client.getJson<Json>('/assignments');
+    return `${banner(e)}\n\n${assignmentsMd(asObj(e.data), names)}`;
+  }));
+
+  server.registerTool('get_bills', {
+    title: 'Workbench bills',
+    description: "Production bills on every workbench: what is being made, how many, whether it is suspended or paused, ingredient range and the skill range allowed to work on it. Use it to find idle or stuck production and missing orders.",
+    inputSchema: z.object({}),
+    annotations: READ_ONLY,
+  }, () => guard(async () => {
+    const e = await client.getJson<Json>('/bills');
+    return `${banner(e)}\n\n${billsMd(asObj(e.data))}`;
+  }));
+
+  server.registerTool('get_animals', {
+    title: 'Animals, training and prisoners',
+    description: "Colony animals with training state (learned skills, what they can still learn, master, allowed area), plus prisoners (with recruitment mode) and slaves. Use it to plan training and find untrained or unassigned animals.",
+    inputSchema: z.object({ names: z.array(z.string()).optional().describe('only animals whose name or kind contains one of these') }),
+    annotations: READ_ONLY,
+  }, ({ names }) => guard(async () => {
+    const e = await client.getJson<Json>('/animals');
+    return `${banner(e)}\n\n${animalsMd(asObj(e.data), names)}`;
   }));
 
   server.registerTool('get_alerts', {

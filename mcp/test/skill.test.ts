@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const skill = readFileSync(path.resolve('..', 'skills', 'rimbridge', 'SKILL.md'), 'utf8');
+const skill = readFileSync(path.resolve('..', 'skills', 'rimbridge', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');   // Git checks files out with CRLF on Windows
 const toolsSrc = readFileSync(path.resolve('src', 'tools.ts'), 'utf8');
 const promptsSrc = readFileSync(path.resolve('src', 'prompts.ts'), 'utf8');
 const registered = new Set([...toolsSrc.matchAll(/registerTool\('([a-z_]+)'/g)].map(m => m[1]!));

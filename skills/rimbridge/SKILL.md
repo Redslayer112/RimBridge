@@ -23,12 +23,12 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | question | tool |
 |---|---|
 | "What is wrong?", "What should I do next?" | `get_colony_checkup` first (findings with evidence from fixed rules), then `get_colony_overview` and the tools below for detail |
-| Who is struggling: mood, health, injuries, skills, traits | `get_colonists` (compact table; `detail: full` for one colonist) |
+| Who is struggling: mood, health, injuries, skills, traits; what people wear and wield; slaves and prisoners | `get_colonists` (compact table with slaves and a prisoners table; `detail: gear` for weapons and apparel with condition; `detail: full` for one person) |
 | Work priorities, who does what, sleep and joy hours | `get_work_schedules` |
 | Outfits, drug, food and reading policies, allowed areas | `get_assignments` |
 | Production: what is being made, what is stuck | `get_bills` |
-| Animals, training, prisoners, slaves | `get_animals` |
-| Rooms, bedroom quality, who owns which bed | `get_rooms` |
+| Animals and their training | `get_animals` |
+| Rooms, bedroom quality and furniture (end tables, dressers, lamps), who owns which bed | `get_rooms` |
 | Turrets and walls, storage, hauling and cleaning backlogs, rotting food | `get_logistics` |
 | Genes, mechs, ideoligion, precepts, titles, permits | `get_dlc` |
 | What the game is warning about | `get_alerts` |
@@ -37,12 +37,12 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | Other factions, settlements, caravans | `get_world` |
 | What to research next, finished projects | `get_research` |
 | Why a number matters: mood thresholds, room mood values, nutrition, work priority rules, temperature limits | `get_game_reference` (sourced; the checkup uses the same rules) |
-| Food, power, farms, buildings | `get_base_status` (`topics` limits the output) |
-| Weather, active conditions (toxic fallout, heat wave), temperatures, terrain, ore, trees, soil, growth | `get_map_environment` |
-| Anything else, or raw data | `get_section` |
-| What happened recently | `get_events` |
+| Stored resources and food days, power, farms, building inventory | `get_base_status` (`topics` limits the output) |
+| Weather, active conditions (toxic fallout, heat wave), temperatures, terrain, uncovered ore veins (type, size, distance, direction), trees, soil, growth | `get_map_environment` |
+| Anything else, or the raw data of one section | `get_section` |
+| What happened recently (letters and mental breaks since the game was loaded) | `get_events` |
 
-Guided prompts exist for the common tasks: `what-should-i-do-next`, `colony-health-check`, `review-quests`, `evaluate-trade`, `plan-farms`, `optimize-work-and-schedules`.
+There are no fixed scripts: any question about the colony can be answered by combining these tools.
 
 ## How to read the data
 - **The colony checkup** is computed by fixed rules, not by a model: the same data always gives the same findings. Each finding quotes its numbers; those numbers are repeated in the answer, and findings marked "rule of thumb" are described as heuristics.

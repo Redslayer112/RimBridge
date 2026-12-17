@@ -6,6 +6,4 @@
 
 | faction | kind | count |
 |---|---|---|
-| FactionB | Town_Guard_Pig | 1 |
-| FactionB | Town_Councilman_Pig | 1 |
-| FactionB | Villager_Pig | 1 |
+| FactionA | Tribal_Archer | 2 |

@@ -189,14 +189,6 @@ namespace RimBridge
             var species = new SortedDictionary<string, int>();
             foreach (Pawn a in map.mapPawns.SpawnedColonyAnimals) { int n; species.TryGetValue(a.kindDef.defName, out n); species[a.kindDef.defName] = n + 1; }
             w.Name("colony_animals").BeginObject(); foreach (var kv in species) w.Prop(kv.Key, kv.Value); w.EndObject();
-            w.Name("prisoners").BeginArray();
-            foreach (Pawn p in map.mapPawns.PrisonersOfColonySpawned)
-                w.BeginObject().Prop("name", p.LabelShort).Prop("health_pct", Math.Round(p.health.summaryHealth.SummaryHealthPercent, 2))
-                 .Prop("mode", p.guest != null ? p.guest.ExclusiveInteractionMode.defName : null).EndObject();
-            w.EndArray();
-            w.Name("slaves").BeginArray();
-            foreach (Pawn p in map.mapPawns.SlavesOfColonySpawned) w.Value(p.LabelShort);
-            w.EndArray();
             w.Name("training").Raw(AnimalTraining(map));
             return w.EndObject().ToString();
         }

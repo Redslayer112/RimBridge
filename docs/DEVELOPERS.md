@@ -7,7 +7,7 @@ Player guide: [README](../README.md).
 ## Interfaces
 RimBridge exposes the live game state through three interfaces.
 
-- **MCP server (`mcp/`).** 13 read-only tools, one resource per data section and 6 prompts. Reference: [mcp/README.md](../mcp/README.md).
+- **MCP server (`mcp/`).** 22 read-only tools (no prompts: a client can ask any question), one resource per data section and one per reference topic. Reference: [mcp/README.md](../mcp/README.md).
 - **Snapshot files.** While a game runs, the latest state is mirrored into a private folder, one markdown file per topic: `health.md` (status, stale flag, file list), `colonists.md`, `quests.md`, `trade.md`, `alerts.md` and others. Files are rewritten only when their content changes. They are removed when the setting is switched off, when the game exits (best effort) or through **Delete all RimBridge files** in the mod settings. A crash can leave files behind; the next start removes them. Default folder: `$XDG_RUNTIME_DIR/rimbridge` on Linux, otherwise `<temp>/rimbridge-<user>`. Override: environment variable `RIMBRIDGE_EXPORT_DIR` or `export_dir.txt` next to the token. The folder is owner-only (mode 700) and a symlinked folder is refused. `$XDG_RUNTIME_DIR` is cleared at logout. The exact folder is shown in **Options > Mod settings > RimBridge**.
 - **HTTP API.** `curl -H "Authorization: Bearer <token>" "http://127.0.0.1:8765/colonists?format=md"`. The token is in `<save data>/Config/RimBridge/token.txt`. The default port is 8765 (`port.txt` next to the token or environment variable `RIMBRIDGE_PORT`). `?format=md` returns compact markdown for any section; `/perf` returns timing statistics. Reference: [API.md](API.md).
 

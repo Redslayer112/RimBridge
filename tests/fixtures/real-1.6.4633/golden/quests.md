@@ -8,7 +8,7 @@
 - id: 83
 - state: NotYetAccepted
 - description: [placeholder text]
-- ticks_until_expiry: 134610
+- ticks_until_expiry: 135528
 - appeared_tick: 15417000
 - factions: FactionI
 - reward_choices:

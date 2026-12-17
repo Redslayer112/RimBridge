@@ -15,29 +15,54 @@ const lower = (s: unknown): string => str(s).toLowerCase();
 // ---------- pure formatters (exported for tests) ----------
 
 /** Compact one-row-per-colonist table: the cheapest way to see who needs attention. */
-export function colonistSummary(colonists: Json[], names?: string[]): string {
+export function colonistSummary(people: Json[], names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
-  const list = want.length ? colonists.filter(c => want.some(w => lower(c.name).includes(w) || lower(c.full_name).includes(w))) : colonists;
+  const pick = (l: Json[]): Json[] => (want.length ? l.filter(c => want.some(w => lower(c.name).includes(w) || lower(c.full_name).includes(w))) : l);
+  const kindOf = (c: Json): string => str(c.kind) || 'colonist';
+  const list = pick(people.filter(c => kindOf(c) !== 'prisoner')), prisoners = pick(people.filter(c => kindOf(c) === 'prisoner'));
+  const worstThoughts = (c: Json): string => asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0)
+    .sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2).map(t => `${str(t.label)} (${t.mood_offset})`).join('; ');
+  const healthNote = (c: Json): string => {
+    const conds = asArray(c.injuries);   // visible health conditions: fresh wounds, but also old scars and chronic issues
+    const treat = conds.filter(i => i.needs_treatment === true).length, bleeding = conds.filter(i => i.bleeding === true).length;
+    const perm = conds.filter(i => i.permanent === true).length;
+    return [treat ? `${treat} ${treat === 1 ? 'needs' : 'need'} treatment` : '', bleeding ? `${bleeding} bleeding` : '',
+      // older mod versions do not report "permanent": fall back to the plain count
+      conds.length && !treat && !bleeding ? `${conds.length} condition${conds.length === 1 ? '' : 's'}${perm ? `, ${perm} permanent` : ''}` : ''].filter(Boolean).join(', ');
+  };
   const rows = list.map(c => {
     const needs = asObj(c.needs);
     const mood = num(needs.mood), brk = num(needs.mood_break_min);
     const margin = mood !== undefined && brk !== undefined ? `${Math.round((mood - brk) * 100)} pts above break` : '';
-    const state = [c.downed ? 'DOWNED' : '', c.drafted ? 'drafted' : '', c.mental_state ? `MENTAL: ${str(c.mental_state)}` : ''].filter(Boolean).join(', ');
+    const state = [kindOf(c) === 'slave' ? 'slave' : '', c.downed ? 'DOWNED' : '', c.drafted ? 'drafted' : '', c.mental_state ? `MENTAL: ${str(c.mental_state)}` : ''].filter(Boolean).join(', ');
     const skills = Object.entries(asObj(c.skills))
       .map(([k, v]) => ({ k, v: str(v), lvl: parseInt(str(v), 10) }))
       .filter(s => Number.isFinite(s.lvl) && s.lvl >= 8)
       .sort((a, b) => b.lvl - a.lvl).slice(0, 3).map(s => `${s.k} ${s.v}`).join(', ');
-    const bad = asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0)
-      .sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2).map(t => `${str(t.label)} (${t.mood_offset})`).join('; ');
-    const conds = asArray(c.injuries);   // visible health conditions: fresh wounds, but also old scars and chronic issues
-    const treat = conds.filter(i => i.needs_treatment === true).length, bleeding = conds.filter(i => i.bleeding === true).length;
-    const perm = conds.filter(i => i.permanent === true).length;
-    const healthNote = [treat ? `${treat} ${treat === 1 ? 'needs' : 'need'} treatment` : '', bleeding ? `${bleeding} bleeding` : '',
-      // older mod versions do not report "permanent": fall back to the plain count
-      conds.length && !treat && !bleeding ? `${conds.length} condition${conds.length === 1 ? '' : 's'}${perm ? `, ${perm} permanent` : ''}` : ''].filter(Boolean).join(', ');
-    return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (healthNote ? ` (${healthNote})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', bad, c.location];
+    const hn = healthNote(c);
+    return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (hn ? ` (${hn})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', worstThoughts(c), c.location];
   });
-  return mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], rows);
+  const main = mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], rows);
+  if (prisoners.length === 0) return main;
+  const prows = prisoners.map(c => {
+    const pr = asObj(c.prisoner), needs = asObj(c.needs), hn = healthNote(c);
+    return [c.name, pct(c.health_pct) + (hn ? ` (${hn})` : ''), pr.mode ?? '', pr.resistance ?? '', needs.mood !== undefined ? pct(needs.mood) : '', worstThoughts(c)];
+  });
+  return `${main}\n\n### Prisoners\n\n${mdTable(['prisoner', 'health', 'interaction mode', 'resistance', 'mood', 'worst thoughts'], prows)}`;
+}
+
+/** What each person wears and wields, with the worst apparel condition. */
+export function gearMd(people: Json[], names?: string[]): string {
+  const want = (names ?? []).map(n => n.toLowerCase());
+  const list = want.length ? people.filter(c => want.some(w => lower(c.name).includes(w))) : people;
+  if (list.length === 0) return 'No colonist matches.';
+  const rows = list.map(c => {
+    const g = asObj(c.gear), apparel = Array.isArray(g.apparel) ? (g.apparel as unknown[]).map(x => str(x)) : [];
+    const cond = apparel.map(a => ({ a, p: /(\d+)%\)/.exec(a)?.[1] })).filter(x => x.p !== undefined).map(x => ({ a: x.a.replace(/\s*\(.*$/, ''), p: Number(x.p) }));
+    const worn = cond.filter(x => x.p < 50).map(x => `${x.a} ${x.p}%`).join(', ');
+    return [c.name, str(c.kind) === 'prisoner' ? 'prisoner' : str(c.kind) === 'slave' ? 'slave' : '', g.weapon ?? '(unarmed)', apparel.join('; ') || '(no apparel)', worn || ''];
+  });
+  return mdTable(['person', 'role', 'weapon', 'apparel (quality, condition)', 'worn out (under 50%)'], rows);
 }
 
 /** Split the bridge's colonists markdown into the header and one block per colonist ("### Name"). */
@@ -83,18 +108,16 @@ export function billsMd(data: Json): string {
   return `${num(data.total_bills) ?? 0} bills on ${benches.length} workbenches.\n\n${out.join('\n\n')}`;
 }
 
-/** Colony animals, prisoners and slaves, with training state per animal. */
+/** Colony animals with training state per animal (prisoners and slaves are listed by get_colonists). */
 export function animalsMd(data: Json, names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
   const training = asArray(data.training);
   const list = want.length ? training.filter(a => want.some(w => lower(a.name).includes(w) || lower(a.kind).includes(w))) : training;
   const species = Object.entries(asObj(data.colony_animals)).map(([k, v]) => `${k} ${str(v)}`).join(', ') || '(none)';
-  const prisoners = asArray(data.prisoners).map(p => `${str(p.name)} (${str(p.mode)}, health ${pct(p.health_pct)})`).join('; ') || '(none)';
-  const slaves = asArray(data.slaves).map(s => str(s)).join(', ') || '(none)';
   const join = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).join(', ') : '');
   const rows = list.map(a => [a.name, a.kind, a.life_stage, a.master ?? '', a.allowed_area, join(a.learned), join(a.can_learn)]);
   const more = training.length >= 80 ? '\nThe list is limited to the first 80 animals.' : '';
-  return `Colony animals: ${species}\nPrisoners: ${prisoners}\nSlaves: ${slaves}\n\n${list.length ? mdTable(['animal', 'kind', 'stage', 'master', 'allowed area', 'trained', 'can still learn'], rows) : 'No animal matches.'}${more}`;
+  return `Colony animals: ${species}\n\n${list.length ? mdTable(['animal', 'kind', 'stage', 'master', 'allowed area', 'trained', 'can still learn'], rows) : 'No animal matches.'}${more}`;
 }
 
 /** Research: current project, what can be started now and what is finished. */
@@ -117,14 +140,15 @@ export function roomsMd(data: Json, colonistNames?: string[]): string {
   if (rooms.length === 0 && beds.length === 0) return 'No rooms.';
   const join = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).join(', ') : '');
   const stat = (r: Json, k: string): string => (r[k] === undefined ? '' : `${str(r[k])}${r[`${k}_stage`] ? ` (${str(r[`${k}_stage`])})` : ''}`);
-  const rows = rooms.map(r => [r.role ?? '(none)', r.cells, stat(r, 'impressiveness'), stat(r, 'beauty'), stat(r, 'cleanliness'), stat(r, 'space'), `${str(r.temperature_c)} C`, join(r.owners), r.prison_cell === true ? 'prison cell' : '']);
+  const furn = (r: Json): string => Object.entries(asObj(r.furniture)).map(([k, v]) => `${k} ${str(v)}`).join(', ');
+  const rows = rooms.map(r => [r.role ?? '(none)', r.cells, stat(r, 'impressiveness'), stat(r, 'beauty'), stat(r, 'cleanliness'), stat(r, 'space'), `${str(r.temperature_c)} C`, join(r.owners), furn(r), r.prison_cell === true ? 'prison cell' : '']);
   const owned = new Set(beds.flatMap(b => (Array.isArray(b.owners) ? (b.owners as unknown[]).map(x => str(x)) : [])));
   const noBed = (colonistNames ?? []).filter(n => !owned.has(n));
   const bedRows = beds.map(b => [b.bed, join(b.owners) || '(unassigned)', b.room_role ?? '', b.room_impressiveness ?? '', [b.medical === true ? 'medical' : '', b.for_prisoners === true ? 'prisoners' : '', b.for_slaves === true ? 'slaves' : ''].filter(Boolean).join(', ')]);
   const free = beds.filter(b => (Array.isArray(b.owners) ? b.owners.length : 0) === 0 && b.medical !== true && b.for_prisoners !== true).length;
   const notes = [`${num(data.room_count) ?? rooms.length} rooms; ${beds.length} beds for people${num(data.animal_sleeping_spots) ? ` (${num(data.animal_sleeping_spots)} animal sleeping spots not listed)` : ''}; ${free} ordinary beds without an owner.`,
     noBed.length ? `Colonists without an assigned bed: ${noBed.join(', ')}.` : colonistNames ? 'Every colonist has an assigned bed.' : ''].filter(Boolean).join('\n');
-  return `${notes}\n\n${mdTable(['room', 'cells', 'impressiveness', 'beauty', 'cleanliness', 'space', 'temperature', 'owners', 'note'], rows)}\n\n### Beds\n\n${mdTable(['bed', 'owners', 'room', 'room impressiveness', 'type'], bedRows)}`;
+  return `${notes}\n\n${mdTable(['room', 'cells', 'impressiveness', 'beauty', 'cleanliness', 'space', 'temperature', 'owners', 'furniture', 'note'], rows)}\n\n### Beds\n\n${mdTable(['bed', 'owners', 'room', 'room impressiveness', 'type'], bedRows)}`;
 }
 
 /** Defense, storage, work backlogs and food spoilage. */
@@ -165,7 +189,8 @@ export function dlcMd(data: Json): string {
 }
 
 /** Work-tab priorities and schedules, one row per colonist. */
-export function workSchedulesMd(colonists: Json[], names?: string[]): string {
+export function workSchedulesMd(people: Json[], names?: string[]): string {
+  const colonists = people.filter(c => str(c.kind) !== 'prisoner');       // prisoners have no work or schedule tab
   const want = (names ?? []).map(n => n.toLowerCase());
   const list = want.length ? colonists.filter(c => want.some(w => lower(c.name).includes(w))) : colonists;
   if (list.length === 0) return 'No colonist matches.';
@@ -269,7 +294,7 @@ export function worldMd(world: Json, map: Json, opts: { faction?: string; hostil
 
 // ---------- registration ----------
 
-const BASE_TOPICS = ['resources', 'power', 'farms', 'infrastructure', 'animals'] as const;
+const BASE_TOPICS = ['resources', 'power', 'farms', 'infrastructure'] as const;
 const MAP_TOPICS = ['map', 'conditions', 'environment', 'tile', 'access', 'growth'] as const;
 
 export function registerTools(server: McpServer, client: BridgeClient): void {
@@ -330,7 +355,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     description: 'Colonist details. detail "summary" (default) is one compact row each (mood vs break point, health, state, job, best skills, worst mood thoughts). detail "full" returns every field (needs, all mood thoughts, skills, work priorities, gear, relationships). Filter with names.',
     inputSchema: z.object({
       names: z.array(z.string()).optional().describe('only colonists whose name contains one of these (case-insensitive)'),
-      detail: z.enum(['summary', 'full']).optional().describe('default summary'),
+      detail: z.enum(['summary', 'gear', 'full']).optional().describe('summary (default), gear (weapon and apparel with quality and condition) or full'),
     }),
     annotations: READ_ONLY,
   }, ({ names, detail }) => guard(async () => {
@@ -341,7 +366,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
       return sel.length ? `${head}\n\n${sel.map(b => b.text).join('\n\n')}` : `No colonist matches ${JSON.stringify(names)}. Known: ${blocks.map(b => b.name).join(', ')}.`;
     }
     const env = await client.getJson<Json[]>('/colonists');
-    return `${banner(env)}\n\n${colonistSummary(asArray(env.data), names)}`;
+    return `${banner(env)}\n\n${detail === 'gear' ? gearMd(asArray(env.data), names) : colonistSummary(asArray(env.data), names)}`;
   }));
 
   server.registerTool('get_work_schedules', {
@@ -375,8 +400,8 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
   }));
 
   server.registerTool('get_animals', {
-    title: 'Animals, training and prisoners',
-    description: "Colony animals with training state (learned skills, what they can still learn, master, allowed area), plus prisoners (with recruitment mode) and slaves. Use it to plan training and find untrained or unassigned animals.",
+    title: 'Animals and training',
+    description: "Colony animals with training state: learned skills, what they can still learn, master and allowed area. Use it to plan training and find untrained or unassigned animals. Prisoners and slaves are people and appear in get_colonists.",
     inputSchema: z.object({ names: z.array(z.string()).optional().describe('only animals whose name or kind contains one of these') }),
     annotations: READ_ONLY,
   }, ({ names }) => guard(async () => {
@@ -396,12 +421,12 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_rooms', {
     title: 'Rooms and beds',
-    description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, and every bed with its owner and room; also lists colonists without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
+    description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, its furniture and decoration (end tables, dressers, lamps, plants, statues; what raises impressiveness), and every bed with its owner and room; also lists colonists without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
     inputSchema: z.object({}),
     annotations: READ_ONLY,
   }, () => guard(async () => {
     const [r, c] = await Promise.all([client.getJson<Json>('/rooms'), client.getJson<Json[]>('/colonists')]);
-    const home = asArray(c.data).filter(x => str(x.location).startsWith('map')).map(x => str(x.name));
+    const home = asArray(c.data).filter(x => str(x.location).startsWith('map') && str(x.kind) !== 'prisoner').map(x => str(x.name));
     return `${banner(r)}\n\n${roomsMd(asObj(r.data), home)}`;
   }));
 
@@ -490,8 +515,8 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_base_status', {
     title: 'Base status',
-    description: 'Stored resources and food days, power, farms, buildings/rooms/research, and animals/prisoners. Pick topics to keep it short.',
-    inputSchema: z.object({ topics: z.array(z.enum(BASE_TOPICS)).optional().describe('default all five') }),
+    description: 'Stored resources and food days (resources), power, farms and hydroponics, and the building inventory with zones (infrastructure). Animals, rooms, research and bills have their own tools (get_animals, get_rooms, get_research, get_bills). Pick topics to keep it short.',
+    inputSchema: z.object({ topics: z.array(z.enum(BASE_TOPICS)).optional().describe('default all four') }),
     annotations: READ_ONLY,
   }, ({ topics }) => guard(async () => {
     const t = topics?.length ? topics : [...BASE_TOPICS];

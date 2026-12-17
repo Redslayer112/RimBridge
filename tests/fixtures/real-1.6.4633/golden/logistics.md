@@ -5,7 +5,7 @@
 ## defense
 
 - traps: 0
-- walls_and_barricades: wall=596
+- walls_and_barricades: wall=599
 
 ## storage
 
@@ -14,7 +14,7 @@
   |---|---|---|---|---|
   | Stockpile zone 2 | 8 | Important | ingredients | 0 |
   | Stockpile zone 3 | 23 | Normal | ingredients | 15 |
-  | Custom stockpile 1 | 15 | Critical | hay | 12 |
+  | Custom stockpile 1 | 15 | Critical | hay | 13 |
   | Stockpile zone 4 | 162 | Important | ingredients | 118 |
   | Stockpile zone 1 | 2 | Normal | ingredients | 0 |
 - shelves:
@@ -31,7 +31,7 @@
   | small shelf | Preferred | ingredients | 0 |
   | shelf | Preferred | ingredients | 2 |
   | shelf | Preferred | ingredients | 0 |
-  | shelf | Preferred | ingredients | 5 |
+  | shelf | Preferred | ingredients | 4 |
   | shelf | Low | ingredients | 6 |
   | shelf | Low | ingredients | 6 |
   | shelf | Low | ingredients | 6 |
@@ -56,7 +56,7 @@
   | shelf | Preferred | ingredients | 0 |
   | shelf | Preferred | ingredients | 0 |
   | shelf | Preferred | ingredients | 6 |
-  | shelf | Preferred | ingredients | 3 |
+  | shelf | Preferred | ingredients | 2 |
   | shelf | Preferred | ingredients | 0 |
   | shelf | Preferred | ingredients | 0 |
   | shelf | Preferred | ingredients | 0 |
@@ -83,15 +83,15 @@
 
 ## backlogs
 
-- items_to_haul: 30
-- filth_to_clean: 237
-- buildings_to_repair: 93
+- items_to_haul: 26
+- filth_to_clean: 236
+- buildings_to_repair: 92
 - blueprints_waiting: 170
-- construction_frames: 4
-- designations: Deconstruct=53, HarvestPlant=13, MineVein=18, Tame=1
+- construction_frames: 3
+- designations: Deconstruct=56, HarvestPlant=13, MineVein=18, Tame=1
 
 ## spoilage
 
-- perishable_stacks: 50
+- perishable_stacks: 47
 - rotting_within_2_days: 5
 - already_rotting: 5

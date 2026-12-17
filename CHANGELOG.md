@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Slaves and prisoners are people**: the `colonists` section (and `get_colonists`) includes them with a `kind` field; prisoners carry their interaction mode and resistance and have their own table. The animals section no longer contains prisoners and slaves. Work tables and the colony checkup leave prisoners out.
+- `get_colonists detail: gear`: weapon and apparel per person with quality and condition, and the worn-out pieces.
+- **Room furniture**: each room lists its furniture and decoration (end tables, dressers, lamps, plants, statues), without wiring and animal beds.
+- **Ore veins** (`tile.ore_veins`, in `get_map_environment`): connected patches of uncovered ore with type, size, distance and direction. In fair mode only cells the player can see are counted.
+- `get_base_status` no longer repeats the animals; animals, rooms, research and bills have their own tools.
+- **MCP prompts removed.** The server's instructions now route any question to the right tool, so players are not limited to six canned requests.
 - **`get_game_reference` tool and `rimbridge://reference/<topic>` resources**: the sourced RimWorld rules behind the numbers (mood and break thresholds, room mood per stage, nutrition, work priorities, temperature) and community heuristics labelled as opinions. The colony checkup reads the same constants, so text and rules cannot disagree.
 - The combined endpoint is named `/snapshot` (one consistent snapshot of the chosen sections). `/all-info` remains as a deprecated alias so older `rimbridge-mcp` versions keep working with a newer mod.
 - Documentation: RimWorld 1.7 (stable since 2026-12-04, Waylith engine) is analysed from the wiki and marked not verified.

@@ -25,14 +25,6 @@
 - WildBoar: 12
 - Yak: 6
 
-## prisoners
-
-| name | health_pct | mode |
-|---|---|---|
-| Prisoner01 | 1 | MaintainOnly |
-| Prisoner02 | 1 | MaintainOnly |
-- slaves: none
-
 ## training
 
 | name | kind | life_stage | allowed_area | learned | can_learn | master |

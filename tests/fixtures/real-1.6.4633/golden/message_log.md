@@ -42,4 +42,4 @@
 | 15586297 | Prisoner01 is no longer having a tantrum. | [placeholder text] |
 | 15603242 | Colonist10, Carver is no longer inspired (inspired taming). | [placeholder text] |
 | 15603242 | Colonist10 successfully tamed a thrumbo. It is now called Thrumbo 1. | [placeholder text] |
-| 15613148 | Raid: FactionB | [placeholder text] |
+| 15613148 | Raid: FactionA | [placeholder text] |

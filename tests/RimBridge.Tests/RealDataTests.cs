@@ -110,6 +110,41 @@ public class RealDataTests : IDisposable
     }
 
     [Fact]
+    public void PeopleHaveAKindAndPrisonersCarryTheirInteractionMode()
+    {
+        var people = Arr(MiniJson.Parse(Json("colonists"))); int colonists = 0;
+        foreach (JObj p in people)
+        {
+            string kind = (string)Get(p, "kind"); Assert.Contains(kind, new[] { "colonist", "slave", "prisoner" });
+            if (kind == "colonist") colonists++;
+            if (kind == "prisoner") { var pr = Obj(Get(p, "prisoner")); Assert.True(Get(pr, "mode") is string); Assert.IsType<double>(Get(pr, "resistance")); }
+            else Assert.Null(Get(p, "prisoner"));
+        }
+        Assert.True(colonists >= 10);
+        var animals = Obj(MiniJson.Parse(Json("animals")));
+        Assert.Null(Get(animals, "prisoners")); Assert.Null(Get(animals, "slaves"));      // people are listed with the colonists
+    }
+
+    [Fact]
+    public void RoomsListFurnitureWithoutWiringOrAnimalBeds()
+    {
+        var rooms = Arr(Get(Obj(MiniJson.Parse(Json("rooms"))), "rooms"));
+        Assert.Contains(rooms.Cast<JObj>(), r => Get(r, "furniture") is JObj f && f.Count > 0);
+        foreach (JObj r in rooms) foreach (var kv in Obj(Get(r, "furniture")))
+        { Assert.DoesNotContain("conduit", kv.Key, StringComparison.OrdinalIgnoreCase); Assert.DoesNotContain("animal sleeping", kv.Key); Assert.IsType<double>(kv.Value); }
+    }
+
+    [Fact]
+    public void OreVeinsAreCountedOnlyFromUncoveredCellsAndAddUp()
+    {
+        var tile = Obj(MiniJson.Parse(Json("tile")));
+        var cells = Obj(Get(tile, "ore_cells")); var veins = Arr(Get(tile, "ore_veins"));
+        var perType = new Dictionary<string, double>();
+        foreach (JObj v in veins) { string ore = (string)Get(v, "ore"); perType[ore] = perType.GetValueOrDefault(ore) + (double)Get(v, "cells"); Assert.IsType<double>(Get(v, "distance")); Assert.Contains((string)Get(v, "direction"), new[] { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" }); }
+        foreach (var kv in perType) Assert.True(kv.Value <= (double)Get(cells, kv.Key), kv.Key + ": the listed veins cannot hold more cells than were counted");   // listed veins are capped at the 30 nearest
+    }
+
+    [Fact]
     public void ResearchListsFinishedProjectsAndAvailableOnes()
     {
         var r = Obj(Get(Obj(MiniJson.Parse(Json("infrastructure"))), "research"));

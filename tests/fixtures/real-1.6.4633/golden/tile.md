@@ -7,6 +7,23 @@
 
 - Jade: 5
 - Steel: 61
+
+## ore_veins
+
+| ore | cells | distance | direction |
+|---|---|---|---|
+| Steel | 1 | 101 | north |
+| Steel | 2 | 103 | north |
+| Jade | 1 | 106 | northeast |
+| Jade | 4 | 107 | north |
+| Steel | 6 | 112 | northeast |
+| Steel | 8 | 114 | west |
+| Steel | 11 | 115 | west |
+| Steel | 7 | 120 | northwest |
+| Steel | 7 | 127 | west |
+| Steel | 4 | 127 | northwest |
+| Steel | 1 | 128 | northwest |
+| Steel | 14 | 139 | west |
 - steam_geysers_visible: 5
 
 ## wild_trees
@@ -49,7 +66,7 @@
 ## soil_cells_visible
 
 - rich_fertile: 2193
-- normal_fertile: 37167
+- normal_fertile: 37164
 - poor: 5720
-- barren: 11923
+- barren: 11926
 - water: 470

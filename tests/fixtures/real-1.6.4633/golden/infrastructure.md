@@ -4,7 +4,7 @@
 
 ## buildings
 
-- Wall: 595
+- Wall: 599
 - HiddenConduit: 239
 - Fence: 181
 - AnimalSleepingSpot: 82
@@ -34,7 +34,6 @@
 - AnimalBed: 2
 - CaravanPackingSpot: 2
 - DoubleBed: 2
-- Frame_FineTileMarble: 2
 - PassiveCooler: 2
 - SimpleResearchBench: 2
 - SolarGenerator: 2
@@ -50,6 +49,7 @@
 - FabricationBench: 1
 - FenceGate: 1
 - Frame_Cooler: 1
+- Frame_FineTileMarble: 1
 - Frame_VitalsMonitor: 1
 - GeothermalGenerator: 1
 - Grave: 1

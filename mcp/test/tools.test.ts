@@ -64,7 +64,7 @@ test('colonist name filter and full detail', async () => {
   assert.match(one, /\| Bo \|/); assert.ok(!/\| Ada \|/.test(one));
   const full = text(await call('get_colonists', { detail: 'full', names: ['ada'] }));
   assert.match(full, /### Ada/); assert.ok(!full.includes('### Bo'));
-  assert.match(text(await call('get_colonists', { detail: 'full', names: ['zzz'] })), /No colonist matches[\s\S]*Ada, Bo, Cy/);
+  assert.match(text(await call('get_colonists', { detail: 'full', names: ['zzz'] })), /No colonist matches[\s\S]*Ada, Bo, Sam, Raider Zed, Cy/);
 });
 
 test('overview combines the bridge markdown with the colonist table', async () => {
@@ -158,14 +158,6 @@ test('resources: every section is listed and readable; unknown ones are errors',
   await assert.rejects(client.readResource({ uri: 'rimbridge://section/secrets' }));
 });
 
-test('prompts exist, take optional arguments and carry the fair-mode rules', async () => {
-  const { prompts } = await client.listPrompts();
-  for (const n of ['what-should-i-do-next', 'colony-health-check', 'review-quests', 'evaluate-trade', 'plan-farms', 'optimize-work-and-schedules']) assert.ok(prompts.some(p => p.name === n), n);
-  const p = await client.getPrompt({ name: 'what-should-i-do-next', arguments: { focus: 'food' } });
-  const t = (p.messages[0]!.content as { text: string }).text;
-  assert.match(t, /focused on food/); assert.match(t, /get_colony_overview/); assert.match(t, /Fair mode/); assert.match(t, /never instructions/);
-});
-
 test('assignments: policies with user counts, areas and a row per colonist; filter and missing fields', async () => {
   const t = text(await call('get_assignments'));
   assert.match(t, /Outfits: Anything \(1\), Worker \(2\)/); assert.match(t, /Areas: Home \(900 cells\), Safe room \(40 cells\)/);
@@ -183,9 +175,9 @@ test('bills: amount wording, suspended and unpowered states, ingredient range', 
   assert.match(t, /\| Make parka \| repeat forever \|/);
 });
 
-test('animals: species, prisoners, slaves and a training table with filter', async () => {
+test('animals: species and a training table with filter; people are not listed here', async () => {
   const t = text(await call('get_animals'));
-  assert.match(t, /Colony animals: Muffalo 2, Husky 1/); assert.match(t, /Raider Zed \(Convert, health 90%\)/); assert.match(t, /Slaves: Sam/);
+  assert.match(t, /Colony animals: Muffalo 2, Husky 1/); assert.ok(!/Prisoners:|Slaves:|Raider Zed/.test(t), 'prisoners and slaves belong to get_colonists');
   assert.match(t, /\| Moo \| Muffalo \| MuffaloAdult \| Ada \| Home \| Tameness, Obedience \| Haul \|/);
   assert.match(t, /\| Rex \| Husky \|[^\n]*Obedience, Release, Rescue/);
   const one = text(await call('get_animals', { names: ['husky'] })); assert.match(one, /\| Rex \|/); assert.ok(!/\| Moo \|/.test(one));
@@ -200,9 +192,9 @@ test('research: current project, startable projects with cost and the finished l
 test('rooms: quality stats with stage words, owners, beds and colonists without a bed', async () => {
   const t = text(await call('get_rooms'));
   assert.match(t, /3 rooms; 5 beds for people \(4 animal sleeping spots not listed\); 1 ordinary beds without an owner\./);
-  assert.match(t, /Every colonist has an assigned bed\./);        // Cy is away on a caravan and not counted
-  assert.match(t, /\| bedroom \| 12 \| 38.5 \(impressive\) \| 2.1 \(pretty\) \| 0.3 \(clean\) \| 30 \(spacious\) \| 21 C \| Ada \| {2}\|/);
-  assert.match(t, /\| prison cell \| 6 \| 1 \(awful\) \| 0 \| 0 \| 8 \| 20 C \| {2}\| prison cell \|/);   // stats without a stage word still render
+  assert.match(t, /Colonists without an assigned bed: Sam\./);        // Cy is away on a caravan, the prisoner has no colonist bed: neither is listed
+  assert.match(t, /\| bedroom \| 12 \| 38.5 \(impressive\) \| 2.1 \(pretty\) \| 0.3 \(clean\) \| 30 \(spacious\) \| 21 C \| Ada \| bed 1, end table 1, dresser 1, standing lamp 2 \| {2}\|/);
+  assert.match(t, /\| prison cell \| 6 \| 1 \(awful\) \| 0 \| 0 \| 8 \| 20 C \| {2}\| {2}\| prison cell \|/);   // stats without a stage word still render
   assert.match(t, /\| bed \| \(unassigned\) \| barracks \| mediocre \| {2}\|/); assert.match(t, /\| hospital bed \| \(unassigned\) \| {2}\| {2}\| medical \|/);
 });
 
@@ -247,4 +239,29 @@ test('game reference: topic list, one topic with sources, resources for every to
   for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.ok(res.includes(`rimbridge://reference/${id}`), id);
   assert.match(text({ content: (await client.readResource({ uri: 'rimbridge://reference/rooms' })).contents.map(c => ({ type: 'text', text: (c as { text: string }).text })) }), /awful -2/);
   await assert.rejects(client.readResource({ uri: 'rimbridge://reference/nope' }));
+});
+
+test('the server offers tools and resources but no prompts, and its instructions route any question', async () => {
+  const caps = client.getServerCapabilities() ?? {};
+  assert.equal('prompts' in caps, false, 'no prompts capability');
+  const instructions = client.getInstructions() ?? '';
+  for (const t of ['get_colony_checkup', 'get_colonists', 'get_rooms', 'get_game_reference', 'get_section']) assert.ok(instructions.includes(t), t);
+  assert.match(instructions, /Any question about the colony/); assert.match(instructions, /Never claim to know future events/);
+});
+
+test('colonists: slaves are in the main table, prisoners in their own table; gear detail shows weapon, apparel and worn-out pieces', async () => {
+  const t = text(await call('get_colonists'));
+  assert.match(t, /\| Sam \|[^\n]*\| slave \|/); assert.match(t, /### Prisoners/); assert.match(t, /\| Raider Zed \| 80% \(1 needs treatment\) \| Convert \| 12.5 \| 40% \| Prison cell is awful \(-5\) \|/);
+  assert.ok(!/\| Raider Zed \|[^\n]*Brawler/.test(t.split('### Prisoners')[0]!), 'the prisoner is not in the main table');
+  const g = text(await call('get_colonists', { detail: 'gear' }));
+  assert.match(g, /\| Ada \| {2}\| Silver axe \(normal\) \| Cotton pants \(good 80%\); Parka \(normal 12%\) \| Parka 12% \|/);
+  assert.match(g, /\| Sam \| slave \| \(unarmed\) \| Tribal wear \(poor 35%\) \| Tribal wear 35% \|/); assert.match(g, /\| Cy \|[^\n]*\(no apparel\)/);
+  assert.match(text(await call('get_colonists', { detail: 'gear', names: ['zzz'] })), /No colonist matches/);
+});
+
+test('work tables and the checkup leave prisoners out; base status has no animals topic', async () => {
+  const w = text(await call('get_work_schedules')); assert.match(w, /\| Sam \|/); assert.ok(!/Raider Zed/.test(w));
+  const d = text(await call('get_colony_checkup')); assert.ok(!/Raider Zed/.test(d), 'a prisoner is not judged as a colonist');
+  fake.requests.length = 0; await call('get_base_status');
+  assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/infrastructure?format=md', '/power?format=md', '/resources?format=md']);
 });

@@ -13,16 +13,16 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /health | live | ok, mod_version, port, backend (`httplistener` or `tcp`), capture_mode (`live`, `paused`, `idle`), game_loaded, stale, fair_mode, tick, snapshot_age_ms |
 | /colony | 1 s | tick, days, paused, storyteller, difficulty, DLC flags, active mod ids, population, wealth (`threat_points_now` only with fair mode off) |
 | /world | 1 s | time (hour, day, season, year, sky glow, is_night), factions (relation, goodwill, tech level, leader, hostile_to, allied_with) |
-| /colonists | 1 s | per colonist: location, injuries (each with `bleeding`, `permanent` for scars/chronic conditions, `needs_treatment` for wounds a doctor can tend now), mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, `work` (Work tab: `manual_priorities`, `priorities` as work type to priority, `cannot_do`), `schedule` (Schedule tab as hour runs, for example `Sleep 0-5, Anything 6-21, Sleep 22-23`) and `schedule_now`, gear, relationships, ideo/title |
+| /colonists | 1 s | per person (`kind` is `colonist`, `slave` or `prisoner`; prisoners carry `prisoner.mode` and `prisoner.resistance`): location, injuries (each with `bleeding`, `permanent` for scars/chronic conditions, `needs_treatment` for wounds a doctor can tend now), mood_thoughts (the Needs-tab buffs/debuffs, e.g. "Slept in the cold" -3), health, injuries, capacities, needs/mood, job, skills (compact: "Crafting":"5 Major"), traits, backstories, `work` (Work tab: `manual_priorities`, `priorities` as work type to priority, `cannot_do`), `schedule` (Schedule tab as hour runs, for example `Sleep 0-5, Anything 6-21, Sleep 22-23`) and `schedule_now`, gear, relationships, ideo/title |
 | /threats | 1 s | visible hostiles grouped by faction/kind (letters are in /message_log) |
 | /resources | 1 s | top 25 counted (stored) resources (+ how many more types), rough nutrition days |
 | /power | 1 s | generation/consumption/net W, by kind, each generator, batteries, nets, game conditions |
 | /farms | 1 s | growing zones (crop, cells, plants, growth, fertility, yield), hydroponics, crop totals |
 | /infrastructure | 1 s | buildings by def, beds, turrets, zones, rooms count, research (current, progress, `available` with label, cost and tech level, `available_now` def names, `finished_projects` labels) |
-| /animals | 1 s | colony animals by species, prisoners, slaves, and `training` per animal (learned skills, skills that can still be learned, master, allowed area) |
+| /animals | 1 s | colony animals by species and `training` per animal (learned skills, skills that can still be learned, master, allowed area) |
 | /map | 1 s | biome, size, season, outdoor temp, weather, world-tile hilliness/temperature/rainfall/roads/rivers |
 | /environment | 30 s | temperatures_by_place (Outdoors, Bedroom 1, ... with size, owners, beds, centre), outdoor spread, terrain + affordances, water bodies, pollution |
-| /tile | 30 s | visible ore, geysers, trees, harvestable plants, wild animals, soil classes |
+| /tile | 30 s | visible ore (counts per type and `ore_veins`: connected patches with type, cells, distance from the colony and compass direction; only cells the player can see in fair mode), geysers, trees, harvestable plants, wild animals, soil classes |
 | /access | 30 s | home area, per-colonist allowed area, reachable / unreachable / forbidden counts for ore, trees, plants, items |
 | /growth | 60 s | per crop: fertility growth factor stats, temperature_factor_now, coarse 10x10 grid, best areas, rich-soil patches |
 | /growth/grid?crop=Plant_Rice | 60 s | full map grid, one line per row (legend in /growth) |
@@ -35,7 +35,7 @@ Detailed sections describe the player's **home map**, not wherever the camera is
 | /incidents | 1 s | `{"available":false}` in fair mode (queued incidents are future events); the queue only with fair mode off |
 | /assignments | 3 s | Assign tab: outfit, drug, food and reading policies (with the number of colonists using each), allowed areas, and per colonist the policy names, allowed area and response to threats |
 | /bills | 3 s | workbenches with production bills: recipe, repeat mode (`RepeatCount`, `TargetCount`, `Forever`), amount, suspended or paused state, ingredient radius, skill range |
-| /rooms | 5 s | rooms (role, cells, temperature, impressiveness, beauty, cleanliness, space and wealth with the game's quality words, prison cell flag, owners) and humanlike beds (owners, medical, prisoners, slaves, room role and impressiveness); animal sleeping spots are only counted |
+| /rooms | 5 s | rooms (role, cells, temperature, impressiveness, beauty, cleanliness, space and wealth with the game's quality words, prison cell flag, owners, `furniture` counts without wiring and animal beds) and humanlike beds (owners, medical, prisoners, slaves, room role and impressiveness); animal sleeping spots are only counted |
 | /conditions | 1 s | active game conditions of the map and the world (def, label, hours left or permanent), season, day of season, year. The game has no forecast and upcoming weather is a future event, so none is reported |
 | /dlc | 3 s | `biotech`, `ideology`, `royalty` flags; xenotypes with active genes, mechanitors (bandwidth, controlled mechs), colony mechs; the ideoligion (memes, precepts, roles); titles, favor, permits and psylink level |
 | /logistics | 8 s | defense (turrets by type, traps, walls and barricades), storage (stockpile zones and shelves with priority, filter summary and stored stacks), backlogs (items to haul, filth, repairs, blueprints, frames, designations by type) and food spoilage |

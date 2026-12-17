@@ -42,7 +42,7 @@ function covers(c: Json, type: string): boolean {
 export function checkColony(input: CheckupInput): Finding[] {
   const out: Finding[] = [];
   const add = (f: Finding): void => { out.push(f); };
-  const home = input.colonists.filter(c => str(c.location).startsWith('map'));
+  const home = input.colonists.filter(c => str(c.location).startsWith('map') && str(c.kind) !== 'prisoner');       // slaves count (they work and have moods), prisoners do not
 
   // ---- people: breaks, mood, hunger, rest, injuries ---------------------------------
   for (const c of home) {

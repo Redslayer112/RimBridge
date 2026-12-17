@@ -40,6 +40,18 @@ namespace RimBridge
                     stat("impressiveness", RoomStatDefOf.Impressiveness, true); stat("beauty", RoomStatDefOf.Beauty, true);
                     stat("cleanliness", RoomStatDefOf.Cleanliness, true); stat("space", RoomStatDefOf.Space, true); stat("wealth", RoomStatDefOf.Wealth, false);
                     x.Prop("prison_cell", r.IsPrisonCell).Prop("beds", r.ContainedBeds.Count());
+                    // furniture and decoration that make up the room's impressiveness (end tables, dressers, lamps, plants, statues, ...)
+                    var furniture = new SortedDictionary<string, int>();
+                    foreach (Thing t in r.ContainedAndAdjacentThings)
+                    {
+                        var b = t as Building; if (b == null || b.def.IsWall || b is Building_Door || b.def.building == null || b.def.building.isNaturalRock) continue;
+                        if (b.def.passability == Traversability.Impassable && b.def.fillPercent >= 0.9f) continue;     // wall-like blocks
+                        if (b.def.defName.Contains("Conduit") || b.def.defName.Contains("Pipe")) continue;           // wiring and pipes are not furniture
+                        if (b is Building_Bed ab && ab.def.building != null && !ab.def.building.bed_humanlike) continue;  // animal beds
+                        string label = Clean(b.def.label); if (string.IsNullOrEmpty(label)) continue;
+                        int fn; furniture.TryGetValue(label, out fn); furniture[label] = fn + 1;
+                    }
+                    x.Name("furniture").BeginObject(); foreach (var kv in furniture.OrderByDescending(k => k.Value).ThenBy(k => k.Key).Take(14)) x.Prop(kv.Key, kv.Value); x.EndObject();
                     x.Name("owners").BeginArray(); foreach (Pawn p in r.Owners) x.Value(p.LabelShort); x.EndArray();
                     x.EndObject();
                 });

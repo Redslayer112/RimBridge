@@ -27,8 +27,10 @@ def load(path): return json.load(open(path, encoding="utf-8"))
 def collect_names(raw, extra):
     names = {}
     colonists = raw["colonists"]["data"]
+    counters = {"colonist": 0, "slave": 0, "prisoner": 0}
     for i, p in enumerate(colonists, 1):
-        names.setdefault(p["name"], "Colonist%02d" % i)
+        kind = p.get("kind", "colonist"); counters[kind] = counters.get(kind, 0) + 1
+        names.setdefault(p["name"], {"colonist": "Colonist%02d", "slave": "Slave%02d", "prisoner": "Prisoner%02d"}.get(kind, "Person%02d") % counters[kind])
         for tok in re.split(r"[ ']+", p.get("full_name", "")):
             if len(tok) >= 3 and tok not in names: names[tok] = "Name%02d" % (len(names) + 1)
     for m in raw["maps"]["data"]:

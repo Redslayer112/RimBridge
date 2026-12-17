@@ -233,7 +233,7 @@ namespace RimBridge
             double cpu = 0;
             var cw = new JsonWriter().BeginArray();
             List<Pawn> colonists = null;
-            try { colonists = map != null ? Collectors.AllColonists() : new List<Pawn>(); } catch (Exception ex) { snap.Errors.Add("colonists: " + ex.Message); }
+            try { colonists = map != null ? Collectors.AllPeople() : new List<Pawn>(); } catch (Exception ex) { snap.Errors.Add("colonists: " + ex.Message); }
             if (colonists != null)
                 foreach (Pawn p in colonists)
                 {

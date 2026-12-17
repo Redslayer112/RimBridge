@@ -2,9 +2,9 @@
 > game 1.6.4633 | fixture
 
 - game_version: 1.6.4633
-- tick: 15614062
+- tick: 15613148
 - days_passed: 260
-- paused: no
+- paused: yes
 - storyteller: Cassandra
 - difficulty: Easy
 

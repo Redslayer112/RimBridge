@@ -77,18 +77,23 @@ test('every tool answers on real data without errors or unrendered values', asyn
   for (const s of SECTIONS) assert.ok(text(await call('get_section', { section: s })).length > 20, s);
 });
 
-test('colonist summary has one row per colonist and the work/schedule tables list every colonist', async () => {
-  const colonists = fixture('colonists');
+test('colonist summary has one row per person (prisoners in their own table) and the work/schedule tables list every colonist', async () => {
+  const people = fixture('colonists'); const workers = people.filter((c: any) => c.kind !== 'prisoner'), prisoners = people.filter((c: any) => c.kind === 'prisoner');
   const summary = text(await call('get_colonists'));
-  for (const c of colonists) assert.ok(summary.includes(`| ${c.name} |`), `summary lacks ${c.name}`);
-  assert.equal(summary.split('\n').filter(l => /^\| Colonist\d+ \|/.test(l)).length, colonists.length);
+  for (const c of people) assert.ok(summary.includes(`| ${c.name} |`), `summary lacks ${c.name}`);
+  assert.equal(summary.split('\n').filter(l => /^\| (Colonist|Slave|Prisoner)\d+ \|/.test(l)).length, people.length);
+  if (prisoners.length) { assert.ok(summary.includes('### Prisoners')); for (const p of prisoners) assert.ok(summary.split('### Prisoners')[1]!.includes(`| ${p.name} |`) && !summary.split('### Prisoners')[0]!.includes(`| ${p.name} |`), p.name); }
   const work = text(await call('get_work_schedules'));
   assert.match(work, /Manual priorities/);
-  for (const c of colonists) assert.ok(work.includes(`| ${c.name} |`) && work.includes(c.schedule), `work table lacks ${c.name}`);
-  golden('get_colonists', summary); golden('get_work_schedules', work);
+  for (const c of workers) assert.ok(work.includes(`| ${c.name} |`) && work.includes(c.schedule), `work table lacks ${c.name}`);
+  for (const p of prisoners) assert.ok(!work.includes(`| ${p.name} |`), 'prisoners have no work table row');
+  const gear = text(await call('get_colonists', { detail: 'gear' }));
+  for (const c of people) assert.ok(gear.includes(`| ${c.name} |`), `gear table lacks ${c.name}`);
+  for (const c of people.filter((x: any) => x.gear.weapon)) assert.ok(gear.includes(c.gear.weapon), `weapon of ${c.name}`);
+  golden('get_colonists', summary); golden('get_work_schedules', work); golden('get_colonists_gear', gear);
 });
 
-test('assignments, bills and animals list every real row', async () => {
+test('assignments, bills and animals list every real row; people are not in the animal list', async () => {
   const a = fixture('assignments'), b = fixture('bills'), an = fixture('animals');
   const asg = text(await call('get_assignments'));
   for (const c of a.colonists) assert.ok(asg.includes(`| ${c.name} |`), `assignments lack ${c.name}`);
@@ -98,6 +103,7 @@ test('assignments, bills and animals list every real row', async () => {
   for (const bench of b.workbenches) assert.ok(bills.includes(`### ${bench.bench}`), `bench ${bench.bench}`);
   const animals = text(await call('get_animals'));
   for (const t of an.training) assert.ok(animals.includes(`| ${t.name} |`), `animal ${t.name}`);
+  assert.ok(!/Prisoners:|Slaves:/.test(animals));
   assert.ok(!/undefined|\[object Object\]|NaN/.test(asg + bills + animals), 'no unrendered values');
   golden('get_assignments', asg); golden('get_bills', bills); golden('get_animals', animals);
 });
@@ -115,6 +121,7 @@ test('rooms, logistics, dlc and conditions render every real row without unresol
   assert.match(rooms, new RegExp(`${ro.room_count} rooms; ${ro.beds.length} beds for people`));
   assert.equal(rooms.split('\n').filter(l => /^\| .* \| \d+ \| /.test(l)).length >= ro.rooms.length, true);
   for (const b of ro.beds.filter((x: any) => x.owners.length)) assert.ok(rooms.includes(b.owners[0]), `bed owner ${b.owners[0]}`);
+  for (const r of ro.rooms.filter((x: any) => Object.keys(x.furniture ?? {}).length)) assert.ok(rooms.includes(Object.entries(r.furniture)[0]!.join(' ')), `furniture of the ${r.role}`);
   const logistics = text(await call('get_logistics'));
   assert.ok(logistics.includes(`Items waiting to be hauled: ${lo.backlogs.items_to_haul}.`)); for (const z of lo.storage.stockpiles) assert.ok(logistics.includes(`| ${z.name} |`), z.name);
   const dlc = text(await call('get_dlc'));
@@ -169,7 +176,7 @@ test('colony checkup on the real colony: stable findings with evidence, no unres
 // checked against what the tools print. They show that the tool output is sufficient and correct for the question; they do not
 // measure how well a language model reasons about it.
 
-const homeColonists = () => fixture('colonists').filter((c: any) => String(c.location).startsWith('map'));
+const homeColonists = () => fixture('colonists').filter((c: any) => String(c.location).startsWith('map') && c.kind !== 'prisoner');       // prisoners are in their own table
 
 test('scenario: "who is closest to a mental break?" is answerable and correct from get_colonists', async () => {
   const rows = homeColonists().map((c: any) => ({ name: c.name, margin: Math.round((c.needs.mood - c.needs.mood_break_min) * 100) })).sort((a: any, b: any) => a.margin - b.margin);
@@ -223,4 +230,12 @@ test('scenario: "are there threats?" and "who can treat the wounded?"', async ()
   assert.equal(diag.includes(`${hostiles} hostile${hostiles === 1 ? ' is' : 's are'} visible`), hostiles > 0);
   const patients = homeColonists().filter((c: any) => c.injuries.some((i: any) => i.needs_treatment)).map((c: any) => c.name);
   if (patients.length) { const line = diag.split('\n').find(l => /need(s)? treatment/.test(l))!; for (const p of patients) assert.ok(line.includes(p), `patient ${p}`); }
+});
+
+test('map environment: ore veins are listed from uncovered cells only and match the counts', async () => {
+  const tile = fixture('tile'); const t = text(await call('get_map_environment', { topics: ['tile'] }));
+  assert.match(t, /ore_veins|ore veins/i);
+  for (const v of tile.ore_veins.slice(0, 3)) assert.ok(t.includes(v.direction), `vein direction ${v.direction}`);
+  const perType: Record<string, number> = {}; for (const v of tile.ore_veins) perType[v.ore] = (perType[v.ore] ?? 0) + v.cells;
+  for (const [ore, n] of Object.entries(perType)) assert.ok(n <= tile.ore_cells[ore], `${ore} veins ${n} <= counted ${tile.ore_cells[ore]}`);
 });

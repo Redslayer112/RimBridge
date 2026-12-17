@@ -59,6 +59,10 @@ namespace RimBridge
         {
             w.BeginObject();
             w.Prop("name", p.LabelShort);
+            w.Prop("kind", p.IsPrisonerOfColony ? "prisoner" : p.IsSlaveOfColony ? "slave" : "colonist");
+            if (p.IsPrisonerOfColony && p.guest != null)
+                w.Name("prisoner").BeginObject().Prop("mode", p.guest.ExclusiveInteractionMode != null ? p.guest.ExclusiveInteractionMode.defName : null)
+                 .Prop("resistance", Math.Round(p.guest.Resistance, 1)).EndObject();
             w.Prop("location", LocationOf(p));
             w.Prop("full_name", p.Name != null ? p.Name.ToStringFull : p.LabelShort);
             w.Prop("age", p.ageTracker.AgeBiologicalYears);
@@ -233,6 +237,28 @@ namespace RimBridge
         }
 
         // ---- tile resources (expensive; low cadence) -------------------------------
+        /// <summary>Centre of the colony's home area (falls back to the average colonist position, then the map centre).</summary>
+        private static IntVec3 ColonyCentre(Map map)
+        {
+            try
+            {
+                var home = map.areaManager.Home; long sx = 0, sz = 0; int n = 0;
+                foreach (IntVec3 c in home.ActiveCells) { sx += c.x; sz += c.z; n++; }
+                if (n > 0) return new IntVec3((int)(sx / n), 0, (int)(sz / n));
+                var pawns = map.mapPawns.FreeColonistsSpawned.ToList();
+                if (pawns.Count > 0) return new IntVec3((int)pawns.Average(p => p.Position.x), 0, (int)pawns.Average(p => p.Position.z));
+            }
+            catch { }
+            return new IntVec3(map.Size.x / 2, 0, map.Size.z / 2);
+        }
+
+        /// <summary>Eight-point compass direction as seen on the map (north is up).</summary>
+        private static string Compass(double dx, double dz)
+        {
+            double a = Math.Atan2(dx, dz) * 180.0 / Math.PI; if (a < 0) a += 360;
+            return new[] { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" }[(int)Math.Round(a / 45.0) % 8];
+        }
+
         public static IEnumerable<bool> TileSteps(Map map, Action<string> done)
         {
             var w = new JsonWriter().BeginObject();
@@ -241,6 +267,7 @@ namespace RimBridge
             w.Prop("fair_mode", Fair);
 
             var ore = new SortedDictionary<string, int>();
+            var oreCells = new Dictionary<IntVec3, string>();
             var geysers = 0; var trees = new SortedDictionary<string, int>(); var plants = new SortedDictionary<string, int>();
             foreach (Thing t in map.listerThings.AllThings.ToArray())
             {
@@ -250,6 +277,7 @@ namespace RimBridge
                 if (d.building != null && d.building.isResourceRock && d.building.mineableThing != null)
                 {
                     int n; ore.TryGetValue(d.building.mineableThing.defName, out n); ore[d.building.mineableThing.defName] = n + 1;
+                    oreCells[t.Position] = d.building.mineableThing.defName;
                 }
                 else if (d.defName == "SteamGeyser") geysers++;
                 else if (t is Plant pl && pl.def.plant != null && pl.Faction == null && pl.def.plant.harvestedThingDef != null)
@@ -259,6 +287,28 @@ namespace RimBridge
                 }
             }
             w.Name("ore_cells").BeginObject(); foreach (var kv in ore) w.Prop(kv.Key, kv.Value); w.EndObject();
+            // Veins: connected patches of the same ore among the cells the player can see (cells inside unexplored rock are never counted in fair mode).
+            yield return true;
+            IntVec3 centre = ColonyCentre(map);
+            var seen = new HashSet<IntVec3>(); var veins = new List<KeyValuePair<double, Action<JsonWriter>>>();
+            foreach (var kv0 in oreCells)
+            {
+                if (!seen.Add(kv0.Key)) continue;
+                var queue = new Queue<IntVec3>(); queue.Enqueue(kv0.Key); int cells = 0; long sx = 0, sz = 0; string type = kv0.Value;
+                while (queue.Count > 0)
+                {
+                    IntVec3 c = queue.Dequeue(); cells++; sx += c.x; sz += c.z;
+                    for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                    {
+                        var nb = new IntVec3(c.x + dx, 0, c.z + dz); string nt;
+                        if (oreCells.TryGetValue(nb, out nt) && nt == type && seen.Add(nb)) queue.Enqueue(nb);
+                    }
+                }
+                double cx = (double)sx / cells, cz = (double)sz / cells, dist = Math.Sqrt((cx - centre.x) * (cx - centre.x) + (cz - centre.z) * (cz - centre.z));
+                string dir = Compass(cx - centre.x, cz - centre.z); int fc = cells; string ft = type; double fd = dist;
+                veins.Add(new KeyValuePair<double, Action<JsonWriter>>(dist, x => x.BeginObject().Prop("ore", ft).Prop("cells", fc).Prop("distance", Math.Round(fd)).Prop("direction", dir).EndObject()));
+            }
+            w.Name("ore_veins").BeginArray(); foreach (var v in veins.OrderBy(v => v.Key).Take(30)) v.Value(w); w.EndArray();
             w.Prop("steam_geysers_visible", geysers);
             w.Name("wild_trees").BeginObject(); foreach (var kv in trees) w.Prop(kv.Key, kv.Value); w.EndObject();
             w.Name("wild_plants_harvestable").BeginObject(); foreach (var kv in plants) w.Prop(kv.Key, kv.Value); w.EndObject();

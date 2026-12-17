@@ -21,11 +21,11 @@
 | Colonist10 | Baseliner | Skin color; Dark-brown hair |
 | Colonist11 | Waster | Slate gray skin; Gray hair; Gaunt head; Total antitoxic lungs; Aggressive; Unattractive; Super immunity; Pollution stimulus; Wake-up impervious; Poor artistic; Awful animals; Poor cooking; Psychite dependency; Skin color |
 | Colonist12 | Baseliner | Skin color; Dark-brown hair |
-| Colonist13 | Baseliner | Skin color; Brown hair |
+| Colonist13 | Baseliner | Skin color; Dark-reddish hair |
 | Colonist14 | Baseliner | Skin color; Mid-black hair |
-| Colonist15 | Baseliner | Skin color; Dark-reddish hair |
-| Colonist16 | Baseliner | Skin color; Dark-brown hair |
-| Colonist17 | Baseliner | Skin color; Dark-black hair |
+| Colonist15 | Baseliner | Skin color; Sandy-blonde hair |
+| Colonist16 | Baseliner | Skin color; Dark-reddish hair |
+| Colonist17 | Baseliner | Skin color; Mid-black hair |
 - mechanitors: none
 - colony_mechs: none
 

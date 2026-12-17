@@ -12,10 +12,17 @@ const colonists = [
   { name: 'Ada', location: 'map 0 (home)', health_pct: 1, downed: false, drafted: false, job: 'Research', needs: { mood: 0.34, mood_break_min: 0.3, food: 0.8 },
     skills: { Shooting: '4', Intellectual: '14 Major', Crafting: '9 Minor' }, traits: ['Kind', 'Night owl'],
     work: { manual_priorities: true, priorities: { Research: 1, Crafting: 2, Hauling: 3 }, cannot_do: ['Violent'] }, schedule: 'Sleep 0-5, Anything 6-21, Sleep 22-23', schedule_now: 'Anything',
-    mood_thoughts: [{ label: 'Slept in the cold', mood_offset: -4, count: 1 }, { label: 'Ate lavish meal', mood_offset: 12, count: 1 }], injuries: [] },
+    mood_thoughts: [{ label: 'Slept in the cold', mood_offset: -4, count: 1 }, { label: 'Ate lavish meal', mood_offset: 12, count: 1 }], injuries: [],
+    gear: { weapon: 'Silver axe (normal)', apparel: ['Cotton pants (good 80%)', 'Parka (normal 12%)'] } },
   { name: 'Bo', location: 'map 0 (home)', health_pct: 0.62, downed: true, drafted: false, mental_state: 'Wander_Sad', job: 'Wait_Downed', needs: { mood: 0.2, mood_break_min: 0.35 },
     skills: { Medicine: '2' }, traits: ['Pessimist'],
     work: { manual_priorities: true, priorities: { Doctor: 1, Hauling: 4 }, cannot_do: [] }, schedule: 'Sleep 0-7, Joy 8-9, Anything 10-23', schedule_now: 'Sleep', mood_thoughts: [{ label: 'Pain', mood_offset: -10, count: 1 }], injuries: [{ label: 'Gunshot', part: 'left leg', bleeding: true, needs_treatment: true, permanent: false }, { label: 'Old scar', part: 'arm', permanent: true }] },
+  { name: 'Sam', kind: 'slave', location: 'map 0 (home)', health_pct: 0.9, needs: { mood: 0.6, mood_break_min: 0.3 }, skills: { Mining: '9 Minor' }, traits: [], mood_thoughts: [], injuries: [],
+    work: { manual_priorities: true, priorities: { Hauling: 1, Cleaning: 2 }, cannot_do: [] }, schedule: 'Anything 0-23', schedule_now: 'Anything', job: 'Clean',
+    gear: { weapon: null, apparel: ['Tribal wear (poor 35%)'] } },
+  { name: 'Raider Zed', kind: 'prisoner', location: 'map 0 (home)', health_pct: 0.8, needs: { mood: 0.4, mood_break_min: 0.3 }, prisoner: { mode: 'Convert', resistance: 12.5 },
+    skills: {}, traits: ['Brawler'], mood_thoughts: [{ label: 'Prison cell is awful', mood_offset: -5, count: 1 }], injuries: [{ label: 'Scratch', bleeding: false, needs_treatment: true }],
+    work: { manual_priorities: true, priorities: {}, cannot_do: [] }, gear: { weapon: null, apparel: [] } },
   { name: 'Cy', location: 'caravan Trade run', health_pct: 1, needs: { mood: 0.9, mood_break_min: 0.25 }, skills: { Shooting: '12 Major' }, traits: [], mood_thoughts: [], injuries: [] },
 ];
 
@@ -70,7 +77,7 @@ const bills = { total_bills: 3, workbenches: [
     { recipe: 'make parka', label: 'Make parka', suspended: false, repeat_mode: 'Forever', paused: false, pause_when_satisfied: false, skill_min: 0, skill_max: 20, should_do_now: true } ] },
 ] };
 const animals = {
-  colony_animals: { Muffalo: 2, Husky: 1 }, prisoners: [{ name: 'Raider Zed', health_pct: 0.9, mode: 'Convert' }], slaves: ['Sam'],
+  colony_animals: { Muffalo: 2, Husky: 1 },
   training: [
     { name: 'Moo', kind: 'Muffalo', life_stage: 'MuffaloAdult', master: 'Ada', allowed_area: 'Home', learned: ['Tameness', 'Obedience'], can_learn: ['Haul'] },
     { name: 'Rex', kind: 'Husky', life_stage: 'HuskyAdult', allowed_area: 'Unrestricted', learned: ['Tameness'], can_learn: ['Obedience', 'Release', 'Rescue'] },
@@ -83,7 +90,7 @@ const infrastructure = { buildings: { Bed: 3 }, beds: 3, turrets: 1, zones: [], 
   finished_projects: ['complex clothing', 'stonecutting', 'tribal weaponry'] } };
 
 const rooms = { room_count: 3, animal_sleeping_spots: 4, rooms: [
-  { role: 'bedroom', cells: 12, temperature_c: 21, impressiveness: 38.5, impressiveness_stage: 'impressive', beauty: 2.1, beauty_stage: 'pretty', cleanliness: 0.3, cleanliness_stage: 'clean', space: 30, space_stage: 'spacious', wealth: 900, prison_cell: false, beds: 1, owners: ['Ada'] },
+  { role: 'bedroom', cells: 12, temperature_c: 21, impressiveness: 38.5, impressiveness_stage: 'impressive', beauty: 2.1, beauty_stage: 'pretty', cleanliness: 0.3, cleanliness_stage: 'clean', space: 30, space_stage: 'spacious', wealth: 900, prison_cell: false, beds: 1, owners: ['Ada'], furniture: { bed: 1, 'end table': 1, dresser: 1, 'standing lamp': 2 } },
   { role: 'barracks', cells: 40, temperature_c: 12.5, impressiveness: 5, impressiveness_stage: 'mediocre', beauty: -2, beauty_stage: 'ugly', cleanliness: -1.8, cleanliness_stage: 'dirty', space: 70, space_stage: 'very spacious', wealth: 400, prison_cell: false, beds: 2, owners: ['Bo'] },
   { role: 'prison cell', cells: 6, temperature_c: 20, impressiveness: 1, impressiveness_stage: 'awful', beauty: 0, cleanliness: 0, space: 8, wealth: 50, prison_cell: true, beds: 1, owners: [] } ],
   beds: [

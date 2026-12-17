@@ -28,6 +28,15 @@ namespace RimBridge
             return PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList();
         }
 
+        /// <summary>Free colonists, slaves and prisoners of the colony (on maps, in caravans and in transit), colonists first.</summary>
+        public static List<Pawn> AllPeople()
+        {
+            var list = AllColonists();
+            foreach (Pawn p in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_SlavesOfColony) if (!list.Contains(p)) list.Add(p);
+            foreach (Pawn p in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_PrisonersOfColony) if (!list.Contains(p)) list.Add(p);
+            return list;
+        }
+
         public static string LocationOf(Pawn p)
         {
             if (p.Map != null) return "map " + p.Map.uniqueID + (p.Map.IsPlayerHome ? " (home)" : "");

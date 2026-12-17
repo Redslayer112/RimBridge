@@ -4,7 +4,7 @@
 - biome: TemperateForest
 - size: 250x250
 - season: Summer
-- outdoor_temp_c: 29.1
+- outdoor_temp_c: 28.5
 - weather: Overcast
 - hilliness: SmallHills
 - avg_temp_c: 16

@@ -260,7 +260,7 @@ export async function runUpdate(opts: UpdateOptions, d: InitDeps): Promise<numbe
         const [tgz, sum] = await Promise.all([d.download(`${base}/rimbridge-mcp.tgz`), d.download(`${base}/rimbridge-mcp.tgz.sha256`)]);
         const expected = /\b([0-9a-fA-F]{64})\b/.exec(sum.toString('utf8'))?.[1]?.toLowerCase();
         if (!expected || expected !== createHash('sha256').update(tgz).digest('hex')) throw new Error('the archive does not match its SHA-256 file');
-        const file = path.join(d.tempDir(), 'rimbridge-mcp.tgz');
+        const file = (d.plat === 'win32' ? path.win32 : path.posix).join(d.tempDir(), 'rimbridge-mcp.tgz');
         d.writeFile(file, tgz);
         const r = d.run('npm', ['install', '-g', file]);
         if (r.status !== 0) throw new Error(`npm install failed: ${r.output.trim().split('\n')[0] ?? 'no output'}`);

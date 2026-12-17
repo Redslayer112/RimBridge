@@ -1,6 +1,6 @@
 # RimBridge status
 
-Version 0.7.0 (beta). Read-only localhost bridge between a running RimWorld game and AI agents.
+Version 0.8.0 (beta). Read-only localhost bridge between a running RimWorld game and AI agents.
 RimWorld 1.6: built and tested live. RimWorld 1.7 (current stable since 2026-12-04, Waylith engine): not tested; the wiki states that 1.6 mods should load unchanged through the compatibility shim.
 
 ## Verified (RimWorld 1.6.4633, Linux native, software rendering)

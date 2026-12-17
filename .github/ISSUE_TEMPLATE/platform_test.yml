@@ -19,7 +19,7 @@ body:
     id: versions
     attributes:
       label: RimWorld and RimBridge versions
-      placeholder: "RimWorld 1.6.4633 rev1254 (Steam), RimBridge 0.7.0"
+      placeholder: "RimWorld 1.6.4633 rev1254 (Steam), RimBridge 0.8.0"
     validations:
       required: true
   - type: checkboxes

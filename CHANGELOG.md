@@ -1,28 +1,33 @@
 # Changelog
 
-## Unreleased
-- **Tools streamlined from 22 to 14.** Merged, with no loss of function: `get_work_schedules` and `get_assignments` are views of `get_colonists` (`view: work`, `view: assignments`); `get_bills`, `get_research` and `get_logistics` are topics of `get_base_status`; `compare_quest_rewards` is part of `get_quests`; `get_events` is part of `get_alerts` (which now also shows hostiles in view). `get_colony_overview` is gone: its facts open the `get_colony_checkup` output and its other parts duplicated existing tools.
-- **MCP resources removed** (27 section resources, 6 reference resources, health): every one duplicated a tool (`get_section`, `get_game_reference`, `rimbridge_status`).
-- **Slaves and prisoners are people**: the `colonists` section (and `get_colonists`) includes them with a `kind` field; prisoners carry their interaction mode and resistance and have their own table. The animals section no longer contains prisoners and slaves. Work tables and the colony checkup leave prisoners out.
-- `get_colonists detail: gear`: weapon and apparel per person with quality and condition, and the worn-out pieces.
-- **Room furniture**: each room lists its furniture and decoration (end tables, dressers, lamps, plants, statues), without wiring and animal beds.
-- **Ore veins** (`tile.ore_veins`, in `get_map_environment`): connected patches of uncovered ore with type, size, distance and direction. In fair mode only cells the player can see are counted.
-- `get_base_status` no longer repeats the animals; animals, rooms, research and bills have their own tools.
-- **MCP prompts removed.** The server's instructions now route any question to the right tool, so players are not limited to six canned requests.
-- **`get_game_reference` tool and `rimbridge://reference/<topic>` resources**: the sourced RimWorld rules behind the numbers (mood and break thresholds, room mood per stage, nutrition, work priorities, temperature) and community heuristics labelled as opinions. The colony checkup reads the same constants, so text and rules cannot disagree.
-- The combined endpoint is named `/snapshot` (one consistent snapshot of the chosen sections). `/all-info` remains as a deprecated alias so older `rimbridge-mcp` versions keep working with a newer mod.
-- Documentation: RimWorld 1.7 (stable since 2026-12-04, Waylith engine) is analysed from the wiki and marked not verified.
-- Log lines start with `[RimBridge Live]` instead of `[RimBridge]`, so they are distinguishable from the unrelated RimBridgeServer mod.
-- **`rimbridge-mcp --report`** prints versions, platform, connection state and timings for bug reports (no token, no paths); issue form for platform test reports (Windows, macOS).
-- **Colony checkup** (`get_colony_checkup` tool, `docs/CHECKUP.md`): findings computed by fixed rules from one consistent snapshot, with severity, evidence and the tool to look at next. The rules use documented game mechanics from the RimWorld wiki (mental break ranges, nutrition, room mood effects) and are tested on the real fixtures.
-- The agent installation guide is a release asset with a SHA-256 file; the README link no longer points at the `main` branch. The guide requires showing every command to the user first.
-- **Rooms and beds** (`rooms` section, `get_rooms` tool): every room with role, impressiveness, beauty, cleanliness, space, temperature and owners, with the game's quality words, every bed with its owners, and the colonists without a bed.
-- **Game conditions** (`conditions` section, topic of `get_map_environment`): active conditions of the map and the world with time left, season, day of season and year. The game has no forecast and none is reported.
-- **Biotech, Ideology, Royalty** (`dlc` section, `get_dlc` tool): xenotypes and genes, mechanitors and mechs; ideoligion, memes, precepts and roles; titles, favor, permits and psylink level.
-- **Defense, storage and backlogs** (`logistics` section, `get_logistics` tool): turrets, traps and walls; stockpile zones and shelves with priority and filter; items to haul, filth, repairs, blueprints and orders; rotting food.
-- Rooms and logistics are captured in small steps spread over frames.
-- **`rimbridge-mcp update`**: updates the MCP server (checksum verified, installed with `npm install -g`) and the installed mod to the latest release; `--check` only reports, `--dry-run` shows the steps, `--force` reinstalls, `--game-dir` selects the RimWorld folder. Assets come from the exact release tag.
-- Research: the list of finished projects (`infrastructure.research.finished_projects`) and the `get_research` tool (current project, startable projects with cost and tech level, finished projects).
+## 0.8.0
+**Breaking for MCP users:** the tool set was streamlined (0.7.0 had 16 tools, 0.8.0 has 14) and prompts are gone. Renamed or merged: `get_work_schedules` is `get_colonists` with `view: work`; `get_assignments` is `get_colonists` with `view: assignments`; `get_bills` is `get_base_status` with topic `production`; `get_colony_overview` is replaced by `get_colony_checkup`; `compare_quest_rewards` is part of `get_quests`; `get_events` is part of `get_alerts`; `get_base_status` no longer includes animals (use `get_animals`).
+
+**New data and tools**
+- **Colony checkup** (`get_colony_checkup`, [docs/CHECKUP.md](docs/CHECKUP.md)): the entry point for "what is wrong / what next". It opens with the state of the colony and lists findings computed by fixed rules from one consistent snapshot (mental-break ranges, downed and bleeding colonists, work nobody covers, low and rotting food, power, beds, awful bedrooms, backlogs, hostiles, conditions), each with severity, evidence and the tool to look at next.
+- **Game reference** (`get_game_reference`): the sourced RimWorld rules behind the numbers (mood and break thresholds, room mood per stage, nutrition, work priorities, temperature) and community heuristics labelled as opinions. The checkup reads the same constants.
+- **Rooms and beds** (`get_rooms`): every room with the game's quality words (impressiveness, beauty, cleanliness, space), temperature, owners and furniture (end tables, dressers, lamps, statues), every bed with its owner, and colonists without a bed.
+- **Slaves and prisoners** are people: `get_colonists` includes them (prisoners in their own table with interaction mode and resistance). `view: gear` shows weapon and apparel with condition.
+- **Biotech, Ideology, Royalty** (`get_dlc`): xenotypes and genes, mechanitors and mechs; ideoligion, precepts and roles; titles, favor, permits, psylink level.
+- **Base topics** in `get_base_status`: `production` (bills), `research` (current, startable, finished projects), `logistics` (turrets and walls, stockpiles and shelves, hauling, cleaning and repair backlogs, rotting food).
+- **Game conditions** and the calendar in `get_map_environment`; **ore veins** (connected patches of uncovered ore with type, size, distance and direction; in fair mode only cells the player can see).
+- `get_alerts` also shows hostiles in view and mental breaks and letters since a tick.
+
+**Installation and updates**
+- `rimbridge-mcp update` updates the MCP server and the installed mod to the latest release (`--check`, `--dry-run`, `--force`, `--game-dir`); downloads are checksum-verified and come from the exact release tag.
+- `rimbridge-mcp --report` prints versions, platform, connection state and timings for bug reports (no token, no paths). An issue form collects Windows and macOS test reports.
+- The agent installation guide is a release asset with a SHA-256 file; the README link no longer points at the `main` branch, and the guide requires showing every command to the user first.
+
+**Server and API**
+- The MCP server offers tools only: prompts and resources were removed because every one duplicated a tool. The server's instructions route any question to the right tool.
+- The combined data endpoint is named `/snapshot`; `/all-info` remains as a deprecated alias so older `rimbridge-mcp` versions keep working with a newer mod.
+- Slaves and prisoners appear in the `colonists` section with a `kind` field; the `animals` section no longer lists them.
+- Rooms and logistics are captured in small steps spread over frames; steady-state cost stays at 0.18 ms per frame on average.
+- Log lines start with `[RimBridge Live]` to distinguish them from the unrelated RimBridgeServer mod.
+
+**Documentation and tests**
+- RimWorld 1.7 (stable since 2026-12-04, Waylith engine) is analysed from the wiki and marked not verified.
+- Real-data fixtures were re-captured for every section; scenario checks compare tool output with answers computed independently from the capture.
 
 ## 0.7.0
 - **`rimbridge-mcp init`**: one command that finds the RimWorld folder (Steam libraries), registers the server with Claude Code and Codex, and with `--install-mod` downloads the latest `RimBridge.zip`, verifies its SHA-256 and extracts it into the `Mods` folder. `--dry-run` shows the steps without changing anything. The archive reader rejects unsafe paths.

@@ -18,7 +18,7 @@ body:
     attributes:
       label: RimWorld and RimBridge versions
       description: "`rimbridge-mcp --report` prints these and more (no token, no paths)."
-      placeholder: "RimWorld 1.6.4633 rev1254, RimBridge 0.7.0"
+      placeholder: "RimWorld 1.6.4633 rev1254, RimBridge 0.8.0"
     validations:
       required: true
   - type: dropdown

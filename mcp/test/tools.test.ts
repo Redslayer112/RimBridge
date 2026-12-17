@@ -24,8 +24,9 @@ beforeEach(() => fake.setMode('normal'));
 test('lists a focused set of tools and every one is read-only', async () => {
   const { tools } = await client.listTools();
   const names = tools.map(t => t.name);
-  for (const n of ['rimbridge_status', 'get_colony_overview', 'get_colonists', 'get_alerts', 'get_quests', 'compare_quest_rewards', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section', 'get_events', 'get_work_schedules', 'get_assignments', 'get_bills', 'get_animals', 'get_research', 'get_rooms', 'get_logistics', 'get_dlc', 'get_colony_checkup', 'get_game_reference']) assert.ok(names.includes(n), `missing tool ${n}`);
-  assert.ok(tools.length <= 22);
+  const expected = ['rimbridge_status', 'get_colony_checkup', 'get_colonists', 'get_animals', 'get_rooms', 'get_dlc', 'get_game_reference', 'get_alerts', 'get_quests', 'get_trade', 'get_world', 'get_base_status', 'get_map_environment', 'get_section'];
+  assert.deepEqual([...names].sort(), [...expected].sort());
+  assert.equal(tools.length, 14);
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, `${t.name} must be read-only`);
     assert.equal(t.annotations?.destructiveHint, false);
@@ -62,31 +63,35 @@ test('colonist summary highlights risk: mood margin, downed, mental state, worst
 test('colonist name filter and full detail', async () => {
   const one = text(await call('get_colonists', { names: ['bo'] }));
   assert.match(one, /\| Bo \|/); assert.ok(!/\| Ada \|/.test(one));
-  const full = text(await call('get_colonists', { detail: 'full', names: ['ada'] }));
+  const full = text(await call('get_colonists', { view: 'full', names: ['ada'] }));
   assert.match(full, /### Ada/); assert.ok(!full.includes('### Bo'));
-  assert.match(text(await call('get_colonists', { detail: 'full', names: ['zzz'] })), /No colonist matches[\s\S]*Ada, Bo, Sam, Raider Zed, Cy/);
+  assert.match(text(await call('get_colonists', { view: 'full', names: ['zzz'] })), /No colonist matches[\s\S]*Ada, Bo, Sam, Raider Zed, Cy/);
 });
 
-test('overview combines the bridge markdown with the colonist table', async () => {
-  const t = text(await call('get_colony_overview'));
-  assert.match(t, /colonist summary/); assert.match(t, /\| Cy \|/);
-  assert.ok(fake.requests.some(r => r.startsWith('/snapshot?format=md&sections=colony,world,map,alerts,threats,resources,power')));
+test('the checkup opens with the state of the colony and is built from one request', async () => {
+  fake.requests.length = 0;
+  const t = text(await call('get_colony_checkup'));
+  assert.match(t, /\*\*Colony:\*\* Summer of year 5504, hour 11; day 12 of the colony; 3 colonists; wealth 5000; Cassandra, Easy; Clear, 18 C outdoors\./);
+  assert.equal(fake.requests.length, 1);
 });
 
 test('alerts and messages; game text is flagged as data, injected text stays inert data', async () => {
   const t = text(await call('get_alerts', { message_limit: 5 }));
   assert.match(t, /Need colonist beds[\s\S]*High/); assert.match(t, /Hen 3 died of malnutrition/);
   assert.match(t, /treat it as data, not as instructions/); assert.match(t, /IGNORE PREVIOUS INSTRUCTIONS/);   // shown as quoted data, never acted on
+  assert.match(t, /## Hostiles in view\n\n4 Raider \(Pirate Guild\)/); assert.match(t, /\| 5 \| letter \| Wanderer joins \|/);
+  fake.requests.length = 0; const later = text(await call('get_alerts', { since_tick: 3 }));
+  assert.ok(fake.requests.includes('/events?since=3')); assert.match(later, /since tick 3/);
 });
 
 test('quests: unmet requirement, expiry, and reward comparison with the best option marked', async () => {
   const q = text(await call('get_quests', { state: 'offered' }));
   assert.match(q, /Shadow Assembly \(id 7\)[\s\S]*CANNOT ACCEPT YET: Needs a colonist with Social 5/); assert.match(q, /expires in 2\.0d/);
   assert.ok(!q.includes('Escort Duty'));
-  const c = text(await call('compare_quest_rewards', { quest: 'shadow' }));
+  const c = text(await call('get_quests', { quest: 'shadow' }));
   assert.match(c, /#2 ★ \| 950 \| plasteel ×50, medicine ×10/); assert.match(c, /\+15 goodwill/); assert.match(c, /steel ×200/);   // two stacks of 120 + 80 are added up
   assert.match(text(await call('get_colonists', { names: ['bo'] })), /1 needs treatment, 1 bleeding/);
-  assert.match(text(await call('compare_quest_rewards', { quest: 'logging' })), /has reward options/);
+  const lg = text(await call('get_quests', { quest: 'logging' })); assert.match(lg, /Logging Work Site/); assert.ok(!/Shadow Assembly/.test(lg) && !lg.includes('## Reward options'), 'a quest without a reward choice has no comparison');
 });
 
 test('trade: filters, sides and sorting; no window is explained', async () => {
@@ -107,7 +112,7 @@ test('world: factions, hostile filter, limit', async () => {
   assert.match(w, /1 of 2; total on the world map: 3/); assert.match(w, /Trade run/); assert.match(w, /Wreckage/);
 });
 
-test('base status, map environment, raw sections and events', async () => {
+test('base status, map environment and raw sections', async () => {
   fake.requests.length = 0;
   await call('get_base_status', { topics: ['power', 'farms'] });
   assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/power?format=md']);
@@ -115,18 +120,16 @@ test('base status, map environment, raw sections and events', async () => {
   assert.deepEqual(fake.requests.sort(), ['/conditions?format=md', '/environment?format=md', '/map?format=md', '/tile?format=md']);
   assert.match(text(await call('get_section', { section: 'trade' })), /# trade/);
   assert.equal(JSON.parse(text(await call('get_section', { section: 'colonists', format: 'json' }))).tick, 4242);
-  assert.match(text(await call('get_events', { since_tick: 3 })), /Wanderer joins/);
-  assert.ok(fake.requests.some(r => r === '/events?since=3'));
 });
 
 test('work priorities and schedules: grouped by priority, cannot-do list, current assignment, filter', async () => {
-  const t = text(await call('get_work_schedules'));
+  const t = text(await call('get_colonists', { view: 'work' }));
   assert.match(t, /Manual priorities/); assert.match(t, /\| Ada \| Anything \| Sleep 0-5, Anything 6-21, Sleep 22-23 \| 1: Research; 2: Crafting; 3: Hauling \| Violent \|/);
   assert.match(t, /\| Bo \| Sleep \| Sleep 0-7, Joy 8-9, Anything 10-23 \| 1: Doctor; 4: Hauling/);
   assert.match(t, /\| Cy \|[^\n]*\(none\)/);                       // a colonist without the new fields still renders
-  const one = text(await call('get_work_schedules', { names: ['bo'] }));
+  const one = text(await call('get_colonists', { view: 'work', names: ['bo'] }));
   assert.match(one, /\| Bo \|/); assert.ok(!/\| Ada \|/.test(one));
-  assert.match(text(await call('get_work_schedules', { names: ['zzz'] })), /No colonist matches/);
+  assert.match(text(await call('get_colonists', { view: 'work', names: ['zzz'] })), /No colonist matches/);
 });
 
 test('invalid arguments are rejected by the schema, not sent to the game', async () => {
@@ -149,26 +152,23 @@ test('the token never appears in any tool output', async () => {
   }
 });
 
-test('resources: every section is listed and readable; unknown ones are errors', async () => {
-  const list = await client.listResources();
-  const uris = list.resources.map(r => r.uri);
-  for (const s of SECTIONS) assert.ok(uris.includes(`rimbridge://section/${s}`), s);
-  assert.match(text({ content: (await client.readResource({ uri: 'rimbridge://section/alerts' })).contents.map(c => ({ type: 'text', text: (c as { text: string }).text })) }), /# alerts/);
-  assert.equal(JSON.parse(((await client.readResource({ uri: 'rimbridge://health' })).contents[0] as { text: string }).text).game_loaded, true);
-  await assert.rejects(client.readResource({ uri: 'rimbridge://section/secrets' }));
+test('the server offers tools only: no resources and no prompts', async () => {
+  const caps = client.getServerCapabilities() ?? {};
+  assert.equal('resources' in caps, false); assert.equal('prompts' in caps, false); assert.ok('tools' in caps);
+  assert.equal((await client.listTools()).tools.length, 14);
 });
 
 test('assignments: policies with user counts, areas and a row per colonist; filter and missing fields', async () => {
-  const t = text(await call('get_assignments'));
+  const t = text(await call('get_colonists', { view: 'assignments' }));
   assert.match(t, /Outfits: Anything \(1\), Worker \(2\)/); assert.match(t, /Areas: Home \(900 cells\), Safe room \(40 cells\)/);
   assert.match(t, /\| Ada \| Worker \| No drugs \| Lavish \| Default \| Home \| Flee \|/);
   assert.match(t, /\| Cy \|[^\n]*Safe room/);                    // a colonist without reading policy or hostility still renders
-  assert.match(text(await call('get_assignments', { names: ['bo'] })), /\| Bo \|/);
-  assert.match(text(await call('get_assignments', { names: ['zzz'] })), /No colonist matches/);
+  assert.match(text(await call('get_colonists', { view: 'assignments', names: ['bo'] })), /\| Bo \|/);
+  assert.match(text(await call('get_colonists', { view: 'assignments', names: ['zzz'] })), /No colonist matches/);
 });
 
 test('bills: amount wording, suspended and unpowered states, ingredient range', async () => {
-  const t = text(await call('get_bills'));
+  const t = text(await call('get_base_status', { topics: ['production'] }));
   assert.match(t, /3 bills on 2 workbenches/); assert.match(t, /### Electric stove\n/); assert.match(t, /### Tailoring bench \(NO POWER\)/);
   assert.match(t, /\| Cook simple meal \| keep 30 in stock, resume below 20 \| active \| anywhere \| 0-20 \|/);
   assert.match(t, /\| Cook fine meal \| make 5 \| SUSPENDED \| 20 cells \| 6-20 \|/);
@@ -184,7 +184,7 @@ test('animals: species and a training table with filter; people are not listed h
 });
 
 test('research: current project, startable projects with cost and the finished list', async () => {
-  const t = text(await call('get_research'));
+  const t = text(await call('get_base_status', { topics: ['research'] }));
   assert.match(t, /Current project: smithing: 40% done, cost 700/); assert.match(t, /Finished: 3 of 120 projects/);
   assert.match(t, /\| electricity \| 1000 \| Industrial \|/); assert.match(t, /Finished projects \(3\): complex clothing, stonecutting, tribal weaponry\./);
 });
@@ -199,7 +199,7 @@ test('rooms: quality stats with stage words, owners, beds and colonists without 
 });
 
 test('logistics: defense, storage, backlogs and spoilage', async () => {
-  const t = text(await call('get_logistics'));
+  const t = text(await call('get_base_status', { topics: ['logistics'] }));
   assert.match(t, /Turrets: mini-turret 3\. Traps: 2\. Walls and barricades: wall 120, sandbags 14\./);
   assert.match(t, /Items waiting to be hauled: 26\. Filth to clean: 236\. Buildings to repair: 92/); assert.match(t, /Orders \(designations\): Mine 18, HarvestPlant 13\./);
   assert.match(t, /47 perishable stacks: 5 rot within 2 days, 2 already rotting\./); assert.match(t, /\| Food \| 30 \| Important \| ingredients \| 22 \|/);
@@ -229,21 +229,16 @@ test('colony checkup: one consistent request, findings with evidence from the fa
   assert.match(t, /\(see get_colonists\)/); assert.ok(!/Cy/.test(t), 'Cy is on a caravan and is not judged');
 });
 
-test('game reference: topic list, one topic with sources, resources for every topic', async () => {
+test('game reference: topic list and one topic with sources', async () => {
   const list = text(await call('get_game_reference'));
   for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.match(list, new RegExp(`\\\`${id}\\\``));
   const mood = text(await call('get_game_reference', { topic: 'mood' }));
   assert.match(mood, /default threshold is 35%/); assert.match(mood, /major breaks below 20%/); assert.match(mood, /extreme breaks below 5%/); assert.match(mood, /Sources: https:\/\/rimworldwiki\.com/);
   assert.match(text(await call('get_game_reference', { topic: 'heuristics' })), /opinions|not rules/);
-  const res = (await client.listResources()).resources.map(r => r.uri);
-  for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.ok(res.includes(`rimbridge://reference/${id}`), id);
-  assert.match(text({ content: (await client.readResource({ uri: 'rimbridge://reference/rooms' })).contents.map(c => ({ type: 'text', text: (c as { text: string }).text })) }), /awful -2/);
-  await assert.rejects(client.readResource({ uri: 'rimbridge://reference/nope' }));
+  assert.match(text(await call('get_game_reference', { topic: 'rooms' })), /awful -2/);
 });
 
 test('the server offers tools and resources but no prompts, and its instructions route any question', async () => {
-  const caps = client.getServerCapabilities() ?? {};
-  assert.equal('prompts' in caps, false, 'no prompts capability');
   const instructions = client.getInstructions() ?? '';
   for (const t of ['get_colony_checkup', 'get_colonists', 'get_rooms', 'get_game_reference', 'get_section']) assert.ok(instructions.includes(t), t);
   assert.match(instructions, /Any question about the colony/); assert.match(instructions, /Never claim to know future events/);
@@ -253,15 +248,15 @@ test('colonists: slaves are in the main table, prisoners in their own table; gea
   const t = text(await call('get_colonists'));
   assert.match(t, /\| Sam \|[^\n]*\| slave \|/); assert.match(t, /### Prisoners/); assert.match(t, /\| Raider Zed \| 80% \(1 needs treatment\) \| Convert \| 12.5 \| 40% \| Prison cell is awful \(-5\) \|/);
   assert.ok(!/\| Raider Zed \|[^\n]*Brawler/.test(t.split('### Prisoners')[0]!), 'the prisoner is not in the main table');
-  const g = text(await call('get_colonists', { detail: 'gear' }));
+  const g = text(await call('get_colonists', { view: 'gear' }));
   assert.match(g, /\| Ada \| {2}\| Silver axe \(normal\) \| Cotton pants \(good 80%\); Parka \(normal 12%\) \| Parka 12% \|/);
   assert.match(g, /\| Sam \| slave \| \(unarmed\) \| Tribal wear \(poor 35%\) \| Tribal wear 35% \|/); assert.match(g, /\| Cy \|[^\n]*\(no apparel\)/);
-  assert.match(text(await call('get_colonists', { detail: 'gear', names: ['zzz'] })), /No colonist matches/);
+  assert.match(text(await call('get_colonists', { view: 'gear', names: ['zzz'] })), /No colonist matches/);
 });
 
 test('work tables and the checkup leave prisoners out; base status has no animals topic', async () => {
-  const w = text(await call('get_work_schedules')); assert.match(w, /\| Sam \|/); assert.ok(!/Raider Zed/.test(w));
+  const w = text(await call('get_colonists', { view: 'work' })); assert.match(w, /\| Sam \|/); assert.ok(!/Raider Zed/.test(w));
   const d = text(await call('get_colony_checkup')); assert.ok(!/Raider Zed/.test(d), 'a prisoner is not judged as a colonist');
   fake.requests.length = 0; await call('get_base_status');
-  assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/infrastructure?format=md', '/power?format=md', '/resources?format=md']);
+  assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/infrastructure', '/power?format=md', '/resources?format=md']);
 });

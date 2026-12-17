@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Tools streamlined from 22 to 14.** Merged, with no loss of function: `get_work_schedules` and `get_assignments` are views of `get_colonists` (`view: work`, `view: assignments`); `get_bills`, `get_research` and `get_logistics` are topics of `get_base_status`; `compare_quest_rewards` is part of `get_quests`; `get_events` is part of `get_alerts` (which now also shows hostiles in view). `get_colony_overview` is gone: its facts open the `get_colony_checkup` output and its other parts duplicated existing tools.
+- **MCP resources removed** (27 section resources, 6 reference resources, health): every one duplicated a tool (`get_section`, `get_game_reference`, `rimbridge_status`).
 - **Slaves and prisoners are people**: the `colonists` section (and `get_colonists`) includes them with a `kind` field; prisoners carry their interaction mode and resistance and have their own table. The animals section no longer contains prisoners and slaves. Work tables and the colony checkup leave prisoners out.
 - `get_colonists detail: gear`: weapon and apparel per person with quality and condition, and the worn-out pieces.
 - **Room furniture**: each room lists its furniture and decoration (end tables, dressers, lamps, plants, statues), without wiring and animal beds.

@@ -69,7 +69,7 @@ export function checkColony(input: CheckupInput): Finding[] {
     const food = num(needs.food), rest = num(needs.rest);
     if (food !== undefined && food < RULES.starvingFood) add({ id: 'starving', severity: 'critical', area: 'food', title: `${name} is starving`, evidence: `food need ${pctN(food)}`, tool: 'get_base_status' });
     else if (food !== undefined && food < RULES.hungryFood) add({ id: 'hungry', severity: 'warning', area: 'food', title: `${name} is very hungry`, evidence: `food need ${pctN(food)}`, tool: 'get_base_status' });
-    if (rest !== undefined && rest < RULES.exhaustedRest) add({ id: 'exhausted', severity: 'warning', area: 'mood', title: `${name} is exhausted`, evidence: `rest need ${pctN(rest)}`, tool: 'get_work_schedules' });
+    if (rest !== undefined && rest < RULES.exhaustedRest) add({ id: 'exhausted', severity: 'warning', area: 'mood', title: `${name} is exhausted`, evidence: `rest need ${pctN(rest)}`, tool: 'get_colonists, view work' });
     if (c.downed === true && !c.mental_state) add({ id: 'downed', severity: 'critical', area: 'health', title: `${name} is downed`, evidence: `health ${pct(c.health_pct)}`, tool: 'get_colonists' });
   }
 
@@ -78,7 +78,7 @@ export function checkColony(input: CheckupInput): Finding[] {
   if (bleeding.length) add({ id: 'bleeding', severity: 'critical', area: 'health', title: `${bleeding.length} colonist${bleeding.length === 1 ? ' is' : 's are'} bleeding`, evidence: list(bleeding), tool: 'get_colonists' });
   if (treat.length) {
     const docs = home.filter(c => capable(c, 'Doctor'));
-    if (docs.length === 0) add({ id: 'no_doctor_patients', severity: 'critical', area: 'health', title: 'Colonists need treatment and nobody can doctor', evidence: `needing treatment: ${list(treat)}; no colonist who is up and has Doctor enabled`, tool: 'get_work_schedules' });
+    if (docs.length === 0) add({ id: 'no_doctor_patients', severity: 'critical', area: 'health', title: 'Colonists need treatment and nobody can doctor', evidence: `needing treatment: ${list(treat)}; no colonist who is up and has Doctor enabled`, tool: 'get_colonists, view work' });
     else add({ id: 'needs_treatment', severity: 'warning', area: 'health', title: `${treat.length} colonist${treat.length === 1 ? ' needs' : 's need'} treatment`, evidence: `${list(treat)}; available doctors: ${list(docs.map(d => str(d.name)))}`, tool: 'get_colonists' });
   }
 
@@ -89,9 +89,9 @@ export function checkColony(input: CheckupInput): Finding[] {
     const cover = home.filter(c => covers(c, e.type)), able = home.filter(c => capable(c, e.type));
     if (home.length === 0) break;
     if (cover.length === 0)
-      add({ id: `no_${e.type.toLowerCase()}`, severity: e.need, area: 'work', title: `Nobody covers ${e.label} work`, evidence: able.length ? `${able.length} colonist${able.length === 1 ? ' can' : 's can'} do it, but only at priority 3 or 4: ${list(able.map(c => str(c.name)))}` : 'every colonist is incapable of it, downed or in a break', tool: 'get_work_schedules' });
+      add({ id: `no_${e.type.toLowerCase()}`, severity: e.need, area: 'work', title: `Nobody covers ${e.label} work`, evidence: able.length ? `${able.length} colonist${able.length === 1 ? ' can' : 's can'} do it, but only at priority 3 or 4: ${list(able.map(c => str(c.name)))}` : 'every colonist is incapable of it, downed or in a break', tool: 'get_colonists, view work' });
     else if (cover.length === 1 && home.length >= 4 && (e.type === 'Doctor' || e.type === 'Cooking'))
-      add({ id: `single_${e.type.toLowerCase()}`, severity: 'info', area: 'work', title: `Only ${str(cover[0]!.name)} covers ${e.label} work`, evidence: 'a single point of failure: if this colonist is downed or breaks, nobody takes over', tool: 'get_work_schedules' });
+      add({ id: `single_${e.type.toLowerCase()}`, severity: 'info', area: 'work', title: `Only ${str(cover[0]!.name)} covers ${e.label} work`, evidence: 'a single point of failure: if this colonist is downed or breaks, nobody takes over', tool: 'get_colonists, view work' });
   }
 
   // ---- food, spoilage, medicine ----------------------------------------------------
@@ -103,7 +103,7 @@ export function checkColony(input: CheckupInput): Finding[] {
     else if (days < RULES.foodDaysWatch) add({ id: 'food_watch', severity: 'info', area: 'food', title: 'Food stock is moderate', evidence: ev, tool: 'get_base_status' });
   }
   const sp = asObj(asObj(input.logistics).spoilage), perishable = num(sp.perishable_stacks) ?? 0, rotting = (num(sp.rotting_within_2_days) ?? 0) + (num(sp.already_rotting) ?? 0);
-  if (rotting > 0) add({ id: 'food_rotting', severity: rotting >= Math.max(5, perishable * 0.2) ? 'warning' : 'info', area: 'food', title: `${rotting} food stacks are rotting or about to rot`, evidence: `${str(sp.already_rotting)} already rotting, ${str(sp.rotting_within_2_days)} rot within 2 days, of ${perishable} perishable stacks`, tool: 'get_logistics' });
+  if (rotting > 0) add({ id: 'food_rotting', severity: rotting >= Math.max(5, perishable * 0.2) ? 'warning' : 'info', area: 'food', title: `${rotting} food stacks are rotting or about to rot`, evidence: `${str(sp.already_rotting)} already rotting, ${str(sp.rotting_within_2_days)} rot within 2 days, of ${perishable} perishable stacks`, tool: 'get_base_status, topic logistics' });
   const counted = asObj(asObj(input.resources).counted);
   const med = ['MedicineHerbal', 'MedicineIndustrial', 'MedicineUltratech'].map(k => num(counted[k]) ?? 0).reduce((a, b) => a + b, 0);
   if (Object.keys(counted).some(k => k.startsWith('Medicine')) && med < home.length)
@@ -137,27 +137,27 @@ export function checkColony(input: CheckupInput): Finding[] {
   // ---- production ------------------------------------------------------------------------
   const benches = asArray(asObj(input.bills).workbenches);
   const stalled = benches.filter(b => b.powered === false && asArray(b.bills).some(x => x.suspended !== true));
-  if (stalled.length) add({ id: 'bench_unpowered', severity: 'warning', area: 'production', title: `${stalled.length} workbench${stalled.length === 1 ? '' : 'es'} with bills ${stalled.length === 1 ? 'has' : 'have'} no power`, evidence: stalled.map(b => str(b.bench)).join(', '), tool: 'get_bills' });
+  if (stalled.length) add({ id: 'bench_unpowered', severity: 'warning', area: 'production', title: `${stalled.length} workbench${stalled.length === 1 ? '' : 'es'} with bills ${stalled.length === 1 ? 'has' : 'have'} no power`, evidence: stalled.map(b => str(b.bench)).join(', '), tool: 'get_base_status, topic production' });
   const suspended = benches.flatMap(b => asArray(b.bills).filter(x => x.suspended === true).map(x => `${str(x.label ?? x.recipe)} at ${str(b.bench)}`));
-  if (suspended.length) add({ id: 'bills_suspended', severity: 'info', area: 'production', title: `${suspended.length} bill${suspended.length === 1 ? ' is' : 's are'} suspended`, evidence: list(suspended, 4), tool: 'get_bills' });
+  if (suspended.length) add({ id: 'bills_suspended', severity: 'info', area: 'production', title: `${suspended.length} bill${suspended.length === 1 ? ' is' : 's are'} suspended`, evidence: list(suspended, 4), tool: 'get_base_status, topic production' });
 
   // ---- backlogs ------------------------------------------------------------------------------
   const bl = asObj(asObj(input.logistics).backlogs);
   const backlog = (key: string, id: string, label: string, warn: number, type: string): void => {
     const n = num(bl[key]) ?? 0; if (n < warn) return;
     const who = home.filter(c => covers(c, type)).length;
-    add({ id, severity: who === 0 ? 'warning' : n >= warn * 2 ? 'warning' : 'info', area: 'work', title: `${n} ${label}`, evidence: `${who} colonist${who === 1 ? '' : 's'} cover${who === 1 ? 's' : ''} ${type} at priority 1-2 (rule of thumb: from ${warn} up is a backlog)`, tool: 'get_logistics' });
+    add({ id, severity: who === 0 ? 'warning' : n >= warn * 2 ? 'warning' : 'info', area: 'work', title: `${n} ${label}`, evidence: `${who} colonist${who === 1 ? '' : 's'} cover${who === 1 ? 's' : ''} ${type} at priority 1-2 (rule of thumb: from ${warn} up is a backlog)`, tool: 'get_base_status, topic logistics' });
   };
   backlog('filth_to_clean', 'backlog_cleaning', 'pieces of filth to clean', RULES.backlogItems, 'Cleaning');
   backlog('items_to_haul', 'backlog_hauling', 'items waiting to be hauled', RULES.backlogItems, 'Hauling');
   const repairs = num(bl.buildings_to_repair) ?? 0;
-  if (repairs >= RULES.backlogRepairs) add({ id: 'backlog_repair', severity: 'info', area: 'work', title: `${repairs} buildings need repair`, evidence: `${home.filter(c => covers(c, 'Construction')).length} colonists cover Construction at priority 1-2`, tool: 'get_logistics' });
+  if (repairs >= RULES.backlogRepairs) add({ id: 'backlog_repair', severity: 'info', area: 'work', title: `${repairs} buildings need repair`, evidence: `${home.filter(c => covers(c, 'Construction')).length} colonists cover Construction at priority 1-2`, tool: 'get_base_status, topic logistics' });
 
   // ---- threats and conditions --------------------------------------------------------------------
   const hostiles = asArray(asObj(input.threats).hostiles_visible).reduce((s, h) => s + (num(h.count) ?? 1), 0);
   if (hostiles > 0) {
     const drafted = home.filter(c => c.drafted === true).length, turrets = Object.values(asObj(asObj(asObj(input.logistics).defense).turrets)).reduce<number>((s, v) => s + (num(v) ?? 0), 0);
-    add({ id: 'hostiles', severity: 'critical', area: 'threats', title: `${hostiles} hostile${hostiles === 1 ? ' is' : 's are'} visible`, evidence: asArray(asObj(input.threats).hostiles_visible).map(h => `${str(h.count)} ${str(h.kind)} (${str(h.faction)})`).slice(0, 5).join(', ') + `; ${drafted} colonists drafted${input.logistics ? `, ${turrets} turrets` : ''}`, tool: 'get_colony_overview' });
+    add({ id: 'hostiles', severity: 'critical', area: 'threats', title: `${hostiles} hostile${hostiles === 1 ? ' is' : 's are'} visible`, evidence: asArray(asObj(input.threats).hostiles_visible).map(h => `${str(h.count)} ${str(h.kind)} (${str(h.faction)})`).slice(0, 5).join(', ') + `; ${drafted} colonists drafted${input.logistics ? `, ${turrets} turrets` : ''}`, tool: 'get_alerts' });
   }
   for (const cnd of asArray(asObj(input.conditions).map))
     add({ id: 'condition', severity: 'warning', area: 'environment', title: `Active condition: ${str(cnd.label)}`, evidence: cnd.permanent === true ? 'permanent' : `${str(cnd.hours_left)} hours left`, tool: 'get_map_environment' });
@@ -165,21 +165,21 @@ export function checkColony(input: CheckupInput): Finding[] {
   // ---- research --------------------------------------------------------------------------------------
   const rs = asObj(asObj(input.infrastructure).research);
   if (Object.keys(rs).length && rs.current === undefined && (asArray(rs.available).length || asArray(rs.available_now).length))
-    add({ id: 'no_research', severity: 'info', area: 'research', title: 'No research project is selected', evidence: `${asArray(rs.available).length || asArray(rs.available_now).length} projects can be started`, tool: 'get_research' });
+    add({ id: 'no_research', severity: 'info', area: 'research', title: 'No research project is selected', evidence: `${asArray(rs.available).length || asArray(rs.available_now).length} projects can be started`, tool: 'get_base_status, topic research' });
 
   const order: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
   return out.map((f, i) => ({ f, i })).sort((a, b) => order[a.f.severity] - order[b.f.severity] || a.i - b.i).map(x => x.f);
 }
 
 /** Markdown for the tool: counts, then findings grouped by severity. */
-export function checkupMd(findings: Finding[], colonists: number): string {
+export function checkupMd(findings: Finding[], colonists: number, header = ''): string {
   const n = (s: Severity): number => findings.filter(f => f.severity === s).length;
   const head = `${findings.length === 0 ? 'No findings.' : `${n('critical')} critical, ${n('warning')} warnings, ${n('info')} notes.`} Computed by fixed rules from one snapshot of ${colonists} colonists; evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.`;
   const block = (s: Severity, title: string): string => {
     const items = findings.filter(f => f.severity === s);
     return items.length ? `## ${title} (${items.length})\n\n${items.map(f => `- **${f.title}** [${f.area}]: ${f.evidence} (see ${f.tool})`).join('\n')}` : '';
   };
-  return [head, block('critical', 'Critical'), block('warning', 'Warnings'), block('info', 'Notes')].filter(Boolean).join('\n\n');
+  return [header, head, block('critical', 'Critical'), block('warning', 'Warnings'), block('info', 'Notes')].filter(Boolean).join('\n\n');
 }
 
 /** Per-area counts, for tests and summaries. */

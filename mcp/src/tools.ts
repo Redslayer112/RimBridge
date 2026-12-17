@@ -188,6 +188,23 @@ export function dlcMd(data: Json): string {
   return out.join('\n\n');
 }
 
+/** Building inventory: counts by type, beds, turrets and zones. Research and rooms have their own views. */
+export function buildingsMd(infra: Json): string {
+  const b = Object.entries(asObj(infra.buildings)).map(([k, v]) => [k, v]);
+  const zones = asArray(infra.zones).map(z => [z.type, z.name, z.cells]);
+  return `Beds: ${str(infra.beds)}. Turrets: ${str(infra.turrets)}. Rooms: ${str(infra.rooms)} (details: get_rooms).\n\n### Buildings by type\n\n${b.length ? mdTable(['building', 'count'], b.slice(0, 40)) : 'none'}\n\n### Zones\n\n${zones.length ? mdTable(['type', 'name', 'cells'], zones) : 'none'}`;
+}
+
+/** One header line for the checkup: the state of the colony in a few facts. */
+export function colonyHeaderMd(colony: Json, world: Json, map: Json): string {
+  const t = asObj(world.time);
+  const parts = [t.season !== undefined ? `${str(t.season)} of year ${str(t.year)}, hour ${str(t.hour)}${t.is_night === true ? ' (night)' : ''}` : '',
+    colony.days_passed !== undefined ? `day ${str(colony.days_passed)} of the colony` : '', colony.population !== undefined ? `${str(colony.population)} colonists` : '',
+    colony.wealth_total !== undefined ? `wealth ${str(colony.wealth_total)}` : '', colony.storyteller !== undefined ? `${str(colony.storyteller)}, ${str(colony.difficulty)}` : '',
+    map.weather !== undefined ? `${str(map.weather)}, ${str(map.outdoor_temp_c)} C outdoors` : ''].filter(Boolean);
+  return parts.length ? `**Colony:** ${parts.join('; ')}.` : '';
+}
+
 /** Work-tab priorities and schedules, one row per colonist. */
 export function workSchedulesMd(people: Json[], names?: string[]): string {
   const colonists = people.filter(c => str(c.kind) !== 'prisoner');       // prisoners have no work or schedule tab
@@ -294,7 +311,7 @@ export function worldMd(world: Json, map: Json, opts: { faction?: string; hostil
 
 // ---------- registration ----------
 
-const BASE_TOPICS = ['resources', 'power', 'farms', 'infrastructure'] as const;
+const BASE_TOPICS = ['resources', 'power', 'farms', 'buildings', 'production', 'research', 'logistics'] as const;
 const MAP_TOPICS = ['map', 'conditions', 'environment', 'tile', 'access', 'growth'] as const;
 
 export function registerTools(server: McpServer, client: BridgeClient): void {
@@ -324,79 +341,42 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     }
   });
 
-  server.registerTool('get_colony_overview', {
-    title: 'Colony overview',
-    description: 'One-call snapshot of the colony: time, wealth, weather, alerts, visible threats, key resources, power, and a one-row-per-colonist table. Entry point for next-step advice.',
-    inputSchema: z.object({}),
-    annotations: READ_ONLY,
-  }, () => guard(async () => {
-    const [md, col] = await Promise.all([
-      client.getText('/snapshot?format=md&sections=colony,world,map,alerts,threats,resources,power'),
-      client.getJson<Json[]>('/colonists'),
-    ]);
-    return `${md}\n\n# colonist summary\n\n${colonistSummary(asArray(col.data))}`;
-  }));
-
   server.registerTool('get_colony_checkup', {
     title: 'Colony checkup',
-    description: "Findings computed by fixed rules from one consistent snapshot (no guessing): colonists near or in a mental break, downed or bleeding colonists, work types nobody covers (doctor, cooking, growing, hauling, cleaning, firefighting), low food and rotting food, power deficits, colonists without a bed, awful bedrooms, unpowered workbenches, hauling and cleaning backlogs, hostiles, active conditions. Each finding has a severity, the numbers it is based on and the tool that shows more. Start here for 'what is wrong?' and 'what should I do next?'.",
+    description: "The entry point for 'what is wrong?' and 'what should I do next?'. Opens with the state of the colony (time, population, wealth, weather), then findings computed by fixed rules from one consistent snapshot (no guessing): colonists near or in a mental break, downed or bleeding colonists, work types nobody covers (doctor, cooking, growing, hauling, cleaning, firefighting), low food and rotting food, power deficits, colonists without a bed, awful bedrooms, unpowered workbenches, hauling and cleaning backlogs, hostiles, active conditions. Each finding has a severity, the numbers it is based on and the tool that shows more. Start here for 'what is wrong?' and 'what should I do next?'.",
     inputSchema: z.object({}),
     annotations: READ_ONLY,
   }, () => guard(async () => {
-    const e = await client.getJson<Json>('/snapshot?sections=colonists,resources,power,rooms,logistics,bills,threats,conditions,infrastructure,farms,alerts');
+    const e = await client.getJson<Json>('/snapshot?sections=colony,world,map,colonists,resources,power,rooms,logistics,bills,threats,conditions,infrastructure,farms,alerts');
     const d = asObj(e.data);
     const colonists = asArray(d.colonists);
     return `${banner(e)}\n\n${checkupMd(checkColony({ colonists, resources: asObj(d.resources), power: asObj(d.power), rooms: d.rooms ? asObj(d.rooms) : undefined, logistics: d.logistics ? asObj(d.logistics) : undefined,
-      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.length)}`;
+      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.length, colonyHeaderMd(asObj(d.colony), asObj(d.world), asObj(d.map)))}`;
   }));
 
   server.registerTool('get_colonists', {
-    title: 'Colonists',
-    description: 'Colonist details. detail "summary" (default) is one compact row each (mood vs break point, health, state, job, best skills, worst mood thoughts). detail "full" returns every field (needs, all mood thoughts, skills, work priorities, gear, relationships). Filter with names.',
+    title: 'Colonists and other people',
+    description: "Everything about the people of the colony: colonists, slaves and prisoners. Pick a view. summary (default): one compact row each (mood against break point, health, state, job, best skills, worst mood thoughts) with prisoners in their own table. work: the Work and Schedule tabs (priorities, work they cannot do, hourly assignment, 24-hour schedule). assignments: the Assign tab (outfit, drug, food and reading policy, allowed area, response to threats, plus the policies and areas that exist). gear: weapon and apparel with quality and condition, worn-out pieces flagged. full: every field (needs, all mood thoughts, skills with passions, traits, injuries, relationships). Filter with names.",
     inputSchema: z.object({
-      names: z.array(z.string()).optional().describe('only colonists whose name contains one of these (case-insensitive)'),
-      detail: z.enum(['summary', 'gear', 'full']).optional().describe('summary (default), gear (weapon and apparel with quality and condition) or full'),
+      names: z.array(z.string()).optional().describe('only people whose name contains one of these (case-insensitive)'),
+      view: z.enum(['summary', 'work', 'assignments', 'gear', 'full']).optional().describe('default summary'),
     }),
     annotations: READ_ONLY,
-  }, ({ names, detail }) => guard(async () => {
-    if (detail === 'full') {
+  }, ({ names, view }) => guard(async () => {
+    if (view === 'full') {
       const { head, blocks } = splitColonistsMd(await client.getText('/colonists?format=md'));
       const want = (names ?? []).map(n => n.toLowerCase());
       const sel = want.length ? blocks.filter(b => want.some(w => b.name.toLowerCase().includes(w))) : blocks;
       return sel.length ? `${head}\n\n${sel.map(b => b.text).join('\n\n')}` : `No colonist matches ${JSON.stringify(names)}. Known: ${blocks.map(b => b.name).join(', ')}.`;
     }
+    if (view === 'assignments') {
+      const e = await client.getJson<Json>('/assignments');
+      return `${banner(e)}\n\n${assignmentsMd(asObj(e.data), names)}`;
+    }
     const env = await client.getJson<Json[]>('/colonists');
-    return `${banner(env)}\n\n${detail === 'gear' ? gearMd(asArray(env.data), names) : colonistSummary(asArray(env.data), names)}`;
-  }));
-
-  server.registerTool('get_work_schedules', {
-    title: 'Work priorities and schedules',
-    description: "The Work tab and the Schedule tab for every colonist: work priorities (what each colonist does first), work they cannot do, the current hourly assignment and the 24-hour schedule (Sleep, Anything, Work, Joy, Meditate). Filter with names.",
-    inputSchema: z.object({ names: z.array(z.string()).optional().describe('only colonists whose name contains one of these') }),
-    annotations: READ_ONLY,
-  }, ({ names }) => guard(async () => {
-    const e = await client.getJson<Json[]>('/colonists');
-    return `${banner(e)}\n\n${workSchedulesMd(asArray(e.data), names)}`;
-  }));
-
-  server.registerTool('get_assignments', {
-    title: 'Assign tab: policies and areas',
-    description: "The Assign tab for every colonist: outfit, drug, food and reading policy, allowed area and response to threats, plus the policies and areas that exist and how many colonists use each. Use it to find colonists restricted to an area, wearing the wrong outfit or lacking a drug policy.",
-    inputSchema: z.object({ names: z.array(z.string()).optional().describe('only colonists whose name contains one of these') }),
-    annotations: READ_ONLY,
-  }, ({ names }) => guard(async () => {
-    const e = await client.getJson<Json>('/assignments');
-    return `${banner(e)}\n\n${assignmentsMd(asObj(e.data), names)}`;
-  }));
-
-  server.registerTool('get_bills', {
-    title: 'Workbench bills',
-    description: "Production bills on every workbench: what is being made, how many, whether it is suspended or paused, ingredient range and the skill range allowed to work on it. Use it to find idle or stuck production and missing orders.",
-    inputSchema: z.object({}),
-    annotations: READ_ONLY,
-  }, () => guard(async () => {
-    const e = await client.getJson<Json>('/bills');
-    return `${banner(e)}\n\n${billsMd(asObj(e.data))}`;
+    const people = asArray(env.data);
+    const body = view === 'gear' ? gearMd(people, names) : view === 'work' ? workSchedulesMd(people, names) : colonistSummary(people, names);
+    return `${banner(env)}\n\n${body}`;
   }));
 
   server.registerTool('get_animals', {
@@ -409,16 +389,6 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     return `${banner(e)}\n\n${animalsMd(asObj(e.data), names)}`;
   }));
 
-  server.registerTool('get_research', {
-    title: 'Research',
-    description: "The research screen: the current project with progress, the projects that can be started now (cost and tech level) and the list of finished projects. Use it to recommend what to research next.",
-    inputSchema: z.object({}),
-    annotations: READ_ONLY,
-  }, () => guard(async () => {
-    const e = await client.getJson<Json>('/infrastructure');
-    return `${banner(e)}\n\n${researchMd(asObj(e.data))}`;
-  }));
-
   server.registerTool('get_rooms', {
     title: 'Rooms and beds',
     description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, its furniture and decoration (end tables, dressers, lamps, plants, statues; what raises impressiveness), and every bed with its owner and room; also lists colonists without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
@@ -428,16 +398,6 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     const [r, c] = await Promise.all([client.getJson<Json>('/rooms'), client.getJson<Json[]>('/colonists')]);
     const home = asArray(c.data).filter(x => str(x.location).startsWith('map') && str(x.kind) !== 'prisoner').map(x => str(x.name));
     return `${banner(r)}\n\n${roomsMd(asObj(r.data), home)}`;
-  }));
-
-  server.registerTool('get_logistics', {
-    title: 'Defense, storage and backlogs',
-    description: "Turrets, traps and walls; stockpile zones and storage buildings with priority and what they allow; work backlogs (items to haul, filth to clean, buildings to repair, blueprints, orders); and food that is rotting or about to rot. Use it for defense reviews, storage problems and to see why work is piling up.",
-    inputSchema: z.object({}),
-    annotations: READ_ONLY,
-  }, () => guard(async () => {
-    const e = await client.getJson<Json>('/logistics');
-    return `${banner(e)}\n\n${logisticsMd(asObj(e.data))}`;
   }));
 
   server.registerTool('get_dlc', {
@@ -458,31 +418,40 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
   }, ({ topic }) => guard(async () => referenceMd(topic)));
 
   server.registerTool('get_alerts', {
-    title: 'Alerts and recent messages',
-    description: "The game's own alert list (what the player sees on the right of the screen, with explanations) plus the most recent letters/messages with their text (e.g. 'Hen died of malnutrition').",
-    inputSchema: z.object({ message_limit: z.number().int().min(0).max(100).optional().describe('how many recent messages, default 15') }),
+    title: 'Alerts, hostiles and recent events',
+    description: "What is happening right now: the game's own alert list (what the player sees on the right of the screen, with explanations), hostiles the player can currently see, colonist mental breaks and letters since a game tick (collected by the mod since the game was loaded, last 500), and the most recent messages with their text (for example 'Hen died of malnutrition').",
+    inputSchema: z.object({
+      message_limit: z.number().int().min(0).max(100).optional().describe('how many recent messages, default 15'),
+      since_tick: z.number().int().min(0).optional().describe('only events after this game tick; default: everything buffered'),
+    }),
     annotations: READ_ONLY,
-  }, ({ message_limit }) => guard(async () => {
-    const [al, log] = await Promise.all([client.getJson<Json[]>('/alerts'), client.getJson<Json[]>('/message_log')]);
+  }, ({ message_limit, since_tick }) => guard(async () => {
+    const [al, log, th, ev] = await Promise.all([client.getJson<Json[]>('/alerts'), client.getJson<Json[]>('/message_log'), client.getJson<Json>('/threats'), client.getJson<Json[]>(`/events?since=${since_tick ?? 0}`)]);
     const alerts = asArray(al.data);
     const msgs = asArray(log.data).slice(-(message_limit ?? 15));
+    const hostiles = asArray(asObj(th.data).hostiles_visible).map(h => `${str(h.count)} ${str(h.kind)} (${str(h.faction)})`);
+    const events = asArray(ev.data).slice(-25);
     return [banner(al), '## Alerts', alerts.length ? alerts.map(a => `- **${str(a.label)}** [${str(a.priority)}]: ${clip(str(a.explanation).replace(/\s+/g, ' '), 400)}`).join('\n') : '_none_',
+      '## Hostiles in view', hostiles.length ? hostiles.join('; ') : '_none visible_',
+      `## Mental breaks and letters${since_tick ? ` since tick ${since_tick}` : ' (buffered, last 25)'}`, events.length ? mdTable(['tick', 'kind', 'label'], events.map(x => [x.tick, x.kind, x.label])) : '_none_',
       '## Recent messages (oldest first)', mdTable(['tick', 'message', 'text'], msgs.map(m => [m.tick, m.label, clip(str(m.text).replace(/\s+/g, ' '), 300)]))].join('\n\n');
   }));
 
   server.registerTool('get_quests', {
-    title: 'Quests',
-    description: 'Offered and/or active quests: description, expiry, factions, unmet requirements, and how many reward options each has.',
-    inputSchema: z.object({ state: z.enum(['offered', 'active', 'all']).optional().describe('default all') }),
+    title: 'Quests and their rewards',
+    description: "Offered and active quests: description, expiry, factions, unmet requirements. For offered quests that let the player choose a reward, each option is listed with its items and the game's market value, the highest marked. Use quest (name part or id) to focus on one quest.",
+    inputSchema: z.object({
+      state: z.enum(['offered', 'active', 'all']).optional().describe('default all'),
+      quest: z.string().optional().describe('quest name (part) or id'),
+    }),
     annotations: READ_ONLY,
-  }, ({ state }) => guard(async () => { const e = await client.getJson<Json>('/quests'); return `${banner(e)}\n\n${questsMd(asObj(e.data), state ?? 'all')}`; }));
-
-  server.registerTool('compare_quest_rewards', {
-    title: 'Compare quest reward options',
-    description: "For offered quests that let the player choose a reward, list each option with its items and the game's market value, marking the highest. Use quest (name part or id) to focus on one.",
-    inputSchema: z.object({ quest: z.string().optional().describe('quest name (part) or id') }),
-    annotations: READ_ONLY,
-  }, ({ quest }) => guard(async () => { const e = await client.getJson<Json>('/quests'); return `${banner(e)}\n\n${compareRewardsMd(asObj(e.data), quest)}`; }));
+  }, ({ state, quest }) => guard(async () => {
+    const e = await client.getJson<Json>('/quests');
+    let d = asObj(e.data); const st = state ?? 'all';
+    if (quest) { const q = quest.toLowerCase(), keep = (x: Json): boolean => lower(x.name).includes(q) || str(x.id) === quest; d = { ...d, offered: asArray(d.offered).filter(keep), active: asArray(d.active).filter(keep) }; }
+    const rewards = st === 'active' ? '' : compareRewardsMd(d, quest);
+    return `${banner(e)}\n\n${questsMd(d, st)}${rewards.includes('###') ? `\n\n## Reward options\n\n${rewards}` : ''}`;
+  }));
 
   server.registerTool('get_trade', {
     title: 'Trade offers',
@@ -515,12 +484,19 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_base_status', {
     title: 'Base status',
-    description: 'Stored resources and food days (resources), power, farms and hydroponics, and the building inventory with zones (infrastructure). Animals, rooms, research and bills have their own tools (get_animals, get_rooms, get_research, get_bills). Pick topics to keep it short.',
-    inputSchema: z.object({ topics: z.array(z.enum(BASE_TOPICS)).optional().describe('default all four') }),
+    description: "The base, by topic. resources: stored items and days of food. power: generation, consumption, batteries. farms: growing zones and hydroponics. buildings: building inventory, beds, turrets, zones. production: bills on every workbench (what is made, amount, suspended or paused, ingredient and skill range). research: current project, projects that can be started (cost, tech level), finished projects. logistics: turrets, traps and walls, stockpile zones and shelves with priority, work backlogs (haul, clean, repair, blueprints, orders) and rotting food. Rooms, animals and people have their own tools. Default: resources, power, farms, buildings.",
+    inputSchema: z.object({ topics: z.array(z.enum(BASE_TOPICS)).optional().describe('default resources, power, farms, buildings') }),
     annotations: READ_ONLY,
   }, ({ topics }) => guard(async () => {
-    const t = topics?.length ? topics : [...BASE_TOPICS];
-    return (await Promise.all(t.map(x => client.getText(`/${x}?format=md`)))).join('\n\n');
+    const t: Array<(typeof BASE_TOPICS)[number]> = topics?.length ? topics : ['resources', 'power', 'farms', 'buildings'];
+    const part = async (x: (typeof BASE_TOPICS)[number]): Promise<string> => {
+      if (x === 'resources' || x === 'power' || x === 'farms') return client.getText(`/${x}?format=md`);
+      if (x === 'buildings') { const e = await client.getJson<Json>('/infrastructure'); return `${banner(e)}\n\n# buildings\n\n${buildingsMd(asObj(e.data))}`; }
+      if (x === 'research') { const e = await client.getJson<Json>('/infrastructure'); return `${banner(e)}\n\n# research\n\n${researchMd(asObj(e.data))}`; }
+      if (x === 'production') { const e = await client.getJson<Json>('/bills'); return `${banner(e)}\n\n# production\n\n${billsMd(asObj(e.data))}`; }
+      const e = await client.getJson<Json>('/logistics'); return `${banner(e)}\n\n# logistics\n\n${logisticsMd(asObj(e.data))}`;
+    };
+    return (await Promise.all(t.map(part))).join('\n\n');
   }));
 
   server.registerTool('get_map_environment', {
@@ -543,13 +519,4 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     return client.getText(`/${section}?format=md`);
   }));
 
-  server.registerTool('get_events', {
-    title: 'Recent events',
-    description: 'Letters and colonist mental breaks seen since a given game tick (polled by the mod).',
-    inputSchema: z.object({ since_tick: z.number().int().min(0).optional().describe('default 0 = everything buffered') }),
-    annotations: READ_ONLY,
-  }, ({ since_tick }) => guard(async () => {
-    const e = await client.getJson<Json[]>(`/events?since=${since_tick ?? 0}`);
-    return `${banner(e)}\n\n${mdTable(['tick', 'kind', 'label'], asArray(e.data).map(x => [x.tick, x.kind, x.label]))}`;
-  }));
 }

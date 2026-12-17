@@ -57,34 +57,24 @@ Generic MCP client configuration:
 If the client cannot find `rimbridge-mcp` on its PATH, `"command": "npx", "args": ["-y", "file:/absolute/path/to/rimbridge-mcp.tgz"]` runs the tarball directly.
 
 ## Tools
-All tools are read-only. Every result starts with a banner showing the game tick, whether fair mode is on and whether the data is stale.
+All tools are read-only. Every result starts with a banner showing the game tick, whether fair mode is on and whether the data is stale. The server offers tools only (no prompts or resources): any question can be asked, and its instructions route it to the right tool.
 
 | tool | purpose |
 |---|---|
 | `rimbridge_status` | reachability, game loaded, stale, fair mode, cost (`include_perf`) |
-| `get_colony_checkup` | findings computed by fixed rules from one snapshot (mental breaks, uncovered work, low food, power, beds, rooms, backlogs, hostiles) with severity, evidence and the tool to look at next; rules in [docs/CHECKUP.md](../docs/CHECKUP.md) |
-| `get_colony_overview` | one-call snapshot: time, wealth, weather, alerts, threats, resources, power, colonist table |
-| `get_colonists` | compact table (mood against break point, health, state, best skills, worst thoughts) with slaves in it and prisoners in their own table; `detail: gear` for weapons and apparel with condition; `detail: full` for every field; filter by `names` |
-| `get_work_schedules` | the Work tab (priorities, work a colonist cannot do) and the Schedule tab (24-hour assignments) per colonist |
-| `get_assignments` | the Assign tab: outfit, drug, food and reading policy, allowed area and response to threats per colonist, plus the policies and areas that exist |
-| `get_bills` | production bills on every workbench: amount, suspended or paused state, ingredient and skill range |
-| `get_animals` | colony animals with training (learned, can still learn, master, area); prisoners and slaves are in `get_colonists` |
-| `get_research` | current project with progress, projects that can be started now (cost, tech level) and finished projects |
-| `get_rooms` | every room with impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), owners, furniture, every bed with its owner and colonists without a bed |
-| `get_logistics` | turrets, traps and walls; stockpile zones and storage buildings with priority; work backlogs (haul, clean, repair, blueprints, orders); rotting food |
-| `get_dlc` | Biotech (xenotypes, genes, mechanitors, mechs), Ideology (ideoligion, precepts, roles) and Royalty (titles, favor, permits, psylink) |
-| `get_game_reference` | sourced RimWorld 1.6 rules behind the numbers (mood and break thresholds, room mood per stage, food, work priorities, temperature) and community heuristics labelled as opinions; the checkup uses the same constants |
-| `get_alerts` | the game's alert list with explanations plus recent messages |
-| `get_quests` | offered and active quests, expiry, unmet requirements |
-| `compare_quest_rewards` | items and market value of each reward option, best marked |
-| `get_trade` | items to buy and sell with prices while a trade window is open; `search`, `side`, `max_items` |
+| `get_colony_checkup` | entry point for "what is wrong / what next": the state of the colony (time, population, wealth, weather), then findings from fixed rules with severity, evidence and the tool to look at next ([rules](../docs/CHECKUP.md)) |
+| `get_colonists` | the people: colonists, slaves, prisoners. `view`: `summary` (mood against break point, health, state, skills, worst thoughts; prisoners in their own table), `work` (Work and Schedule tabs), `assignments` (Assign tab: policies, allowed areas), `gear` (weapon and apparel with condition), `full` (every field). Filter with `names` |
+| `get_base_status` | the base by `topics`: `resources` (items, days of food), `power`, `farms`, `buildings` (inventory, beds, zones), `production` (bills on workbenches), `research` (current, startable, finished), `logistics` (defense, storage, backlogs, rotting food) |
+| `get_rooms` | every room with the game's quality words, owners and furniture; every bed with its owner; colonists without a bed |
+| `get_animals` | colony animals with training (learned, can still learn, master, area) |
+| `get_alerts` | what is happening now: the game's alerts, hostiles in view, mental breaks and letters since a tick, recent messages |
+| `get_quests` | offered and active quests with requirements and expiry; the reward options of offered quests compared by market value |
+| `get_trade` | items to buy and sell with prices while a trade window is open; `search`, `side`, `max_items`, `sort` |
 | `get_world` | factions and relations, nearest settlements, caravans, sites |
-| `get_base_status` | resources and food days, power, farms, building inventory (`topics`); animals, rooms, research and bills have their own tools |
-| `get_map_environment` | map, active game conditions and calendar, room temperatures, ore, trees, animals, soil, access, growth (`topics`) |
-| `get_section` | any raw section as markdown or JSON |
-| `get_events` | letters and mental breaks since a tick |
-
-**Resources:** every section as `rimbridge://section/<name>` (markdown) and `rimbridge://health`.
+| `get_map_environment` | by `topics`: map and weather, active conditions with calendar, room temperatures, tile (visible ore with veins, trees, soil), access, growth |
+| `get_dlc` | Biotech (xenotypes, genes, mechanitors, mechs), Ideology (ideoligion, precepts, roles), Royalty (titles, favor, permits, psylink) |
+| `get_game_reference` | sourced RimWorld 1.6 rules behind the numbers (mood and break thresholds, room mood per stage, food, work priorities, temperature) and community heuristics labelled as opinions; the checkup uses the same constants |
+| `get_section` | any raw data section as markdown or JSON |
 
 ## Configuration
 No configuration is required: the token and port are found in the game's config folder. The port the running game reports (`active_port.txt`) is tried first, then `port.txt`, then 8765; if the game moved to another port because the configured one was busy, the connector follows it. Folders (Linux `~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/RimBridge`, macOS `~/Library/Application Support/RimWorld/Config/RimBridge`, Windows `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config\RimBridge`).
@@ -115,6 +105,6 @@ No configuration is required: the token and port are found in the game's config 
 ## Development
 ```bash
 npm ci
-npm test        # build, compile the tests and run them: configuration discovery, error mapping, real-data regression, every tool through an in-memory MCP client, resources, the stdio binary
+npm test        # build, compile the tests and run them: configuration discovery, error mapping, real-data regression, every tool through an in-memory MCP client, the stdio binary
 ```
 The tests use a fake RimBridge server with invented colony data and need no game. Built with the official TypeScript SDK (`@modelcontextprotocol/server` 2.x).

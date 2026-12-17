@@ -8,6 +8,16 @@
 - **Medical treatment needed** [High]: [placeholder text]
 - **Tattered apparel x2** [Medium]: [placeholder text]
 
+## Hostiles in view
+
+2 Tribal_Archer (FactionA)
+
+## Mental breaks and letters (buffered, last 25)
+
+| tick | kind | label |
+|---|---|---|
+| 15613148 | letter | Raid: FactionA |
+
 ## Recent messages (oldest first)
 
 | tick | message | text |

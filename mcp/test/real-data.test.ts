@@ -83,36 +83,36 @@ test('colonist summary has one row per person (prisoners in their own table) and
   for (const c of people) assert.ok(summary.includes(`| ${c.name} |`), `summary lacks ${c.name}`);
   assert.equal(summary.split('\n').filter(l => /^\| (Colonist|Slave|Prisoner)\d+ \|/.test(l)).length, people.length);
   if (prisoners.length) { assert.ok(summary.includes('### Prisoners')); for (const p of prisoners) assert.ok(summary.split('### Prisoners')[1]!.includes(`| ${p.name} |`) && !summary.split('### Prisoners')[0]!.includes(`| ${p.name} |`), p.name); }
-  const work = text(await call('get_work_schedules'));
+  const work = text(await call('get_colonists', { view: 'work' }));
   assert.match(work, /Manual priorities/);
   for (const c of workers) assert.ok(work.includes(`| ${c.name} |`) && work.includes(c.schedule), `work table lacks ${c.name}`);
   for (const p of prisoners) assert.ok(!work.includes(`| ${p.name} |`), 'prisoners have no work table row');
-  const gear = text(await call('get_colonists', { detail: 'gear' }));
+  const gear = text(await call('get_colonists', { view: 'gear' }));
   for (const c of people) assert.ok(gear.includes(`| ${c.name} |`), `gear table lacks ${c.name}`);
   for (const c of people.filter((x: any) => x.gear.weapon)) assert.ok(gear.includes(c.gear.weapon), `weapon of ${c.name}`);
-  golden('get_colonists', summary); golden('get_work_schedules', work); golden('get_colonists_gear', gear);
+  golden('get_colonists', summary); golden('get_colonists_work', work); golden('get_colonists_gear', gear);
 });
 
 test('assignments, bills and animals list every real row; people are not in the animal list', async () => {
   const a = fixture('assignments'), b = fixture('bills'), an = fixture('animals');
-  const asg = text(await call('get_assignments'));
+  const asg = text(await call('get_colonists', { view: 'assignments' }));
   for (const c of a.colonists) assert.ok(asg.includes(`| ${c.name} |`), `assignments lack ${c.name}`);
   for (const p of a.outfits) assert.ok(asg.includes(`${p.name} (${p.colonists})`), `outfit ${p.name}`);
-  const bills = text(await call('get_bills'));
+  const bills = text(await call('get_base_status', { topics: ['production'] }));
   assert.match(bills, new RegExp(`${b.total_bills} bills on ${b.workbenches.length} workbenches`));
   for (const bench of b.workbenches) assert.ok(bills.includes(`### ${bench.bench}`), `bench ${bench.bench}`);
   const animals = text(await call('get_animals'));
   for (const t of an.training) assert.ok(animals.includes(`| ${t.name} |`), `animal ${t.name}`);
   assert.ok(!/Prisoners:|Slaves:/.test(animals));
   assert.ok(!/undefined|\[object Object\]|NaN/.test(asg + bills + animals), 'no unrendered values');
-  golden('get_assignments', asg); golden('get_bills', bills); golden('get_animals', animals);
+  golden('get_colonists_assignments', asg); golden('get_base_status_production', bills); golden('get_animals', animals);
 });
 
 test('research lists the finished projects and what can be started', async () => {
-  const r = fixture('infrastructure').research; const t = text(await call('get_research'));
+  const r = fixture('infrastructure').research; const t = text(await call('get_base_status', { topics: ['research'] }));
   assert.match(t, new RegExp(`Finished: ${r.finished} of ${r.total} projects`)); assert.match(t, new RegExp(`Finished projects \\(${r.finished_projects.length}\\)`));
   for (const a of r.available) assert.ok(t.includes(`| ${a.label} |`), `available ${a.label}`);
-  golden('get_research', t);
+  golden('get_base_status_research', t);
 });
 
 test('rooms, logistics, dlc and conditions render every real row without unresolved values', async () => {
@@ -122,23 +122,24 @@ test('rooms, logistics, dlc and conditions render every real row without unresol
   assert.equal(rooms.split('\n').filter(l => /^\| .* \| \d+ \| /.test(l)).length >= ro.rooms.length, true);
   for (const b of ro.beds.filter((x: any) => x.owners.length)) assert.ok(rooms.includes(b.owners[0]), `bed owner ${b.owners[0]}`);
   for (const r of ro.rooms.filter((x: any) => Object.keys(x.furniture ?? {}).length)) assert.ok(rooms.includes(Object.entries(r.furniture)[0]!.join(' ')), `furniture of the ${r.role}`);
-  const logistics = text(await call('get_logistics'));
+  const logistics = text(await call('get_base_status', { topics: ['logistics'] }));
   assert.ok(logistics.includes(`Items waiting to be hauled: ${lo.backlogs.items_to_haul}.`)); for (const z of lo.storage.stockpiles) assert.ok(logistics.includes(`| ${z.name} |`), z.name);
   const dlc = text(await call('get_dlc'));
   assert.match(dlc, /Active: /); for (const x of dl.xenotypes) assert.ok(dlc.includes(`| ${x.name} |`), `xenotype ${x.name}`);
   const cond = text(await call('get_map_environment', { topics: ['conditions'] })); assert.match(cond, /conditions/);
   assert.ok(!/undefined|\[object Object\]|NaN/.test(rooms + logistics + dlc), 'no unrendered values');
-  golden('get_rooms', rooms); golden('get_logistics', logistics); golden('get_dlc', dlc);
+  golden('get_rooms', rooms); golden('get_base_status_logistics', logistics); golden('get_dlc', dlc);
 });
 
-test('quest reward comparison adds split stacks and lists every option', async () => {
-  const q = fixture('quests'); const out = text(await call('compare_quest_rewards'));
+test('quests: the reward comparison adds split stacks and lists every option', async () => {
+  const q = fixture('quests'); const full = text(await call('get_quests', { state: 'offered' }));
+  const out = full.includes('## Reward options') ? full.split('## Reward options')[1]! : '';
   for (const quest of q.offered.filter((x: any) => x.reward_choices.length > 0)) {
-    assert.ok(out.includes(`### ${quest.name}`));
+    assert.ok(out.includes(`### ${quest.name}`), quest.name);
     assert.equal(out.split(`### ${quest.name}`)[1]!.split('\n### ')[0]!.split('\n').filter(l => /^\| #\d/.test(l)).length, quest.reward_choices.length);
   }
   assert.ok(!/([A-Za-z ]+) ×\d+, \1 ×\d+/.test(out), 'the same item appears twice in one option');
-  golden('get_quests', text(await call('get_quests'))); golden('compare_quest_rewards', out);
+  golden('get_quests', text(await call('get_quests')));
 });
 
 test('trade: the open window lists both sides with filters', async () => {
@@ -151,20 +152,20 @@ test('trade: the open window lists both sides with filters', async () => {
   golden('get_trade', text(await call('get_trade')));
 });
 
-test('world, alerts and colony overview', async () => {
+test('world, alerts (with hostiles and events) and the colony header of the checkup', async () => {
   const wm = fixture('world_map'); const world = text(await call('get_world', { limit: 8 }));
   assert.match(world, /Settlements per faction/);
   for (const f of wm.settlements_by_faction) assert.ok(world.includes(`| ${f.faction} |`), f.faction);
   const alerts = text(await call('get_alerts', { message_limit: 5 }));
   for (const a of fixture('alerts')) assert.ok(alerts.includes(a.label), a.label);
-  const overview = text(await call('get_colony_overview'));
-  assert.match(overview, /colonist summary/); assert.ok(overview.includes('# colony'));
+  const header = text(await call('get_colony_checkup')).split('\n').find(l => l.startsWith('**Colony:**')) ?? '';
+  assert.ok(header.includes(`${fixture('colony').population} colonists`) && header.includes(String(fixture('colony').wealth_total)), header);
   golden('get_world', world); golden('get_alerts', alerts);
 });
 
 test('colony checkup on the real colony: stable findings with evidence, no unresolved values', async () => {
   const t = text(await call('get_colony_checkup'));
-  assert.match(t, /\d+ critical, \d+ warnings, \d+ notes\./); assert.match(t, /\(see get_[a-z_]+\)/);
+  assert.match(t, /\d+ critical, \d+ warnings, \d+ notes\./); assert.match(t, /\(see get_[a-z_]+/);
   assert.ok(!/undefined|\[object Object\]|NaN/.test(t), 'no unresolved values');
   const food = fixture('resources').total_nutrition_days_approx;
   if (food < 5) assert.ok(t.includes(`${food} days of human-edible nutrition`), 'food finding quotes the real number');
@@ -192,14 +193,14 @@ test('scenario: "how many days of food are left and is anything rotting?"', asyn
   const base = text(await call('get_base_status', { topics: ['resources'] }));
   assert.ok(base.includes(String(days)), 'the resources topic prints the food days');
   const rotting = sp.already_rotting + sp.rotting_within_2_days;
-  const log = text(await call('get_logistics')); assert.ok(log.includes(`${sp.rotting_within_2_days} rot within 2 days, ${sp.already_rotting} already rotting`));
+  const log = text(await call('get_base_status', { topics: ['logistics'] })); assert.ok(log.includes(`${sp.rotting_within_2_days} rot within 2 days, ${sp.already_rotting} already rotting`));
   const diag = text(await call('get_colony_checkup')); assert.equal(diag.includes(`${rotting} food stacks are rotting or about to rot`), rotting > 0);
 });
 
 test('scenario: "which production is stuck?" lists exactly the suspended bills and unpowered benches', async () => {
   const b = fixture('bills');
   const suspended = b.workbenches.flatMap((w: any) => w.bills.filter((x: any) => x.suspended)).length;
-  const t = text(await call('get_bills'));
+  const t = text(await call('get_base_status', { topics: ['production'] }));
   assert.equal(t.split('\n').filter(l => l.includes('| SUSPENDED')).length, suspended);
   assert.equal(t.includes('(NO POWER)'), b.workbenches.some((w: any) => w.powered === false));
   const diag = text(await call('get_colony_checkup'));
@@ -216,7 +217,7 @@ test('scenario: "who has no bed?" matches the owners computed from the capture',
 
 test('scenario: "who can cover which essential work?" is consistent between the work table and the checkup', async () => {
   const types = ['Doctor', 'Cooking', 'Hauling', 'Cleaning', 'Firefighter'];
-  const diag = text(await call('get_colony_checkup')); const work = text(await call('get_work_schedules'));
+  const diag = text(await call('get_colony_checkup')); const work = text(await call('get_colonists', { view: 'work' }));
   for (const type of types) {
     const covering = homeColonists().filter((c: any) => c.work.priorities[type] !== undefined && !c.work.cannot_do.includes(type) && !c.downed && !c.mental_state && (!c.work.manual_priorities || c.work.priorities[type] <= 2));
     assert.equal(diag.includes(`Nobody covers ${type} work`), covering.length === 0, type);

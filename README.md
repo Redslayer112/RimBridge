@@ -45,6 +45,12 @@ rimbridge-mcp init --install-mod
 ```
 `init` finds the RimWorld folder, installs the mod after verifying its checksum and registers the connector with Claude Code and Codex. `--dry-run` shows the steps first. Enabling **RimBridge** in the game's Mods list stays a manual step.
 
+### Agent skill (optional)
+A skill teaches an agent which RimBridge tool answers which question and how to read the results (mood margins, work priorities, bills, fair-mode rules). The skill follows the [Agent Skills](https://agentskills.io/) format and is installed with the `skills` tool:
+```
+npx skills add Redslayer112/RimBridge --skill rimbridge
+```
+
 ### Manual method
 1. Download **RimBridge.zip** from the [latest release](https://github.com/Redslayer112/RimBridge/releases/latest).
 2. Unzip it into the RimWorld **Mods** folder. In Steam: right-click RimWorld > Manage > *Browse local files* > *Mods*.

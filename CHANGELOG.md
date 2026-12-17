@@ -7,6 +7,7 @@
 - **Animal training** (`animals.training`, `get_animals` tool): learned skills, skills that can still be learned, master and allowed area for each colony animal, together with prisoners and slaves.
 - Research: `infrastructure.research.available` lists the projects that can be started now with label, cost and tech level.
 - Mood thoughts without a display label report the internal name instead of omitting the label.
+- Agent skill `skills/rimbridge/SKILL.md` (Agent Skills format): which tool answers which question, how to read mood, work, bills and animal data, and the fair-mode and stale-data rules. Installed with `npx skills add Redslayer112/RimBridge --skill rimbridge`. A test checks that every tool it names exists.
 - Release tooling: `scripts/publish.sh` creates the GitHub release (checks a clean, pushed, CI-green commit and consistent versions first); `.github/workflows/release-verify.yml` re-checks every published release (checksums, archive layout, no test hooks, installation with `init --install-mod` on Linux and Windows); CI checks that all component versions agree.
 - The test-hook guard in the build now detects hooks in both string encodings. The previous check searched only one encoding and could not detect hooks; no released build contained hooks.
 - Tests: real-data fixtures re-captured and extended (assignments, bills, animal training); servers in tests start through a retrying free-port helper.

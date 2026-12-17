@@ -122,8 +122,9 @@ namespace RimBridge.Core
         {
             long start = SnapshotStore.NowMs;
             if (start - lastIdleWaitMs < IdleWaitMs * 2) return;
-            lastIdleWaitMs = start;
+            lastIdleWaitMs = long.MaxValue / 2;           // concurrent requests during this wait do not start another one
             while (SnapshotStore.NowMs - start < IdleWaitMs && !store.IsFresh(FreshMs)) Thread.Sleep(40);
+            lastIdleWaitMs = SnapshotStore.NowMs;         // the cooldown runs from the end of the wait, so a slow client keeps its margin
         }
 
         /// <summary>DNS-rebinding guard: the Host header must name loopback (with this server's port, or none).</summary>

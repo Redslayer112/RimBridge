@@ -25,6 +25,7 @@
 | Colonist15 | Unrestricted | 62500 | yes |
 | Colonist16 | Unrestricted | 62500 | yes |
 | Colonist17 | Unrestricted | 62500 | yes |
+| Slave01 | Unrestricted | 62500 | yes |
 
 ## ore
 

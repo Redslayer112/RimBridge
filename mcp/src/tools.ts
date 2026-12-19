@@ -19,7 +19,7 @@ export function colonistSummary(people: Json[], names?: string[]): string {
   const want = (names ?? []).map(n => n.toLowerCase());
   const pick = (l: Json[]): Json[] => (want.length ? l.filter(c => want.some(w => lower(c.name).includes(w) || lower(c.full_name).includes(w))) : l);
   const kindOf = (c: Json): string => str(c.kind) || 'colonist';
-  const list = pick(people.filter(c => kindOf(c) !== 'prisoner')), prisoners = pick(people.filter(c => kindOf(c) === 'prisoner'));
+  const colonists = pick(people.filter(c => kindOf(c) === 'colonist')), slaves = pick(people.filter(c => kindOf(c) === 'slave')), prisoners = pick(people.filter(c => kindOf(c) === 'prisoner'));
   const worstThoughts = (c: Json): string => asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0)
     .sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2).map(t => `${str(t.label)} (${t.mood_offset})`).join('; ');
   const healthNote = (c: Json): string => {
@@ -30,25 +30,30 @@ export function colonistSummary(people: Json[], names?: string[]): string {
       // older mod versions do not report "permanent": fall back to the plain count
       conds.length && !treat && !bleeding ? `${conds.length} condition${conds.length === 1 ? '' : 's'}${perm ? `, ${perm} permanent` : ''}` : ''].filter(Boolean).join(', ');
   };
-  const rows = list.map(c => {
+  const workerTable = (list: Json[]): string => mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], list.map(c => {
     const needs = asObj(c.needs);
     const mood = num(needs.mood), brk = num(needs.mood_break_min);
     const margin = mood !== undefined && brk !== undefined ? `${Math.round((mood - brk) * 100)} pts above break` : '';
-    const state = [kindOf(c) === 'slave' ? 'slave' : '', c.downed ? 'DOWNED' : '', c.drafted ? 'drafted' : '', c.mental_state ? `MENTAL: ${str(c.mental_state)}` : ''].filter(Boolean).join(', ');
+    const state = [c.downed ? 'DOWNED' : '', c.drafted ? 'drafted' : '', c.mental_state ? `MENTAL: ${str(c.mental_state)}` : ''].filter(Boolean).join(', ');
     const skills = Object.entries(asObj(c.skills))
       .map(([k, v]) => ({ k, v: str(v), lvl: parseInt(str(v), 10) }))
       .filter(s => Number.isFinite(s.lvl) && s.lvl >= 8)
       .sort((a, b) => b.lvl - a.lvl).slice(0, 3).map(s => `${s.k} ${s.v}`).join(', ');
     const hn = healthNote(c);
     return [c.name, `${pct(mood)} (${margin})`, pct(c.health_pct) + (hn ? ` (${hn})` : ''), state, c.job, skills, Array.isArray(c.traits) ? (c.traits as unknown[]).join(', ') : '', worstThoughts(c), c.location];
-  });
-  const main = mdTable(['colonist', 'mood', 'health', 'state', 'doing', 'best skills', 'traits', 'worst thoughts', 'where'], rows);
-  if (prisoners.length === 0) return main;
-  const prows = prisoners.map(c => {
-    const pr = asObj(c.prisoner), needs = asObj(c.needs), hn = healthNote(c);
-    return [c.name, pct(c.health_pct) + (hn ? ` (${hn})` : ''), pr.mode ?? '', pr.resistance ?? '', needs.mood !== undefined ? pct(needs.mood) : '', worstThoughts(c)];
-  });
-  return `${main}\n\n### Prisoners\n\n${mdTable(['prisoner', 'health', 'interaction mode', 'resistance', 'mood', 'worst thoughts'], prows)}`;
+  }));
+  const parts: string[] = [];
+  const grouped = (slaves.length > 0 ? 1 : 0) + (prisoners.length > 0 ? 1 : 0) > 0;     // headings only when more than one kind of person is listed
+  if (colonists.length || !grouped) parts.push((grouped ? '### Colonists (free)\n\n' : '') + (colonists.length ? workerTable(colonists) : 'No colonist matches.'));
+  if (slaves.length) parts.push(`### Slaves (work for the colony, can rebel)\n\n${workerTable(slaves).replace('| colonist |', '| slave |')}`);
+  if (prisoners.length) {
+    const prows = prisoners.map(c => {
+      const pr = asObj(c.prisoner), needs = asObj(c.needs), hn = healthNote(c);
+      return [c.name, pct(c.health_pct) + (hn ? ` (${hn})` : ''), pr.mode ?? '', pr.resistance ?? '', needs.mood !== undefined ? pct(needs.mood) : '', worstThoughts(c)];
+    });
+    parts.push(`### Prisoners (captives; they do not work)\n\n${mdTable(['prisoner', 'health', 'interaction mode', 'resistance', 'mood', 'worst thoughts'], prows)}`);
+  }
+  return parts.join('\n\n');
 }
 
 /** What each person wears and wields, with the worst apparel condition. */
@@ -60,7 +65,7 @@ export function gearMd(people: Json[], names?: string[]): string {
     const g = asObj(c.gear), apparel = Array.isArray(g.apparel) ? (g.apparel as unknown[]).map(x => str(x)) : [];
     const cond = apparel.map(a => ({ a, p: /(\d+)%\)/.exec(a)?.[1] })).filter(x => x.p !== undefined).map(x => ({ a: x.a.replace(/\s*\(.*$/, ''), p: Number(x.p) }));
     const worn = cond.filter(x => x.p < 50).map(x => `${x.a} ${x.p}%`).join(', ');
-    return [c.name, str(c.kind) === 'prisoner' ? 'prisoner' : str(c.kind) === 'slave' ? 'slave' : '', g.weapon ?? '(unarmed)', apparel.join('; ') || '(no apparel)', worn || ''];
+    return [c.name, str(c.kind) || 'colonist', g.weapon ?? '(unarmed)', apparel.join('; ') || '(no apparel)', worn || ''];
   });
   return mdTable(['person', 'role', 'weapon', 'apparel (quality, condition)', 'worn out (under 50%)'], rows);
 }
@@ -83,8 +88,9 @@ export function assignmentsMd(data: Json, names?: string[]): string {
   const areas = asArray(data.areas).map(a => `${str(a.name)} (${num(a.cells) ?? 0} cells)`).join(', ') || '(none)';
   const head = [policyLine('Outfits', asArray(data.outfits)), policyLine('Drug policies', asArray(data.drug_policies)), policyLine('Food policies', asArray(data.food_policies)),
     asArray(data.reading_policies).length ? policyLine('Reading policies', asArray(data.reading_policies)) : '', `Areas: ${areas}`].filter(Boolean).join('\n');
-  const rows = list.map(c => [c.name, c.outfit, c.drug_policy, c.food_policy, c.reading_policy, c.allowed_area, c.hostility_response]);
-  return `${head}\n(The number after a policy is how many colonists use it.)\n\n${mdTable(['colonist', 'outfit', 'drugs', 'food', 'reading', 'allowed area', 'when threatened'], rows)}`;
+  const mixed = list.some(c => (str(c.kind) || 'colonist') !== 'colonist');
+  const rows = list.map(c => (mixed ? [c.name, str(c.kind) || 'colonist'] : [c.name]).concat([c.outfit, c.drug_policy, c.food_policy, c.reading_policy, c.allowed_area, c.hostility_response] as never[]));
+  return `${head}\n(The number after a policy is how many colonists use it.)\n\n${mdTable([...(mixed ? ['person', 'role'] : ['colonist']), 'outfit', 'drugs', 'food', 'reading', 'allowed area', 'when threatened'], rows)}`;
 }
 
 /** Bills on workbenches, one table per bench. */
@@ -135,7 +141,7 @@ export function researchMd(infrastructure: Json): string {
 }
 
 /** Rooms with their quality stats and every bed with its owners. `colonistNames` (optional) adds the colonists who own no bed. */
-export function roomsMd(data: Json, colonistNames?: string[]): string {
+export function roomsMd(data: Json, people?: Json[]): string {
   const rooms = asArray(data.rooms), beds = asArray(data.beds);
   if (rooms.length === 0 && beds.length === 0) return 'No rooms.';
   const join = (v: unknown): string => (Array.isArray(v) ? (v as unknown[]).join(', ') : '');
@@ -143,11 +149,13 @@ export function roomsMd(data: Json, colonistNames?: string[]): string {
   const furn = (r: Json): string => Object.entries(asObj(r.furniture)).map(([k, v]) => `${k} ${str(v)}`).join(', ');
   const rows = rooms.map(r => [r.role ?? '(none)', r.cells, stat(r, 'impressiveness'), stat(r, 'beauty'), stat(r, 'cleanliness'), stat(r, 'space'), `${str(r.temperature_c)} C`, join(r.owners), furn(r), r.prison_cell === true ? 'prison cell' : '']);
   const owned = new Set(beds.flatMap(b => (Array.isArray(b.owners) ? (b.owners as unknown[]).map(x => str(x)) : [])));
-  const noBed = (colonistNames ?? []).filter(n => !owned.has(n));
+  const without = (kind: string): string[] => (people ?? []).filter(c => (str(c.kind) || 'colonist') === kind).map(c => str(c.name)).filter(n => !owned.has(n));
+  const noBed = without('colonist'), noBedSlaves = without('slave');
   const bedRows = beds.map(b => [b.bed, join(b.owners) || '(unassigned)', b.room_role ?? '', b.room_impressiveness ?? '', [b.medical === true ? 'medical' : '', b.for_prisoners === true ? 'prisoners' : '', b.for_slaves === true ? 'slaves' : ''].filter(Boolean).join(', ')]);
   const free = beds.filter(b => (Array.isArray(b.owners) ? b.owners.length : 0) === 0 && b.medical !== true && b.for_prisoners !== true).length;
   const notes = [`${num(data.room_count) ?? rooms.length} rooms; ${beds.length} beds for people${num(data.animal_sleeping_spots) ? ` (${num(data.animal_sleeping_spots)} animal sleeping spots not listed)` : ''}; ${free} ordinary beds without an owner.`,
-    noBed.length ? `Colonists without an assigned bed: ${noBed.join(', ')}.` : colonistNames ? 'Every colonist has an assigned bed.' : ''].filter(Boolean).join('\n');
+    noBed.length ? `Colonists without an assigned bed: ${noBed.join(', ')}.` : people ? 'Every colonist has an assigned bed.' : '',
+    noBedSlaves.length ? `Slaves without an assigned bed: ${noBedSlaves.join(', ')}.` : ''].filter(Boolean).join('\n');
   return `${notes}\n\n${mdTable(['room', 'cells', 'impressiveness', 'beauty', 'cleanliness', 'space', 'temperature', 'owners', 'furniture', 'note'], rows)}\n\n### Beds\n\n${mdTable(['bed', 'owners', 'room', 'room impressiveness', 'type'], bedRows)}`;
 }
 
@@ -196,10 +204,15 @@ export function buildingsMd(infra: Json): string {
 }
 
 /** One header line for the checkup: the state of the colony in a few facts. */
-export function colonyHeaderMd(colony: Json, world: Json, map: Json): string {
+export function colonyHeaderMd(colony: Json, world: Json, map: Json, people: Json[] = []): string {
   const t = asObj(world.time);
+  const count = (k: string): number => people.filter(c => (str(c.kind) || 'colonist') === k).length;
+  const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+  const folks = people.length
+    ? [plural(count('colonist'), 'colonist', 'colonists'), count('slave') ? plural(count('slave'), 'slave', 'slaves') : '', count('prisoner') ? plural(count('prisoner'), 'prisoner', 'prisoners') : ''].filter(Boolean).join(', ')
+    : (colony.population !== undefined ? `${str(colony.population)} colonists` : '');
   const parts = [t.season !== undefined ? `${str(t.season)} of year ${str(t.year)}, hour ${str(t.hour)}${t.is_night === true ? ' (night)' : ''}` : '',
-    colony.days_passed !== undefined ? `day ${str(colony.days_passed)} of the colony` : '', colony.population !== undefined ? `${str(colony.population)} colonists` : '',
+    colony.days_passed !== undefined ? `day ${str(colony.days_passed)} of the colony` : '', folks,
     colony.wealth_total !== undefined ? `wealth ${str(colony.wealth_total)}` : '', colony.storyteller !== undefined ? `${str(colony.storyteller)}, ${str(colony.difficulty)}` : '',
     map.weather !== undefined ? `${str(map.weather)}, ${str(map.outdoor_temp_c)} C outdoors` : ''].filter(Boolean);
   return parts.length ? `**Colony:** ${parts.join('; ')}.` : '';
@@ -217,11 +230,13 @@ export function workSchedulesMd(people: Json[], names?: string[]): string {
     const byPriority = new Map<number, string[]>();
     for (const [k, v] of Object.entries(asObj(work.priorities))) { const n = Number(v); if (Number.isFinite(n)) byPriority.set(n, [...(byPriority.get(n) ?? []), k]); }
     const pr = [...byPriority.entries()].sort((a, b) => a[0] - b[0]).map(([n, ks]) => manual ? `${n}: ${ks.join(', ')}` : ks.join(', ')).join('; ');
-    return [c.name, c.schedule_now, c.schedule, pr || '(none)', Array.isArray(work.cannot_do) ? (work.cannot_do as unknown[]).join(', ') : ''];
+    return [c.name, str(c.kind) || 'colonist', c.schedule_now, c.schedule, pr || '(none)', Array.isArray(work.cannot_do) ? (work.cannot_do as unknown[]).join(', ') : ''];
   });
+  const mixed = list.some(c => (str(c.kind) || 'colonist') !== 'colonist');                      // a role column only when slaves are listed
+  const strip = (r: unknown[]): unknown[] => (mixed ? r : r.filter((_, i) => i !== 1));
   const mode = manual ? 'Manual priorities (1 = highest, 4 = lowest).' : 'Simple mode: work types are enabled or disabled; there are no numeric priorities.';
-  const same = new Set(rows.map(r => String(r[2]))).size === 1 && list.length > 1 ? `\nAll listed colonists share the same schedule: ${rows[0]![2]}.` : '';
-  return `${mode}${same}\n\n${mdTable(['colonist', 'now', 'schedule (hours 0-23)', 'work priorities', 'cannot do'], rows)}`;
+  const same = new Set(rows.map(r => String(r[3]))).size === 1 && list.length > 1 ? `\nAll listed people share the same schedule: ${rows[0]![3]}.` : '';
+  return `${mode}${same}\n\n${mdTable(mixed ? ['person', 'role', 'now', 'schedule (hours 0-23)', 'work priorities', 'cannot do'] : ['colonist', 'now', 'schedule (hours 0-23)', 'work priorities', 'cannot do'], rows.map(strip))}`;
 }
 
 export function questsMd(data: Json, which: 'offered' | 'active' | 'all'): string {
@@ -351,30 +366,34 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     const d = asObj(e.data);
     const colonists = asArray(d.colonists);
     return `${banner(e)}\n\n${checkupMd(checkColony({ colonists, resources: asObj(d.resources), power: asObj(d.power), rooms: d.rooms ? asObj(d.rooms) : undefined, logistics: d.logistics ? asObj(d.logistics) : undefined,
-      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.filter(c => str(c.kind) !== 'prisoner').length, colonyHeaderMd(asObj(d.colony), asObj(d.world), asObj(d.map)))}`;
+      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.filter(c => str(c.kind) !== 'prisoner').length, colonyHeaderMd(asObj(d.colony), asObj(d.world), asObj(d.map), colonists))}`;
   }));
 
   server.registerTool('get_colonists', {
     title: 'Colonists and other people',
-    description: "Everything about the people of the colony: colonists, slaves and prisoners. Pick a view. summary (default): one compact row each (mood against break point, health, state, job, best skills, worst mood thoughts) with prisoners in their own table. work: the Work and Schedule tabs (priorities, work they cannot do, hourly assignment, 24-hour schedule). assignments: the Assign tab (outfit, drug, food and reading policy, allowed area, response to threats, plus the policies and areas that exist). gear: weapon and apparel with quality and condition, worn-out pieces flagged. full: every field (needs, all mood thoughts, skills with passions, traits, injuries, relationships). Filter with names.",
+    description: "Everything about the people of the colony: colonists, slaves and prisoners. Pick a view. summary (default): one compact row each (mood against break point, health, state, job, best skills, worst mood thoughts) with prisoners in their own table. work: the Work and Schedule tabs (priorities, work they cannot do, hourly assignment, 24-hour schedule). assignments: the Assign tab (outfit, drug, food and reading policy, allowed area, response to threats, plus the policies and areas that exist). gear: weapon and apparel with quality and condition, worn-out pieces flagged. full: every field (needs, all mood thoughts, skills with passions, traits, injuries, relationships). Filter with names and with kinds (colonist = free colonist, slave = enslaved and working, prisoner = captive and not working).",
     inputSchema: z.object({
       names: z.array(z.string()).optional().describe('only people whose name contains one of these (case-insensitive)'),
       view: z.enum(['summary', 'work', 'assignments', 'gear', 'full']).optional().describe('default summary'),
+      kinds: z.array(z.enum(['colonist', 'slave', 'prisoner'])).optional().describe('only these kinds of people; default all'),
     }),
     annotations: READ_ONLY,
-  }, ({ names, view }) => guard(async () => {
+  }, ({ names, view, kinds }) => guard(async () => {
+    const ofKind = (l: Json[]): Json[] => (kinds?.length ? l.filter(c => kinds.includes((str(c.kind) || 'colonist') as 'colonist')) : l);
     if (view === 'full') {
       const { head, blocks } = splitColonistsMd(await client.getText('/colonists?format=md'));
       const want = (names ?? []).map(n => n.toLowerCase());
-      const sel = want.length ? blocks.filter(b => want.some(w => b.name.toLowerCase().includes(w))) : blocks;
+      const allowed = kinds?.length ? new Set(ofKind(asArray((await client.getJson<Json[]>('/colonists')).data)).map(c => str(c.name))) : undefined;
+      const sel = blocks.filter(b => (!want.length || want.some(w => b.name.toLowerCase().includes(w))) && (!allowed || allowed.has(b.name)));
       return sel.length ? `${head}\n\n${sel.map(b => b.text).join('\n\n')}` : `No colonist matches ${JSON.stringify(names)}. Known: ${blocks.map(b => b.name).join(', ')}.`;
     }
     if (view === 'assignments') {
       const e = await client.getJson<Json>('/assignments');
-      return `${banner(e)}\n\n${assignmentsMd(asObj(e.data), names)}`;
+      const d = asObj(e.data); const keep = kinds?.length ? { ...d, colonists: ofKind(asArray(d.colonists)) } : d;
+      return `${banner(e)}\n\n${assignmentsMd(keep, names)}`;
     }
     const env = await client.getJson<Json[]>('/colonists');
-    const people = asArray(env.data);
+    const people = ofKind(asArray(env.data));
     const body = view === 'gear' ? gearMd(people, names) : view === 'work' ? workSchedulesMd(people, names) : colonistSummary(people, names);
     return `${banner(env)}\n\n${body}`;
   }));
@@ -391,12 +410,12 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
 
   server.registerTool('get_rooms', {
     title: 'Rooms and beds',
-    description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, its furniture and decoration (end tables, dressers, lamps, plants, statues; what raises impressiveness), and every bed with its owner and room; also lists colonists without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
+    description: "Every room with role, impressiveness, beauty, cleanliness, space and temperature (with the game's quality words), its owners, its furniture and decoration (end tables, dressers, lamps, plants, statues; what raises impressiveness), and every bed with its owner and room; also lists colonists and slaves without an assigned bed. Use it to find bedrooms that cause mood penalties, shared or missing beds and dirty or ugly rooms.",
     inputSchema: z.object({}),
     annotations: READ_ONLY,
   }, () => guard(async () => {
     const [r, c] = await Promise.all([client.getJson<Json>('/rooms'), client.getJson<Json[]>('/colonists')]);
-    const home = asArray(c.data).filter(x => str(x.location).startsWith('map') && str(x.kind) !== 'prisoner').map(x => str(x.name));
+    const home = asArray(c.data).filter(x => str(x.location).startsWith('map') && str(x.kind) !== 'prisoner');
     return `${banner(r)}\n\n${roomsMd(asObj(r.data), home)}`;
   }));
 

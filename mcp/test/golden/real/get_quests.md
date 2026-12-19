@@ -3,9 +3,9 @@
 
 ## Offered quests
 
-### LeaderH and the Encampment (id 83)
+### Leader09 and the Encampment (id 83)
 - state: NotYetAccepted | expires in 2.3d
-- factions: FactionI
+- factions: Faction09
 - reward options: 3 (compared in the Reward options section)
 - description: [placeholder text]
 
@@ -53,7 +53,7 @@
 
 ## Reward options
 
-### LeaderH and the Encampment
+### Leader09 and the Encampment
 | option | market value | rewards |
 |---|---|---|
 | #1 ★ | 4854 | advanced component ×9, uranium ×509 + [placeholder text] |

@@ -207,12 +207,15 @@ test('scenario: "which production is stuck?" lists exactly the suspended bills a
   assert.equal(diag.includes(`${suspended} bill${suspended === 1 ? ' is' : 's are'} suspended`), suspended > 0);
 });
 
-test('scenario: "who has no bed?" matches the owners computed from the capture', async () => {
+test('scenario: "who has no bed?" matches the owners computed from the capture, colonists and slaves apart', async () => {
   const owners = new Set(fixture('rooms').beds.flatMap((x: any) => x.owners));
-  const none = homeColonists().map((c: any) => c.name).filter((n: string) => !owners.has(n));
+  const lacking = (kind: string) => homeColonists().filter((c: any) => c.kind === kind).map((c: any) => c.name).filter((n: string) => !owners.has(n));
   const t = text(await call('get_rooms'));
-  assert.equal(t.includes('Every colonist has an assigned bed.'), none.length === 0);
-  if (none.length) assert.ok(t.includes(`Colonists without an assigned bed: ${none.join(', ')}.`));
+  const colonists = lacking('colonist'), slaves = lacking('slave');
+  assert.equal(t.includes('Every colonist has an assigned bed.'), colonists.length === 0);
+  if (colonists.length) assert.ok(t.includes(`Colonists without an assigned bed: ${colonists.join(', ')}.`));
+  if (slaves.length) assert.ok(t.includes(`Slaves without an assigned bed: ${slaves.join(', ')}.`)); else assert.ok(!t.includes('Slaves without'));
+  for (const p of fixture('colonists').filter((c: any) => c.kind === 'prisoner')) assert.ok(!t.includes(`without an assigned bed: ${p.name}`), 'prisoners are not listed as lacking a bed');
 });
 
 test('scenario: "who can cover which essential work?" is consistent between the work table and the checkup', async () => {

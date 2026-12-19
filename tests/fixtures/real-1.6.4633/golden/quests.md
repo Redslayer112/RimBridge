@@ -4,13 +4,13 @@
 
 ## offered
 
-### LeaderH and the Encampment
+### Leader09 and the Encampment
 - id: 83
 - state: NotYetAccepted
 - description: [placeholder text]
 - ticks_until_expiry: 135528
 - appeared_tick: 15417000
-- factions: FactionI
+- factions: Faction09
 - reward_choices:
   - **#1**
     - option: 1

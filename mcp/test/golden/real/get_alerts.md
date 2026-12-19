@@ -10,13 +10,13 @@
 
 ## Hostiles in view
 
-2 Tribal_Archer (FactionA)
+1 Tribal_Penitent (Faction04); 1 Tribal_Warrior (Faction04)
 
 ## Mental breaks and letters (buffered, last 25)
 
 | tick | kind | label |
 |---|---|---|
-| 15613148 | letter | Raid: FactionA |
+| 15613148 | letter | Raid: Faction04 |
 
 ## Recent messages (oldest first)
 
@@ -26,4 +26,4 @@
 | 15586297 | Prisoner01 is no longer having a tantrum. | [placeholder text] |
 | 15603242 | Colonist10, Carver is no longer inspired (inspired taming). | [placeholder text] |
 | 15603242 | Colonist10 successfully tamed a thrumbo. It is now called Thrumbo 1. | [placeholder text] |
-| 15613148 | Raid: FactionA | [placeholder text] |
+| 15613148 | Raid: Faction04 | [placeholder text] |

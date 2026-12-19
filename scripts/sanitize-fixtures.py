@@ -46,6 +46,22 @@ def collect_names(raw, extra):
     for key, defaults in DEFAULT_NAMES.items():
         custom = [x["name"] for x in assign.get(key, []) if x["name"] not in defaults and not re.fullmatch(r"Area \d+", x["name"])]
         for i, n in enumerate(custom, 1): names.setdefault(n, "Custom %s %d" % (key.rstrip("s").replace("_", " "), i))
+    # generated world names: factions, their leaders and settlements, relatives of colonists (pawns that are not part of the colony)
+    world = raw.get("world", {}).get("data", {})
+    for i, f in enumerate(world.get("factions", []), 1):
+        if f.get("name"): names.setdefault(f["name"], "Faction%02d" % i)
+        if f.get("leader"): names.setdefault(f["leader"], "Leader%02d" % i)
+    for i, st in enumerate(raw.get("world_map", {}).get("data", {}).get("settlements", []), 1):
+        if st.get("name"): names.setdefault(st["name"], "Settlement%03d" % i)
+    for t in ("trade", "trade_open"):
+        tr = raw.get(t, {}).get("data", {}).get("trader", {}) if isinstance(raw.get(t), dict) else {}
+        if tr.get("faction"): names.setdefault(tr["faction"], "TraderFaction")
+        company = (tr.get("name") or "").split(" of ")[0].strip()          # generated company name, for example "<Colour> <Animal> Traders"
+        if company and company != tr.get("name"): names.setdefault(company, "Trading Company")
+    rel = 0
+    for p in colonists:
+        for r in p.get("relationships", []):
+            if r.get("with") and r["with"] not in names: rel += 1; names[r["with"]] = "Relative%02d" % rel
     # the player's ideoligion name and custom stockpile names are free text as well
     ideo = raw.get("dlc", {}).get("data", {}).get("ideoligion", {}).get("name")
     if ideo: names.setdefault(ideo, "Ideoligion")
@@ -68,8 +84,8 @@ def main():
     if "--extra-names" in args: extra = [x for x in args[args.index("--extra-names") + 1].split(",") if x]
     if "--trade-open" in args: trade_open = args[args.index("--trade-open") + 1]
     raw = {f[:-5]: load(os.path.join(raw_dir, f)) for f in os.listdir(raw_dir) if f.endswith(".json")}
-    names = collect_names(raw, extra)
     if trade_open: raw["trade_open"] = load(trade_open)
+    names = collect_names(raw, extra)
     # whole-word match, longest first, so "Max" does not clip "Maxine"
     pattern = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![A-Za-z0-9])")
     version = raw["health"].get("game_version") or raw["colony"]["data"]["game_version"]

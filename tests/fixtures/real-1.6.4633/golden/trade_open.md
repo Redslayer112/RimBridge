@@ -6,9 +6,9 @@
 
 ## trader
 
-- name: Trading Company Traders of FactionI
+- name: Trading Company of Faction09
 - kind: exotic goods trader
-- faction: FactionI
+- faction: Faction09
 - negotiator: Colonist07
 - gift_mode: no
 - currency: silver
@@ -145,4 +145,4 @@
 
 | name | faction |
 |---|---|
-| Trading Company Traders of FactionI (exotic goods trader) | FactionI |
+| Trading Company of Faction09 (exotic goods trader) | Faction09 |

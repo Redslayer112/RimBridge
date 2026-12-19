@@ -31,4 +31,5 @@
 - Uranium: 44
 - more_types_not_listed: 26
 - more_types_total_count: 326
-- total_nutrition_days_approx: 3.4
+- people_fed: 20
+- total_nutrition_days_approx: 2.9

@@ -25,9 +25,10 @@ namespace RimBridge
 
             // colonists first, so the policy lists can report how many colonists use each policy
             var rows = new List<Action<JsonWriter>>();
-            foreach (Pawn p in AllColonists())
+            foreach (Pawn p in AllPeople().Where(x => !x.IsPrisonerOfColony))        // colonists and slaves have policies and areas; prisoners are confined
             {
                 Pawn pawn = p;
+                string kind = pawn.IsSlaveOfColony ? "slave" : "colonist";
                 string outfit = SafeString(() => Label(pawn.outfits != null ? pawn.outfits.CurrentApparelPolicy : null));
                 string drug = SafeString(() => Label(pawn.drugs != null ? pawn.drugs.CurrentPolicy : null));
                 string food = SafeString(() => Label(pawn.foodRestriction != null ? pawn.foodRestriction.CurrentFoodPolicy : null));
@@ -35,7 +36,7 @@ namespace RimBridge
                 string area = SafeString(() => { Area a = pawn.playerSettings != null ? pawn.playerSettings.AreaRestrictionInPawnCurrentMap : null; return a != null ? Clean(a.Label) : "Unrestricted"; });
                 string hostility = SafeString(() => pawn.playerSettings != null ? pawn.playerSettings.hostilityResponse.ToString() : null);
                 count("outfit", outfit); count("drug", drug); count("food", food); count("reading", reading);
-                rows.Add(x => x.BeginObject().Prop("name", pawn.LabelShort).Prop("outfit", outfit).Prop("drug_policy", drug).Prop("food_policy", food)
+                rows.Add(x => x.BeginObject().Prop("name", pawn.LabelShort).Prop("kind", kind).Prop("outfit", outfit).Prop("drug_policy", drug).Prop("food_policy", food)
                                .Prop("reading_policy", reading).Prop("allowed_area", area).Prop("hostility_response", hostility).EndObject());
             }
 

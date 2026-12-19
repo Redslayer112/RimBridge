@@ -21,6 +21,8 @@
 ludeon.rimworld, ludeon.rimworld.royalty, ludeon.rimworld.ideology, ludeon.rimworld.biotech, ludeon.rimworld.anomaly, ludeon.rimworld.odyssey, redslayer112.rimbridge
 - population: 17
 - population_all_locations: 17
+- slaves: 1
+- prisoners: 2
 - wealth_total: 207774
 - wealth_items: 75970
 - wealth_buildings: 74947

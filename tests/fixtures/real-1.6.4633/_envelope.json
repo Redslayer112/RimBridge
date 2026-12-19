@@ -1,9 +1,9 @@
 {
  "tick": 15613148,
  "game_version": "1.6.4633",
- "snapshot_age_ms": 252,
+ "snapshot_age_ms": 136,
  "fair_mode": true,
  "stale": false,
- "section_age_ms": 311,
+ "section_age_ms": 202,
  "section_tick": 15613148
 }

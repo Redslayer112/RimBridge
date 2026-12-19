@@ -6,7 +6,7 @@
 
 | name | colonists |
 |---|---|
-| Anything | 17 |
+| Anything | 18 |
 | Worker | 0 |
 | Soldier | 0 |
 | Nudist | 0 |
@@ -17,7 +17,7 @@
 
 | name | colonists |
 |---|---|
-| Social drugs | 17 |
+| Social drugs | 18 |
 | No drugs | 0 |
 | Unrestricted | 0 |
 | One drink per day | 0 |
@@ -26,7 +26,7 @@
 
 | name | colonists |
 |---|---|
-| Lavish | 17 |
+| Lavish | 18 |
 | Fine | 0 |
 | Simple | 0 |
 | Paste | 0 |
@@ -41,7 +41,7 @@
 
 | name | colonists |
 |---|---|
-| Anything | 17 |
+| Anything | 18 |
 | Textbooks | 0 |
 | Schematics | 0 |
 | Novels | 0 |
@@ -63,22 +63,23 @@
 
 ## colonists
 
-| name | outfit | drug_policy | food_policy | reading_policy | allowed_area | hostility_response |
-|---|---|---|---|---|---|---|
-| Colonist01 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist02 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist03 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist04 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist05 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist06 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist07 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist08 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist09 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist10 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist11 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist12 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist13 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist14 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist15 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist16 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
-| Colonist17 | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| name | kind | outfit | drug_policy | food_policy | reading_policy | allowed_area | hostility_response |
+|---|---|---|---|---|---|---|---|
+| Colonist01 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist02 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist03 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist04 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist05 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist06 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist07 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist08 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist09 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist10 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist11 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist12 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist13 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist14 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist15 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist16 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Colonist17 | colonist | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |
+| Slave01 | slave | Anything | Social drugs | Lavish | Anything | Unrestricted | Flee |

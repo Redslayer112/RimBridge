@@ -23,7 +23,7 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | question | tool |
 |---|---|
 | "What is wrong?", "What should I do next?" | `get_colony_checkup` first (state of the colony and findings with evidence from fixed rules), then the tool a finding names |
-| Who is struggling: mood, health, injuries, skills, traits; slaves and prisoners | `get_colonists` (summary table, prisoners in their own table) |
+| Who is struggling: mood, health, injuries, skills, traits. Colonists, slaves and prisoners are different (see the `people` topic of the reference) | `get_colonists` (separate tables for colonists, slaves and prisoners; `kinds` filters) |
 | Work priorities, who does what, sleep and joy hours | `get_colonists` with `view: work` |
 | Outfits, drug, food and reading policies, allowed areas | `get_colonists` with `view: assignments` |
 | What people wear and wield, worn-out apparel | `get_colonists` with `view: gear` |
@@ -40,7 +40,7 @@ RimBridge is a read-only RimWorld mod with an MCP server (`rimbridge-mcp`). The 
 | Other factions, settlements, caravans | `get_world` |
 | Weather, active conditions (toxic fallout, heat wave), temperatures, terrain, uncovered ore veins, trees, soil, growth | `get_map_environment` |
 | Genes, mechs, ideoligion, precepts, titles, permits | `get_dlc` |
-| Why a number matters: mood thresholds, room mood values, nutrition, work priority rules, temperature limits | `get_game_reference` (sourced; the checkup uses the same rules) |
+| Why a number matters: mood thresholds, room mood values, nutrition, work priority rules, temperature limits, what separates colonists, slaves and prisoners | `get_game_reference` (sourced; the checkup uses the same rules) |
 | Anything else, or the raw data of one section | `get_section` |
 
 There are no fixed scripts: any question about the colony can be answered by combining these tools.

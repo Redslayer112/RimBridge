@@ -41,11 +41,11 @@ const quests = {
 };
 
 const trade = (open: boolean) => open
-  ? { window_open: true, trader: { name: 'Orbital Co', kind: 'combat supplier', faction: 'FactionI', negotiator: 'Ada', gift_mode: false }, currency: 'silver', trader_currency_amount: 3955,
+  ? { window_open: true, trader: { name: 'Orbital Co', kind: 'combat supplier', faction: 'Example Federation', negotiator: 'Ada', gift_mode: false }, currency: 'silver', trader_currency_amount: 3955,
       player_can_buy: [{ item: 'ComponentIndustrial', label: 'component', count: 7, price_each: 38.8 }, { item: 'Plasteel', label: 'plasteel', count: 171, price_each: 10.9 }, { item: 'Steel', label: 'steel', count: 600, price_each: 2.3 }],
       player_can_sell: [{ item: 'Horse', label: 'Stallion 3 (male, 3)', count: 1, price_each: 375 }, { item: 'Cow', label: 'Cow 1 (female, 5)', count: 1, price_each: 204 }],
       orbital_traders: [] }
-  : { window_open: false, note: 'closed', orbital_traders: [{ name: 'Orbital Co (combat supplier)', faction: 'FactionI' }] };
+  : { window_open: false, note: 'closed', orbital_traders: [{ name: 'Orbital Co (combat supplier)', faction: 'Example Federation' }] };
 
 const world = { time: { hour: 11, season: 'Summer', year: 5504 }, factions: [
   { name: 'Pirate Guild', def: 'Pirate', relation_to_player: 'Hostile', goodwill: -100, tech_level: 'Industrial', leader: 'Rex', hostile_to: ['Outlanders'] },

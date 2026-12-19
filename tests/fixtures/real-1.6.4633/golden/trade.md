@@ -6,56 +6,57 @@
 
 ## trader
 
-- name: CK Interplanetary of FactionI
+- name: Trading Company of Faction09
 - kind: combat supplier
-- faction: FactionI
+- faction: Faction09
 - negotiator: Colonist07
 - gift_mode: no
 - currency: silver
-- trader_currency_amount: 3762
+- trader_currency_amount: 2052
 
 ## player_can_buy
 
 | item | label | count | price_each |
 |---|---|---|---|
-| ComponentIndustrial | component | 10 | 38.8 |
-| MedicineIndustrial | medicine | 42 | 21.8 |
-| ReinforcedBarrel | reinforced barrel | 10 | 727 |
-| ShuttleEngine | shuttle engine | 1 | 3028 |
-| Techprint_JumpPack | techprint (jump packs) | 1 | 2422 |
+| ComponentIndustrial | component | 8 | 38.8 |
+| MedicineIndustrial | medicine | 47 | 21.8 |
+| ReinforcedBarrel | reinforced barrel | 9 | 727 |
+| Techprint_FleshShaping | techprint (flesh shaping) | 1 | 2422 |
+| Gun_Revolver | revolver (normal) | 1 | 164 |
 | Gun_PumpShotgun | pump shotgun (normal) | 1 | 309 |
-| Gun_TripleRocket | triple rocket launcher | 1 | 1211 |
-| Gun_ChainShotgun | chain shotgun (normal) | 3 | 490 |
-| Gun_Autopistol | autopistol (good) | 1 | 210 |
-| Weapon_GrenadeEMP | EMP grenades | 2 | 381 |
+| Flamebow | flamebow (normal) | 1 | 54.5 |
+| Gun_MachinePistol | machine pistol (good) | 1 | 333 |
 | Bow_Short | short bow (normal) | 1 | 54.1 |
-| Flamebow | flamebow (good) | 1 | 68.1 |
-| MeleeWeapon_BreachAxe | steel breach axe (good) | 1 | 171 |
-| MeleeWeapon_BreachAxe | steel breach axe (masterwork) | 1 | 339 |
-| MeleeWeapon_BreachAxe | steel breach axe (normal) | 1 | 137 |
-| MeleeWeapon_Axe | steel axe (normal) | 2 | 146 |
-| MeleeWeapon_Mace | silver mace (excellent) | 1 | 945 |
-| MeleeWeapon_Mace | wooden mace (normal) | 2 | 91 |
-| MeleeWeapon_MonoSword | monosword (good) | 2 | 3028 |
-| MeleeWeapon_LongSword | steel longsword (normal) | 2 | 309 |
-| MeleeWeapon_LongSword | obsidian longsword (normal) | 1 | 721 |
-| Shell_EMP | EMP shell | 32 | 66.6 |
-| Shell_HighExplosive | high-explosive shell | 35 | 66.6 |
-| Apparel_Bandolier | cloth heavy bandolier (good) | 1 | 189 |
-| Apparel_SmokepopBelt | smokepop pack (normal) | 1 | 212 |
-| Apparel_ArmorLocust | locust armor (normal) | 1 | 2701 |
-| Apparel_PowerArmor | marine armor (good) | 1 | 3070 |
-| Apparel_VisageMask | steel visage mask (good) | 1 | 54 |
-| Apparel_SimpleHelmet | steel simple helmet (normal) | 1 | 106 |
-| Apparel_KidHelmet | steel kid helmet (normal) | 1 | 54.7 |
-| Apparel_PlateArmor | steel plate armor (normal) | 1 | 557 |
-| Apparel_ArmorHelmetRecon | recon helmet (normal) | 1 | 636 |
-| Apparel_VacsuitHelmet | vacsuit helmet (normal) | 1 | 235 |
-| Genepack | genepack (quick study +1) | 1 | 303 |
+| Pila | pila (good) | 1 | 165 |
+| Gun_ToxbombLauncher | toxbomb launcher (normal) | 1 | 460 |
+| Bow_Recurve | recurve bow (normal) | 1 | 79.9 |
+| Weapon_GrenadeTox | tox grenades | 1 | 381 |
+| Weapon_GrenadeEMP | EMP grenades | 1 | 381 |
+| Weapon_GrenadeFrag | frag grenades | 1 | 321 |
+| Weapon_GrenadeMolotov | molotov cocktails | 1 | 297 |
+| MeleeWeapon_Gladius | steel gladius (normal) | 2 | 167 |
+| MeleeWeapon_Spear | steel spear (good) | 1 | 279 |
+| MeleeWeapon_Spear | steel spear (normal) | 1 | 225 |
+| MeleeWeapon_Mace | steel mace (good) | 1 | 177 |
+| MeleeWeapon_Mace | wooden mace (normal) | 1 | 91 |
+| MeleeWeapon_BreachAxe | steel breach axe (normal) | 3 | 137 |
+| MeleeWeapon_Zeushammer | zeushammer (normal) | 3 | 2422 |
+| MeleeWeapon_Ikwa | steel ikwa (normal) | 3 | 137 |
+| Shell_HighExplosive | high-explosive shell | 39 | 66.6 |
+| Apparel_VisageMask | steel visage mask (normal) | 1 | 43.2 |
+| Apparel_FlakJacket | flak jacket (normal) | 1 | 351 |
+| Apparel_FlakPants | flak pants (normal) | 1 | 272 |
+| Apparel_ArmorHelmetCataphract | cataphract helmet (normal) | 2 | 902 |
+| Apparel_PackBroadshield | low-shield pack | 1 | 521 |
+| Apparel_ArmorCataphractPhoenix | phoenix armor (normal) | 1 | 4214 |
+| Apparel_ArmorHelmetReconPrestige | prestige recon helmet (normal) | 1 | 866 |
+| Apparel_WarMask | wooden war mask (good) | 1 | 56.9 |
+| Apparel_Vacsuit | vacsuit (excellent) | 1 | 1126 |
+| Genepack | genepack (robust digestion +2) | 1 | 242 |
 - player_can_sell: none
 
 ## orbital_traders
 
 | name | faction |
 |---|---|
-| CK Interplanetary of FactionI (combat supplier) | FactionI |
+| Trading Company of Faction09 (combat supplier) | Faction09 |

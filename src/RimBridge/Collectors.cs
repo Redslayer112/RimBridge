@@ -36,8 +36,10 @@ namespace RimBridge
             w.EndArray();
             if (map != null)
             {
-                w.Prop("population", map.mapPawns.FreeColonistsSpawnedCount);
-                w.Prop("population_all_locations", PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.Count);
+                w.Prop("population", map.mapPawns.FreeColonistsSpawned.Count(p => !p.IsSlaveOfColony));                 // free colonists only
+                w.Prop("population_all_locations", PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.Count(p => !p.IsSlaveOfColony));
+                w.Prop("slaves", SafeInt(() => map.mapPawns.SlavesOfColonySpawned.Count));        // population counts free colonists only
+                w.Prop("prisoners", SafeInt(() => map.mapPawns.PrisonersOfColonySpawned.Count));
                 w.Prop("wealth_total", Math.Round(map.wealthWatcher.WealthTotal));
                 w.Prop("wealth_items", Math.Round(map.wealthWatcher.WealthItems));
                 w.Prop("wealth_buildings", Math.Round(map.wealthWatcher.WealthBuildings));
@@ -203,7 +205,9 @@ namespace RimBridge
                 foreach (var kv in counted.Take(25)) w.Prop(kv.Key.defName, kv.Value);
                 w.EndObject();
                 if (counted.Count > 25) w.Prop("more_types_not_listed", counted.Count - 25).Prop("more_types_total_count", counted.Skip(25).Sum(k => k.Value));
-                w.Prop("total_nutrition_days_approx", Math.Round(map.resourceCounter.TotalHumanEdibleNutrition / Math.Max(1f, map.mapPawns.FreeColonistsSpawnedCount * 1.6f), 1));
+                int fed = map.mapPawns.FreeColonistsAndPrisonersSpawnedCount;        // colonists, slaves and prisoners all eat
+                w.Prop("people_fed", fed);
+                w.Prop("total_nutrition_days_approx", Math.Round(map.resourceCounter.TotalHumanEdibleNutrition / Math.Max(1f, fed * 1.6f), 1));
             }
             return w.EndObject().ToString();
         }

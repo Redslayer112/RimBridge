@@ -23,6 +23,7 @@ namespace RimBridge
         }
 
         /// <summary>Every free colonist the player controls, wherever they are (any map, caravans, transporters).</summary>
+        /// <summary>Free colonists and slaves (the game counts slaves as free colonists); kind is told apart by IsSlaveOfColony.</summary>
         public static List<Pawn> AllColonists()
         {
             return PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists.ToList();

@@ -3,7 +3,7 @@
 
 | tick | label | text |
 |---|---|---|
-| 15492398 | Yttakin from FactionC are fleeing. | [placeholder text] |
+| 15492398 | Yttakin from Faction06 are fleeing. | [placeholder text] |
 | 15494853 | Critical alert: Major break risk x2 | [placeholder text] |
 | 15495756 | Wild boar 3 found berries x14 while foraging. | [placeholder text] |
 | 15495822 | Sad wander: Colonist10 | [placeholder text] |
@@ -42,4 +42,4 @@
 | 15586297 | Prisoner01 is no longer having a tantrum. | [placeholder text] |
 | 15603242 | Colonist10, Carver is no longer inspired (inspired taming). | [placeholder text] |
 | 15603242 | Colonist10 successfully tamed a thrumbo. It is now called Thrumbo 1. | [placeholder text] |
-| 15613148 | Raid: FactionA | [placeholder text] |
+| 15613148 | Raid: Faction04 | [placeholder text] |

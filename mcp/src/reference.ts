@@ -75,6 +75,14 @@ export const TOPICS: Topic[] = [
 - The checkup flags bedrooms, barracks, hospitals, dining rooms and prison cells below ${RULES.unsafeRoomLowC} C or above ${RULES.unsafeRoomHighC} C.`,
   },
   {
+    id: 'people', title: 'Colonists, slaves and prisoners', summary: 'how the three kinds of people differ',
+    sources: [wiki('Slavery'), wiki('Prisoner')],
+    body: `- **Colonist** (kind \`colonist\`): a free member of the colony, fully controllable; the only kind that counts as "population".
+- **Slave** (kind \`slave\`, Ideology DLC): controllable like a colonist and works for the colony, but works at 85% global work speed, has no recreation need, cannot do Warden, Hunt, Art or Research and counts as intellectual skill 0, is prone to slave rebellions and contributes 75% of the raid points of an equal colonist. Slaves are created by reducing a prisoner's will to zero.
+- **Prisoner** (kind \`prisoner\`): a captive, usually a raider. Confined to a cell, does not work, has no recreation need but otherwise the same needs and mood (so breaks are possible), keeps its faction allegiance. A warden interacts with the prisoner (recruit, convert, enslave, ransom). \`resistance\` is what recruiting must lower; unwaveringly loyal prisoners cannot be recruited.
+- In this project the checkup judges colonists and slaves; prisoners are listed in their own table and are not judged. Work and schedule tabs exist only for colonists and slaves.`,
+  },
+  {
     id: 'heuristics', title: 'Community heuristics (opinions, not game rules)', summary: 'player experience from Reddit threads',
     sources: ['https://www.reddit.com/r/RimWorld/comments/1eehrxj/whats_the_most_frequent_cause_for_your_colony/', 'https://www.reddit.com/r/RimWorld/comments/15y4qbt/when_starting_a_new_colony_whats_your_how_the/'],
     body: `These come from player discussions. They are common experience, not rules, and playstyles differ; present them as such.

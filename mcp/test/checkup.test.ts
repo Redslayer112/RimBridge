@@ -56,11 +56,13 @@ test('work coverage: priority 3-4 does not cover, simple mode covers, single poi
   assert.ok(!ids(checkColony(base([col('Ada')], { farms: { growing_zones: [], hydroponics: [] } }))).includes('no_growing'), 'no farms: growing is not required');
 });
 
+const diagnoseFood = (resources: J) => checkColony(base(undefined, { resources }));
 test('food: thresholds, rotting stacks and medicine', () => {
   const food = (d: number) => checkColony(base(undefined, { resources: { total_nutrition_days_approx: d } }));
   assert.equal(find(food(1.5), 'food_critical').severity, 'critical'); assert.equal(find(food(3.4), 'food_low').severity, 'warning');
   assert.equal(find(food(7), 'food_watch').severity, 'info'); assert.deepEqual(food(12), []);
   assert.match(find(food(3.4), 'food_low').evidence, /3.4 days of human-edible nutrition for 2 colonists/);
+  assert.match(find(diagnoseFood({ total_nutrition_days_approx: 3.4, people_fed: 20 }), 'food_low').evidence, /for 20 people \(colonists, slaves and prisoners\)/);
   const rot = checkColony(base(undefined, { logistics: { spoilage: { perishable_stacks: 20, rotting_within_2_days: 3, already_rotting: 2 } } }));
   assert.equal(find(rot, 'food_rotting').severity, 'warning'); assert.match(find(rot, 'food_rotting').title, /^5 food stacks/);
   assert.equal(find(checkColony(base(undefined, { logistics: { spoilage: { perishable_stacks: 100, rotting_within_2_days: 1, already_rotting: 0 } } })), 'food_rotting').severity, 'info');

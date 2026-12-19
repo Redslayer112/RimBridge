@@ -7,7 +7,7 @@
 Turrets: none. Traps: 0. Walls and barricades: wall 599.
 
 ## Work backlogs
-Items waiting to be hauled: 26. Filth to clean: 236. Buildings to repair: 92. Blueprints waiting: 170. Construction frames: 3.
+Items waiting to be hauled: 26. Filth to clean: 235. Buildings to repair: 92. Blueprints waiting: 170. Construction frames: 3.
 Orders (designations): Deconstruct 56, HarvestPlant 13, MineVein 18, Tame 1.
 
 ## Food spoilage

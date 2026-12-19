@@ -18,12 +18,15 @@ Active: biotech, ideology, royalty.
 | Colonist09 | Baseliner | Skin color, Dark-reddish hair |
 | Colonist10 | Baseliner | Skin color, Dark-brown hair |
 | Colonist11 | Waster | Slate gray skin, Gray hair, Gaunt head, Total antitoxic lungs, Aggressive, Unattractive, Super immunity, Pollution stimulus, Wake-up impervious, Poor artistic, Awful animals, Poor cooking, Psychite dependency, Skin color |
-| Colonist12 | Baseliner | Skin color, Dark-brown hair |
+| Colonist12 | Baseliner | Skin color, Mid-black hair |
 | Colonist13 | Baseliner | Skin color, Dark-reddish hair |
-| Colonist14 | Baseliner | Skin color, Mid-black hair |
-| Colonist15 | Baseliner | Skin color, Sandy-blonde hair |
-| Colonist16 | Baseliner | Skin color, Dark-reddish hair |
-| Colonist17 | Baseliner | Skin color, Mid-black hair |
+| Colonist14 | Baseliner | Skin color, Dark-reddish hair |
+| Colonist15 | Baseliner | Skin color, Dark-reddish hair |
+| Colonist16 | Baseliner | Skin color, Brown hair |
+| Colonist17 | Baseliner | Skin color, Blonde hair |
+| Slave01 | Baseliner | Skin color, Dark-reddish hair |
+| Prisoner01 | Waster | Slate gray skin, Gray hair, Gaunt head, Total antitoxic lungs, Aggressive, Unattractive, Super immunity, Pollution stimulus, Wake-up impervious, Poor artistic, Awful animals, Poor cooking, Psychite dependency, Skin color |
+| Prisoner02 | Genie | No hair, Beardless, Thin body, Elongated fingers, Extra pain, Delicate, Dead calm, Great intellectual, Great crafting, Awful social, Poor animals, Poor plants, Skin color, Mid-black hair |
 
 No mechanitor.
 
@@ -39,4 +42,4 @@ Precepts: Funeral, Cannibalism, Dance party, Drum party, Female clothing, Male c
 
 | colonist | title | faction | favor | psylink level | permits |
 |---|---|---|---|---|---|
-| Colonist02 | freeholder | FactionH | 2 |  |  |
+| Colonist02 | freeholder | Faction08 | 2 |  |  |

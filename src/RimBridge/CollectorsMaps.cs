@@ -28,9 +28,9 @@ namespace RimBridge
                  .Prop("is_primary", m == primary).Prop("is_camera_map", m == Find.CurrentMap)
                  .Prop("is_player_home", m.IsPlayerHome).Prop("is_temporary", m.IsTempIncidentMap).Prop("is_pocket", m.IsPocketMap)
                  .Prop("world_tile", m.Tile.tileId).Prop("biome", m.Biome.defName).Prop("size", m.Size.x + "x" + m.Size.z)
-                 .Prop("colonists", m.mapPawns.FreeColonistsSpawnedCount).Prop("hostiles_visible", hostiles);
+                 .Prop("colonists", m.mapPawns.FreeColonistsSpawned.Count(p => !p.IsSlaveOfColony)).Prop("slaves", m.mapPawns.SlavesOfColonySpawned.Count).Prop("prisoners", m.mapPawns.PrisonersOfColonySpawned.Count).Prop("hostiles_visible", hostiles);
                 w.Name("colonist_names").BeginArray();
-                foreach (Pawn p in m.mapPawns.FreeColonistsSpawned) w.Value(p.LabelShort);
+                foreach (Pawn p in m.mapPawns.FreeColonistsSpawned) if (!p.IsSlaveOfColony) w.Value(p.LabelShort);
                 w.EndArray().EndObject();
             }
             return w.EndArray().ToString();

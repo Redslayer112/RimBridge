@@ -63,7 +63,7 @@ All tools are read-only. Every result starts with a banner showing the game tick
 |---|---|
 | `rimbridge_status` | reachability, game loaded, stale, fair mode, cost (`include_perf`) |
 | `get_colony_checkup` | entry point for "what is wrong / what next": the state of the colony (time, population, wealth, weather), then findings from fixed rules with severity, evidence and the tool to look at next ([rules](../docs/CHECKUP.md)) |
-| `get_colonists` | the people: colonists, slaves, prisoners. `view`: `summary` (mood against break point, health, state, skills, worst thoughts; prisoners in their own table), `work` (Work and Schedule tabs), `assignments` (Assign tab: policies, allowed areas), `gear` (weapon and apparel with condition), `full` (every field). Filter with `names` |
+| `get_colonists` | the people, kept apart: colonists (free), slaves (work for the colony) and prisoners (captives who do not work), each in its own table; `kinds` filters. `view`: `summary` (mood against break point, health, state, skills, worst thoughts; prisoners in their own table), `work` (Work and Schedule tabs), `assignments` (Assign tab: policies, allowed areas), `gear` (weapon and apparel with condition), `full` (every field). Filter with `names` |
 | `get_base_status` | the base by `topics`: `resources` (items, days of food), `power`, `farms`, `buildings` (inventory, beds, zones), `production` (bills on workbenches), `research` (current, startable, finished), `logistics` (defense, storage, backlogs, rotting food) |
 | `get_rooms` | every room with the game's quality words, owners and furniture; every bed with its owner; colonists without a bed |
 | `get_animals` | colony animals with training (learned, can still learn, master, area) |

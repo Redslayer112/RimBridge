@@ -6,4 +6,5 @@
 
 | faction | kind | count |
 |---|---|---|
-| FactionA | Tribal_Archer | 2 |
+| Faction04 | Tribal_Penitent | 1 |
+| Faction04 | Tribal_Warrior | 1 |

@@ -159,6 +159,15 @@ namespace RimBridge
             catch (Exception ex) { Log.Error("[RimBridge Live][test] colonists: " + ex); }
             try
             {
+                // one slave, so the capture contains all three kinds of people
+                Pawn slave = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Slave, Faction.OfPlayer, forceGenerateNewPawn: true));
+                GenSpawn.Spawn(slave, CellFinder.RandomClosewalkCellNear(anchor.Position, map, 8), map);
+                slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
+                Log.Message("[RimBridge Live][test] slave added: " + slave.LabelShort + " isSlaveOfColony=" + slave.IsSlaveOfColony);
+            }
+            catch (Exception ex) { Log.Error("[RimBridge Live][test] slave: " + ex); }
+            try
+            {
                 for (int i = 0; i < added.Count; i++)
                 {
                     Pawn p = added[i];

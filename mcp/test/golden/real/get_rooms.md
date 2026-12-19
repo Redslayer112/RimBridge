@@ -3,6 +3,7 @@
 
 25 rooms; 27 beds for people (91 animal sleeping spots not listed); 7 ordinary beds without an owner.
 Colonists without an assigned bed: Colonist12, Colonist13, Colonist14, Colonist15, Colonist16, Colonist17.
+Slaves without an assigned bed: Slave01.
 
 | room | cells | impressiveness | beauty | cleanliness | space | temperature | owners | furniture | note |
 |---|---|---|---|---|---|---|---|---|---|

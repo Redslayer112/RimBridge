@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **Colonists, slaves and prisoners are kept apart everywhere.** `get_colonists` lists them in three tables (colonists, slaves, prisoners) and takes a `kinds` filter; the work and assignments views add a role column when slaves are listed; `get_rooms` lists colonists and slaves without a bed separately; the colony header counts each kind; the checkup labels slaves and does not judge prisoners. The colony section reports `slaves` and `prisoners` next to `population` (free colonists only), assignments and genes carry `kind`, and `get_game_reference` has a sourced `people` topic that explains the three kinds.
+- Fixes: the quest list no longer points at the removed `compare_quest_rewards` tool; the checkup no longer counts prisoners as colonists.
+- Test fixtures contain no names taken from a save: colonists, prisoners and slaves, factions and their leaders, other factions' settlements, relatives of colonists, the ideoligion and custom storage names are all replaced by placeholders, and the sanitizer refuses to write a file in which an original name survives.
+
 ## 0.8.0
 **Breaking for MCP users:** the tool set was streamlined (0.7.0 had 16 tools, 0.8.0 has 14) and prompts are gone. Renamed or merged: `get_work_schedules` is `get_colonists` with `view: work`; `get_assignments` is `get_colonists` with `view: assignments`; `get_bills` is `get_base_status` with topic `production`; `get_colony_overview` is replaced by `get_colony_checkup`; `compare_quest_rewards` is part of `get_quests`; `get_events` is part of `get_alerts`; `get_base_status` no longer includes animals (use `get_animals`).
 

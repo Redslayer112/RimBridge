@@ -123,7 +123,7 @@ namespace RimBridge
         {
             var w = new JsonWriter().BeginObject();
             w.Prop("biotech", ModsConfig.BiotechActive).Prop("ideology", ModsConfig.IdeologyActive).Prop("royalty", ModsConfig.RoyaltyActive);
-            var colonists = AllColonists();
+            var colonists = AllPeople();
 
             if (ModsConfig.BiotechActive)
             {
@@ -134,7 +134,7 @@ namespace RimBridge
                     if (pawn.genes == null) continue;
                     w.Item(x =>
                     {
-                        x.BeginObject().Prop("name", pawn.LabelShort).Prop("xenotype", Clean(pawn.genes.XenotypeLabelCap));
+                        x.BeginObject().Prop("name", pawn.LabelShort).Prop("kind", pawn.IsPrisonerOfColony ? "prisoner" : pawn.IsSlaveOfColony ? "slave" : "colonist").Prop("xenotype", Clean(pawn.genes.XenotypeLabelCap));
                         x.Name("genes").BeginArray();
                         foreach (Gene g in pawn.genes.GenesListForReading.Where(g => g.Active).Take(40)) x.Value(Clean(g.LabelCap));
                         x.EndArray().EndObject();

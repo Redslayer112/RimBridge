@@ -5,48 +5,48 @@
 
 | faction | relation | goodwill | tech | leader | hostile to |
 |---|---|---|---|---|---|
-| FactionF | Neutral | 11 | Industrial | LeaderA | FactionB, FactionE, FactionA, FactionC, FactionD |
-| FactionB | Hostile | -80 | Industrial | LeaderB | FactionF, FactionG, FactionE, FactionA, FactionC, FactionD, FactionH, FactionI |
-| FactionG | Neutral | 2 | Neolithic | LeaderC | FactionB, FactionE, FactionA, FactionC, FactionD |
-| FactionE | Hostile | -94 | Neolithic | LeaderD | FactionF, FactionB, FactionG, FactionA, FactionC, FactionD, FactionH, FactionI |
-| FactionA | Hostile | -100 | Neolithic | LeaderE | FactionF, FactionB, FactionG, FactionE, FactionC, FactionD, FactionH, FactionI |
-| FactionC | Hostile | -100 | Spacer | LeaderF | FactionF, FactionB, FactionG, FactionE, FactionA, FactionD, FactionH, FactionI |
-| FactionD | Hostile | -100 | Spacer | RelativeC | FactionF, FactionB, FactionG, FactionE, FactionA, FactionC, FactionH, FactionI |
-| FactionH | Neutral | 47 | Ultra | LeaderG | FactionB, FactionE, FactionA, FactionC, FactionD |
-| FactionI | Neutral | -5 | Spacer | LeaderH | FactionB, FactionE, FactionA, FactionC, FactionD |
+| Faction01 | Neutral | 11 | Industrial | Leader01 | Faction02, Faction04, Faction05, Faction06, Faction07 |
+| Faction02 | Hostile | -80 | Industrial | Leader02 | Faction01, Faction03, Faction04, Faction05, Faction06, Faction07, Faction08, Faction09 |
+| Faction03 | Neutral | 2 | Neolithic | Leader03 | Faction02, Faction04, Faction05, Faction06, Faction07 |
+| Faction04 | Hostile | -94 | Neolithic | Leader04 | Faction01, Faction02, Faction03, Faction05, Faction06, Faction07, Faction08, Faction09 |
+| Faction05 | Hostile | -100 | Neolithic | Leader05 | Faction01, Faction02, Faction03, Faction04, Faction06, Faction07, Faction08, Faction09 |
+| Faction06 | Hostile | -100 | Spacer | Leader06 | Faction01, Faction02, Faction03, Faction04, Faction05, Faction07, Faction08, Faction09 |
+| Faction07 | Hostile | -100 | Spacer | Leader07 | Faction01, Faction02, Faction03, Faction04, Faction05, Faction06, Faction08, Faction09 |
+| Faction08 | Neutral | 47 | Ultra | Leader08 | Faction02, Faction04, Faction05, Faction06, Faction07 |
+| Faction09 | Neutral | -5 | Spacer | Leader09 | Faction02, Faction04, Faction05, Faction06, Faction07 |
 
 ## Settlements per faction (all of them, nearest first)
 
 | faction | relation | settlements | nearest (tiles) |
 |---|---|---|---|
-| FactionE | Hostile | 36 | 11.3 |
-| FactionC | Hostile | 25 | 12.9 |
-| FactionG | Neutral | 29 | 18.7 |
-| FactionD | Hostile | 33 | 20.4 |
-| FactionB | Hostile | 32 | 21.3 |
-| FactionF | Neutral | 29 | 21.6 |
-| FactionA | Hostile | 30 | 51.1 |
-| FactionH | Neutral | 22 | 57.1 |
-| FactionI | Neutral | 10 | -1 |
+| Faction04 | Hostile | 36 | 11.3 |
+| Faction06 | Hostile | 25 | 12.9 |
+| Faction03 | Neutral | 29 | 18.7 |
+| Faction07 | Hostile | 33 | 20.4 |
+| Faction02 | Hostile | 32 | 21.3 |
+| Faction01 | Neutral | 29 | 21.6 |
+| Faction05 | Hostile | 30 | 51.1 |
+| Faction08 | Neutral | 22 | 57.1 |
+| Faction09 | Neutral | 10 | -1 |
 
 ## Nearest settlements (8 of 60; total on the world map: 246)
 
 | name | faction | relation | distance (tiles) | tile |
 |---|---|---|---|---|
-| Settlement049 | FactionE | Hostile | 11.3 | 278426 |
-| Settlement013 | FactionC | Hostile | 12.9 | 41428 |
-| Settlement005 | FactionG | Neutral | 18.7 | 215035 |
-| Settlement001 | FactionD | Hostile | 20.4 | 88244 |
-| Settlement019 | FactionB | Hostile | 21.3 | 226992 |
-| Settlement020 | FactionF | Neutral | 21.6 | 76236 |
-| Settlement042 | FactionB | Hostile | 26.8 | 66559 |
-| Settlement041 | FactionB | Hostile | 28.5 | 294178 |
+| Settlement001 | Faction04 | Hostile | 11.3 | 278426 |
+| Settlement002 | Faction06 | Hostile | 12.9 | 41428 |
+| Settlement003 | Faction03 | Neutral | 18.7 | 215035 |
+| Settlement004 | Faction07 | Hostile | 20.4 | 88244 |
+| Settlement005 | Faction02 | Hostile | 21.3 | 226992 |
+| Settlement006 | Faction01 | Neutral | 21.6 | 76236 |
+| Settlement007 | Faction02 | Hostile | 26.8 | 66559 |
+| Settlement008 | Faction02 | Hostile | 28.5 | 294178 |
 
 ## Sites
 
 | site | faction | distance | tile |
 |---|---|---|---|
-| Farming work site | FactionA | 6.8 | 142048 |
+| Farming work site | Faction05 | 6.8 | 142048 |
 
 ## Other player bases
 

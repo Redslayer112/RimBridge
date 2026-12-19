@@ -84,7 +84,7 @@
 ## backlogs
 
 - items_to_haul: 26
-- filth_to_clean: 236
+- filth_to_clean: 235
 - buildings_to_repair: 92
 - blueprints_waiting: 170
 - construction_frames: 3

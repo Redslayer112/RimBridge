@@ -71,7 +71,7 @@ test('colonist name filter and full detail', async () => {
 test('the checkup opens with the state of the colony and is built from one request', async () => {
   fake.requests.length = 0;
   const t = text(await call('get_colony_checkup'));
-  assert.match(t, /\*\*Colony:\*\* Summer of year 5504, hour 11; day 12 of the colony; 3 colonists; wealth 5000; Cassandra, Easy; Clear, 18 C outdoors\./);
+  assert.match(t, /\*\*Colony:\*\* Summer of year 5504, hour 11; day 12 of the colony; 3 colonists, 1 slave, 1 prisoner; wealth 5000; Cassandra, Easy; Clear, 18 C outdoors\./);
   assert.equal(fake.requests.length, 1);
 });
 
@@ -124,8 +124,8 @@ test('base status, map environment and raw sections', async () => {
 
 test('work priorities and schedules: grouped by priority, cannot-do list, current assignment, filter', async () => {
   const t = text(await call('get_colonists', { view: 'work' }));
-  assert.match(t, /Manual priorities/); assert.match(t, /\| Ada \| Anything \| Sleep 0-5, Anything 6-21, Sleep 22-23 \| 1: Research; 2: Crafting; 3: Hauling \| Violent \|/);
-  assert.match(t, /\| Bo \| Sleep \| Sleep 0-7, Joy 8-9, Anything 10-23 \| 1: Doctor; 4: Hauling/);
+  assert.match(t, /Manual priorities/); assert.match(t, /\| person \| role \|/); assert.match(t, /\| Ada \| colonist \| Anything \| Sleep 0-5, Anything 6-21, Sleep 22-23 \| 1: Research; 2: Crafting; 3: Hauling \| Violent \|/); assert.match(t, /\| Sam \| slave \|/);
+  assert.match(t, /\| Bo \| colonist \| Sleep \| Sleep 0-7, Joy 8-9, Anything 10-23 \| 1: Doctor; 4: Hauling/);
   assert.match(t, /\| Cy \|[^\n]*\(none\)/);                       // a colonist without the new fields still renders
   const one = text(await call('get_colonists', { view: 'work', names: ['bo'] }));
   assert.match(one, /\| Bo \|/); assert.ok(!/\| Ada \|/.test(one));
@@ -192,7 +192,7 @@ test('research: current project, startable projects with cost and the finished l
 test('rooms: quality stats with stage words, owners, beds and colonists without a bed', async () => {
   const t = text(await call('get_rooms'));
   assert.match(t, /3 rooms; 5 beds for people \(4 animal sleeping spots not listed\); 1 ordinary beds without an owner\./);
-  assert.match(t, /Colonists without an assigned bed: Sam\./);        // Cy is away on a caravan, the prisoner has no colonist bed: neither is listed
+  assert.match(t, /Every colonist has an assigned bed\./); assert.match(t, /Slaves without an assigned bed: Sam\./);        // Cy is away on a caravan and the prisoner is a captive: neither is listed
   assert.match(t, /\| bedroom \| 12 \| 38.5 \(impressive\) \| 2.1 \(pretty\) \| 0.3 \(clean\) \| 30 \(spacious\) \| 21 C \| Ada \| bed 1, end table 1, dresser 1, standing lamp 2 \| {2}\|/);
   assert.match(t, /\| prison cell \| 6 \| 1 \(awful\) \| 0 \| 0 \| 8 \| 20 C \| {2}\| {2}\| prison cell \|/);   // stats without a stage word still render
   assert.match(t, /\| bed \| \(unassigned\) \| barracks \| mediocre \| {2}\|/); assert.match(t, /\| hospital bed \| \(unassigned\) \| {2}\| {2}\| medical \|/);
@@ -217,8 +217,8 @@ test('conditions are part of the map topics', async () => {
 });
 
 test('rooms: colonists who own no bed are named', () => {
-  const md = roomsMd({ rooms: [], beds: [{ bed: 'bed', owners: ['Ada'] }], room_count: 0 }, ['Ada', 'Zed']);
-  assert.match(md, /Colonists without an assigned bed: Zed\./);
+  const md = roomsMd({ rooms: [], beds: [{ bed: 'bed', owners: ['Ada'] }], room_count: 0 }, [{ name: 'Ada' }, { name: 'Zed' }, { name: 'Sam', kind: 'slave' }]);
+  assert.match(md, /Colonists without an assigned bed: Zed\./); assert.match(md, /Slaves without an assigned bed: Sam\./);
 });
 
 test('colony checkup: one consistent request, findings with evidence from the fake colony', async () => {
@@ -231,7 +231,7 @@ test('colony checkup: one consistent request, findings with evidence from the fa
 
 test('game reference: topic list and one topic with sources', async () => {
   const list = text(await call('get_game_reference'));
-  for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'heuristics']) assert.match(list, new RegExp(`\\\`${id}\\\``));
+  for (const id of ['mood', 'rooms', 'food', 'work', 'temperature', 'people', 'heuristics']) assert.match(list, new RegExp(`\\\`${id}\\\``));
   const mood = text(await call('get_game_reference', { topic: 'mood' }));
   assert.match(mood, /default threshold is 35%/); assert.match(mood, /major breaks below 20%/); assert.match(mood, /extreme breaks below 5%/); assert.match(mood, /Sources: https:\/\/rimworldwiki\.com/);
   assert.match(text(await call('get_game_reference', { topic: 'heuristics' })), /opinions|not rules/);
@@ -244,14 +244,19 @@ test('the server offers tools and resources but no prompts, and its instructions
   assert.match(instructions, /Any question about the colony/); assert.match(instructions, /Never claim to know future events/);
 });
 
-test('colonists: slaves are in the main table, prisoners in their own table; gear detail shows weapon, apparel and worn-out pieces', async () => {
+test('colonists, slaves and prisoners are three separate tables; kinds filter; gear detail shows weapon, apparel and worn-out pieces', async () => {
   const t = text(await call('get_colonists'));
-  assert.match(t, /\| Sam \|[^\n]*\| slave \|/); assert.match(t, /### Prisoners/); assert.match(t, /\| Raider Zed \| 80% \(1 needs treatment\) \| Convert \| 12.5 \| 40% \| Prison cell is awful \(-5\) \|/);
-  assert.ok(!/\| Raider Zed \|[^\n]*Brawler/.test(t.split('### Prisoners')[0]!), 'the prisoner is not in the main table');
+  const [colonists, rest] = t.split('### Slaves'); const [slaves, prisoners] = rest!.split('### Prisoners');
+  assert.match(colonists!, /### Colonists \(free\)/); assert.match(colonists!, /\| Ada \|/); assert.ok(!/\| Sam \|/.test(colonists!) && !/Raider Zed/.test(colonists!));
+  assert.match(slaves!, /\| slave \|/); assert.match(slaves!, /\| Sam \|/); assert.ok(!/\| Ada \|/.test(slaves!));
+  assert.match(prisoners!, /\| Raider Zed \| 80% \(1 needs treatment\) \| Convert \| 12.5 \| 40% \| Prison cell is awful \(-5\) \|/);
+  const only = text(await call('get_colonists', { kinds: ['prisoner'] })); assert.match(only, /Raider Zed/); assert.ok(!/\| Ada \|/.test(only) && !/\| Sam \|/.test(only));
+  const two = text(await call('get_colonists', { kinds: ['colonist', 'slave'], view: 'work' })); assert.match(two, /\| Sam \| slave \|/); assert.ok(!/Raider Zed/.test(two));
   const g = text(await call('get_colonists', { view: 'gear' }));
-  assert.match(g, /\| Ada \| {2}\| Silver axe \(normal\) \| Cotton pants \(good 80%\); Parka \(normal 12%\) \| Parka 12% \|/);
-  assert.match(g, /\| Sam \| slave \| \(unarmed\) \| Tribal wear \(poor 35%\) \| Tribal wear 35% \|/); assert.match(g, /\| Cy \|[^\n]*\(no apparel\)/);
+  assert.match(g, /\| Ada \| colonist \| Silver axe \(normal\) \| Cotton pants \(good 80%\); Parka \(normal 12%\) \| Parka 12% \|/);
+  assert.match(g, /\| Sam \| slave \| \(unarmed\) \| Tribal wear \(poor 35%\) \| Tribal wear 35% \|/); assert.match(g, /\| Raider Zed \| prisoner \|/); assert.match(g, /\| Cy \|[^\n]*\(no apparel\)/);
   assert.match(text(await call('get_colonists', { view: 'gear', names: ['zzz'] })), /No colonist matches/);
+  assert.match(text(await call('get_game_reference', { topic: 'people' })), /85% global work speed/);
 });
 
 test('work tables and the checkup leave prisoners out; base status has no animals topic', async () => {

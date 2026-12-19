@@ -46,7 +46,7 @@ export function checkColony(input: CheckupInput): Finding[] {
 
   // ---- people: breaks, mood, hunger, rest, injuries ---------------------------------
   for (const c of home) {
-    const name = str(c.name), needs = asObj(c.needs);
+    const name = str(c.name) + (str(c.kind) === 'slave' ? ' (slave)' : ''), needs = asObj(c.needs);
     const mood = num(needs.mood), brk = num(needs.mood_break_min);
     const worst = asArray(c.mood_thoughts).filter(t => (num(t.mood_offset) ?? 0) < 0).sort((a, b) => (num(a.mood_offset) ?? 0) - (num(b.mood_offset) ?? 0)).slice(0, 2)
       .map(t => `${str(t.label)} (${str(t.mood_offset)})`).join(', ');
@@ -97,7 +97,8 @@ export function checkColony(input: CheckupInput): Finding[] {
   // ---- food, spoilage, medicine ----------------------------------------------------
   const days = num(asObj(input.resources).total_nutrition_days_approx);
   if (days !== undefined) {
-    const ev = `${days} days of human-edible nutrition for ${home.length} colonists (${RULES.nutritionPerAdultPerDay} nutrition per adult per day)`;
+    const fed = num(asObj(input.resources).people_fed);      // colonists, slaves and prisoners all eat
+    const ev = `${days} days of human-edible nutrition for ${fed !== undefined ? `${fed} people (colonists, slaves and prisoners)` : `${home.length} colonists`} (${RULES.nutritionPerAdultPerDay} nutrition per adult per day)`;
     if (days < RULES.foodDaysCritical) add({ id: 'food_critical', severity: 'critical', area: 'food', title: 'Food will run out within two days', evidence: ev, tool: 'get_base_status' });
     else if (days < RULES.foodDaysLow) add({ id: 'food_low', severity: 'warning', area: 'food', title: 'Food stock is low', evidence: `${ev}; rule of thumb: under ${RULES.foodDaysLow} days is risky`, tool: 'get_base_status' });
     else if (days < RULES.foodDaysWatch) add({ id: 'food_watch', severity: 'info', area: 'food', title: 'Food stock is moderate', evidence: ev, tool: 'get_base_status' });

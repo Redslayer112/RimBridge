@@ -3,7 +3,7 @@
   <name>RimBridge</name>
   <url>https://github.com/Redslayer112/RimBridge</url>
   <author>Redslayer112</author>
-  <modVersion>0.8.0</modVersion>
+  <modVersion>0.8.1</modVersion>
   <packageId>redslayer112.rimbridge</packageId>
   <description>Read-only bridge that lets AI agents (for example Claude Code, Codex or other harnesses) read the live colony: colonists, alerts, quests with reward options, trade offers, the world map and more. Fair mode (on by default) reports only what the player can see in the game: no future events and no fogged or hidden information. The bridge listens on 127.0.0.1 only and requires a token.
 

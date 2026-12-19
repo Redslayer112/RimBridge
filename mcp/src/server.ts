@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import type { BridgeClient } from './client.ts';
 import { registerTools } from './tools.ts';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.8.1';
 
 const INSTRUCTIONS = `Read-only access to a live RimWorld colony through the RimBridge mod. Nothing here can change the game. Any question about the colony can be answered from these tools; there are no fixed scripts.
 Start with rimbridge_status. For "what is wrong" or "what next" call get_colony_checkup (state of the colony plus findings from fixed rules, with evidence), then the tool a finding names.

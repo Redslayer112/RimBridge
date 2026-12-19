@@ -3,7 +3,7 @@
 
 **Colony:** Summer of year 5504, hour 11; day 260 of the colony; 17 colonists; wealth 207774; Cassandra, Easy; Overcast, 28.5 C outdoors.
 
-3 critical, 7 warnings, 4 notes. Computed by fixed rules from one snapshot of 19 colonists; evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.
+3 critical, 7 warnings, 4 notes. Computed by fixed rules from one snapshot of 17 colonists and slaves (prisoners are not judged); evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.
 
 ## Critical (3)
 

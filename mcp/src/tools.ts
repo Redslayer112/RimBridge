@@ -235,7 +235,7 @@ export function questsMd(data: Json, which: 'offered' | 'active' | 'all'): strin
       `- factions: ${asArray(q.factions).join(', ') || '(none)'}`];
     if (unmet.length) lines.push(`- CANNOT ACCEPT YET: ${unmet.join('; ')}`);
     else if (reqs.length) lines.push('- requirements: all met');
-    if (opts.length) lines.push(`- reward options: ${opts.length} (use compare_quest_rewards)`);
+    if (opts.length) lines.push(`- reward options: ${opts.length} (compared in the Reward options section)`);
     lines.push(`- description: ${clip(str(q.description), 500)}`);
     return lines.join('\n');
   };
@@ -351,7 +351,7 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     const d = asObj(e.data);
     const colonists = asArray(d.colonists);
     return `${banner(e)}\n\n${checkupMd(checkColony({ colonists, resources: asObj(d.resources), power: asObj(d.power), rooms: d.rooms ? asObj(d.rooms) : undefined, logistics: d.logistics ? asObj(d.logistics) : undefined,
-      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.length, colonyHeaderMd(asObj(d.colony), asObj(d.world), asObj(d.map)))}`;
+      bills: d.bills ? asObj(d.bills) : undefined, threats: asObj(d.threats), conditions: asObj(d.conditions), infrastructure: asObj(d.infrastructure), farms: d.farms ? asObj(d.farms) : undefined, alerts: asArray(d.alerts) }), colonists.filter(c => str(c.kind) !== 'prisoner').length, colonyHeaderMd(asObj(d.colony), asObj(d.world), asObj(d.map)))}`;
   }));
 
   server.registerTool('get_colonists', {

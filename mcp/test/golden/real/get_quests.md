@@ -6,7 +6,7 @@
 ### LeaderH and the Encampment (id 83)
 - state: NotYetAccepted | expires in 2.3d
 - factions: FactionI
-- reward options: 3 (use compare_quest_rewards)
+- reward options: 3 (compared in the Reward options section)
 - description: [placeholder text]
 
 ## Active quests
@@ -14,13 +14,13 @@
 ### Ship to the Stars (id 3)
 - state: Ongoing
 - factions: (none)
-- reward options: 1 (use compare_quest_rewards)
+- reward options: 1 (compared in the Reward options section)
 - description: [placeholder text]
 
 ### The Quest for the Relic (id 9)
 - state: Ongoing
 - factions: (none)
-- reward options: 1 (use compare_quest_rewards)
+- reward options: 1 (compared in the Reward options section)
 - description: [placeholder text]
 
 ### Structure Looting (id 24)
@@ -31,7 +31,7 @@
 ### Logging Work Site Nearby (id 73)
 - state: Ongoing
 - factions: (none)
-- reward options: 1 (use compare_quest_rewards)
+- reward options: 1 (compared in the Reward options section)
 - description: [placeholder text]
 
 ### The Ancient Launch Site (id 77)
@@ -42,13 +42,13 @@
 ### Hunting Work Site Observed (id 79)
 - state: Ongoing
 - factions: (none)
-- reward options: 1 (use compare_quest_rewards)
+- reward options: 1 (compared in the Reward options section)
 - description: [placeholder text]
 
 ### Farming Work Site Nearby (id 82)
 - state: Ongoing
 - factions: (none)
-- reward options: 1 (use compare_quest_rewards)
+- reward options: 1 (compared in the Reward options section)
 - description: [placeholder text]
 
 ## Reward options

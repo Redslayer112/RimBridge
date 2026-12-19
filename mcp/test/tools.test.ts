@@ -260,3 +260,15 @@ test('work tables and the checkup leave prisoners out; base status has no animal
   fake.requests.length = 0; await call('get_base_status');
   assert.deepEqual(fake.requests.sort(), ['/farms?format=md', '/infrastructure', '/power?format=md', '/resources?format=md']);
 });
+
+test('the checkup counts the people it judges: prisoners are not included in the count', async () => {
+  const t = text(await call('get_colony_checkup'));
+  assert.match(t, /one snapshot of 4 colonists and slaves \(prisoners are not judged\)/);       // Ada, Bo, Sam and the caravan colonist Cy; the prisoner is not counted
+});
+
+test('no text printed by the server refers to a tool that does not exist', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = ['tools', 'checkup', 'reference', 'server', 'format'].map(f => readFileSync(`src/${f}.ts`, 'utf8')).join('\n');
+  const registered = new Set((await client.listTools()).tools.map(t => t.name));
+  for (const m of new Set(src.match(/\b(?:get|compare)_[a-z_]+\b/g) ?? [])) assert.ok(registered.has(m), `server text mentions ${m}, which is not a tool`);
+});

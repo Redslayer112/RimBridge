@@ -174,7 +174,7 @@ export function checkColony(input: CheckupInput): Finding[] {
 /** Markdown for the tool: counts, then findings grouped by severity. */
 export function checkupMd(findings: Finding[], colonists: number, header = ''): string {
   const n = (s: Severity): number => findings.filter(f => f.severity === s).length;
-  const head = `${findings.length === 0 ? 'No findings.' : `${n('critical')} critical, ${n('warning')} warnings, ${n('info')} notes.`} Computed by fixed rules from one snapshot of ${colonists} colonists; evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.`;
+  const head = `${findings.length === 0 ? 'No findings.' : `${n('critical')} critical, ${n('warning')} warnings, ${n('info')} notes.`} Computed by fixed rules from one snapshot of ${colonists} colonists and slaves (prisoners are not judged); evidence quotes the data. "Rule of thumb" marks a heuristic, not a game rule.`;
   const block = (s: Severity, title: string): string => {
     const items = findings.filter(f => f.severity === s);
     return items.length ? `## ${title} (${items.length})\n\n${items.map(f => `- **${f.title}** [${f.area}]: ${f.evidence} (see ${f.tool})`).join('\n')}` : '';

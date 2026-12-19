@@ -21,7 +21,7 @@ Capture is time-sliced to 3 ms per frame. Whole bridge cost per frame: 0.2 ms av
 Not measured: 30+ colonists, multi-year saves, Windows.
 
 ## MCP server (`mcp/`)
-14 read-only tools, no resources or prompts. 101 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24.
+14 read-only tools, no resources or prompts. 103 tests run against a fake bridge and against sanitized real data. A live end-to-end run against the game covered discovery of token and port (including a game that moved to another port), all tools and the absence of the token in any output. CI runs the tests on Linux and Windows with Node 20, 22 and 24. The published v0.8.0 package was installed from the release asset and run against the live game on a copy of a late-game save: 23 tool calls covering every tool and view, with no errors, unresolved values or token in any output. The build is byte-reproducible: rebuilding the tagged source gives the published DLLs.
 
 ## Not verified
 - RimWorld 1.7 (Waylith engine, net10.0): whether the 1.6 DLL loads and works is unknown; nothing here ran on 1.7. If it does not load unchanged, the approach is shared source and a second build into `1.7/Assemblies`.
